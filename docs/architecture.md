@@ -41,6 +41,7 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `trust.ts` — 30-cell matrix, role biases, per-phase cap, derived trust.
 - `revenue.ts` — revenue weight slide, Revenue Index, Profit Index.
 - `league.ts` — per-block wins, league total, qualification path.
+- `knockout.ts` — knockout result arithmetic; bracket mapping waits for Q7.
 - `scorecard.ts` — four corners, KPI term evaluation, role KPIs.
 - `projection.ts` — per-role safe views and the facilitator view.
 - `lifelines.ts` — trust-trigger progress, lifeline openings and reveal choices.
@@ -65,7 +66,7 @@ Still to add: the unified action reducer and per-situation turn order (L3), the 
 
 - `load.ts` — read JSON, validate with Ajv, run semantic checks, typed results.
 - `deck.ts` — index cards by situation, enforce one card per slot and phase.
-- `lint.ts` — card quality rules: gain/cost on the four corners, possible static dominance, phase, triggers, restate, replies/outcomes.
+- `lint.ts` — card quality rules: gain/cost on the four corners, possible static dominance, the ±15 circuit breaker, phase, triggers, restate, replies/outcomes.
 
 ### `src/sim`
 
@@ -129,7 +130,7 @@ The client never receives the full state "to be safe". Reports are generated fro
 
 ## 8. Testing strategy
 
-- Unit tests for bands, trust, revenue, league, scorecard, RNG, replay.
+- Unit tests for bands, trust, revenue, league, knockout, scorecard, RNG, replay.
 - Schema/semantic tests for roles, system config and batch config.
 - Linter tests using fixtures.
 - Hidden-projection tests for private cards, whispers, polls and promises.

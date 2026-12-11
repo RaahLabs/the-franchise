@@ -24,9 +24,10 @@ What already works:
 - a bot simulator plays all 18 situations with four scripted strategies, records its actions, and replays the run to identical state and event hashes; `npm run sim` prints the four-corner scorecard once a complete deck exists;
 - the commitment ledger logs promises as content ids, resolves kept/broken/renegotiated with the trust rules, and shows each promise only to its two sides;
 - lifelines can reveal the target's true agenda, private fact or computed trust order; the earner sees the reveal and the target is told what was revealed and to whom;
-- the content linter catches no-cost options, likely dominance, phase mismatches, unknown triggers, missing restate steps and orphan replies/outcomes;
+- the content linter catches no-cost options, likely dominance, circuit-breaker moves above ±15, phase mismatches, unknown triggers, missing restate steps and orphan replies/outcomes;
 - a scripted two-phase integration slice (intel, whisper, poll, S1→S2→S3 with a delayed landing, card resolution, phase close/advance) replays to identical state and event hashes;
-- 157 tests pass with `npm test`.
+- knockout result arithmetic is a pure check of Strength plus scripted luck against a fixed opponent; the bracket mapping and trophy values still wait for Q7;
+- 163 tests pass with `npm test`.
 
 See [`docs/architecture.md`](docs/architecture.md) for the module map, [`docs/decisions.md`](docs/decisions.md) for decisions and provisional calls, [`docs/card-authoring.md`](docs/card-authoring.md) for the card workflow and [`docs/wireframes.md`](docs/wireframes.md) for the first screen proposal.
 

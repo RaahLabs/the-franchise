@@ -59,6 +59,41 @@ test("phase mismatches are caught", () => {
   assert.ok(issues.some((issue) => issue.code === "phase-mismatch"));
 });
 
+test("a single option cannot move a meter by more than 15", () => {
+  const bad = structuredClone(valid);
+  bad.options[0]!.effects.team_strength = 16;
+  const issues = lintCard(bad, roles);
+  assert.ok(
+    issues.some(
+      (issue) =>
+        issue.code === "circuit-breaker" &&
+        issue.message.includes("team_strength") &&
+        issue.message.includes("±15"),
+    ),
+  );
+});
+
+test("an option plus an add-on is checked against the circuit breaker", () => {
+  const bad = structuredClone(valid);
+  bad.options[0]!.effects.team_strength = 10;
+  bad.addons = [
+    {
+      id: "A1",
+      label: "Extra push",
+      cost: 1,
+      effects: { team_strength: 6 },
+    },
+  ];
+  const issues = lintCard(bad, roles);
+  assert.ok(
+    issues.some(
+      (issue) =>
+        issue.code === "circuit-breaker" &&
+        issue.message.includes("add-on A1"),
+    ),
+  );
+});
+
 test("unknown trust triggers are caught", () => {
   const bad = structuredClone(valid);
   bad.options[0]!.satisfies = ["not_a_trigger"];

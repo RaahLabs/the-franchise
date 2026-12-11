@@ -227,6 +227,16 @@ export function validateBatchSemantics(
 
   if (batch.luck.league.length !== 3) push("luck.league must have three blocks");
   if (batch.luck.knockouts.length !== 3) push("luck.knockouts must have three entries");
+  for (const [index, value] of batch.luck.league.entries()) {
+    if (Math.abs(value) > 1) {
+      push(`luck.league[${index}] must be within ±1, got ${value}`);
+    }
+  }
+  for (const [index, value] of batch.luck.knockouts.entries()) {
+    if (Math.abs(value) > 5) {
+      push(`luck.knockouts[${index}] must be within ±5, got ${value}`);
+    }
+  }
 
   return issues;
 }

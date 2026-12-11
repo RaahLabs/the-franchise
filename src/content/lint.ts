@@ -23,9 +23,10 @@ export interface LintIssue {
   message: string;
 }
 
-function combinedEffects(option: CardOption): Partial<Record<MeterId, number>> {
+function sumEffects(
+  blocks: readonly Partial<Record<MeterId, number>>[],
+): Partial<Record<MeterId, number>> {
   const total: Partial<Record<MeterId, number>> = {};
-  const blocks = [option.effects, ...(option.delayed ?? []).map((delayed) => delayed.effects)];
   for (const effects of blocks) {
     for (const meter of METER_IDS) {
       const value = effects[meter];
@@ -34,6 +35,22 @@ function combinedEffects(option: CardOption): Partial<Record<MeterId, number>> {
     }
   }
   return total;
+}
+
+function combinedEffects(option: CardOption): Partial<Record<MeterId, number>> {
+  return sumEffects([
+    option.effects,
+    ...(option.delayed ?? []).map((delayed) => delayed.effects),
+  ]);
+}
+
+function circuitBreakerMeter(
+  effects: Partial<Record<MeterId, number>>,
+): MeterId | null {
+  for (const meter of METER_IDS) {
+    if (Math.abs(effects[meter] ?? 0) > 15) return meter;
+  }
+  return null;
 }
 
 function combinedTrust(option: CardOption): number {
@@ -124,6 +141,49 @@ export function lintCard(card: Card, roles: readonly Role[]): LintIssue[] {
         "error",
         option.id,
       );
+    }
+
+    const optionEffects = combinedEffects(option);
+    const breaker = circuitBreakerMeter(optionEffects);
+    if (breaker) {
+      add(
+        "circuit-breaker",
+        `Option moves ${breaker} by ${optionEffects[breaker]}, above the ±15 limit`,
+        "error",
+        option.id,
+      );
+      continue;
+    }
+
+    const addons = card.addons ?? [];
+    for (let i = 0; i < addons.length; i++) {
+      const single = sumEffects([optionEffects, addons[i]!.effects]);
+      const singleBreaker = circuitBreakerMeter(single);
+      if (singleBreaker) {
+        add(
+          "circuit-breaker",
+          `Option plus add-on ${addons[i]!.id} moves ${singleBreaker} by ${single[singleBreaker]}, above the ±15 limit`,
+          "error",
+          option.id,
+        );
+      }
+
+      for (let j = i + 1; j < addons.length; j++) {
+        const pair = sumEffects([
+          optionEffects,
+          addons[i]!.effects,
+          addons[j]!.effects,
+        ]);
+        const pairBreaker = circuitBreakerMeter(pair);
+        if (pairBreaker) {
+          add(
+            "circuit-breaker",
+            `Option plus add-ons ${addons[i]!.id} and ${addons[j]!.id} moves ${pairBreaker} by ${pair[pairBreaker]}, above the ±15 limit`,
+            "error",
+            option.id,
+          );
+        }
+      }
     }
   }
 

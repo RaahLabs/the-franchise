@@ -64,6 +64,15 @@ test("semantic checks catch duplicate chairs and bad triggers", () => {
   assert.ok(triggerIssues.some((issue) => issue.message.includes("unknown trust trigger")));
 });
 
+test("semantic checks keep scripted luck inside its bands", () => {
+  const bad = structuredClone(batchResult.value);
+  bad.luck.league[0] = 2;
+  bad.luck.knockouts[0] = -6;
+  const issues = validateBatchSemantics(bad, rolesResult.value, "test");
+  assert.ok(issues.some((issue) => issue.message.includes("luck.league[0]")));
+  assert.ok(issues.some((issue) => issue.message.includes("luck.knockouts[0]")));
+});
+
 test("semantic checks catch a KPI that does not sum to 1", () => {
   const bad = structuredClone(rolesResult.value[0]!);
   bad.public.kpi.terms[0]!.weight = 0.5;

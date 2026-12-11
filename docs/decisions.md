@@ -192,4 +192,12 @@ Phase close itself does not land delayed effects; a session should advance throu
 
 `npm run sim` loads `content/cards`, refuses an incomplete deck with the missing situation ids, simulates, verifies the replay, and prints the four corners, final meters and role KPIs. `--fixture` substitutes an 18-slot smoke deck from the test fixture for engine checks only. The trophy stays pending Q7, and Revenue is the current Profit Index pending L10.
 
+## D29. Knockout arithmetic, luck bounds and the circuit breaker
+
+`knockoutResult(strength, opponent, luck)` implements only the section 5.4 comparison: the total is Strength plus scripted luck, and the team wins on a tie or better. Opponent mapping, bracket length and trophy values remain Q7.
+
+Batch semantic validation now rejects league luck outside ±1 and knockout luck outside ±5, matching the scripted ranges in section 5.4.
+
+The content linter reports a `circuit-breaker` error when a single option (including its delayed effects) moves any meter by more than ±15, or when an option plus any one or two add-ons would. It checks static effects only; runtime replies and couplings are separate decisions. This is an authoring guard, not a clamp: the engine does not silently cap content.
+
 
