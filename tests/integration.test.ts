@@ -47,7 +47,7 @@ function play(optionId: "A" | "B" = "A"): {
   const intel = buyScenarioIntel(
     state,
     "gm",
-    batch.scenario.youngPotential,
+    batch,
     system,
   );
   state = intel.state;

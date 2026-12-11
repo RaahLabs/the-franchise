@@ -185,8 +185,16 @@ test("intel cannot be bought without the bandwidth", () => {
 });
 
 test("young-potential intel maps Medium to the mid band", () => {
-  const high = buyScenarioIntel(state, "gm", "high", system);
-  const medium = buyScenarioIntel(state, "gm", "medium", system);
+  const highBatch = {
+    ...batch,
+    scenario: { ...batch.scenario, youngPotential: "high" as const },
+  };
+  const mediumBatch = {
+    ...batch,
+    scenario: { ...batch.scenario, youngPotential: "medium" as const },
+  };
+  const high = buyScenarioIntel(state, "gm", highBatch, system);
+  const medium = buyScenarioIntel(state, "gm", mediumBatch, system);
   assert.equal(high.answer.band, "high");
   assert.equal(medium.answer.band, "mid");
   assert.equal(medium.answer.detail, "Medium");

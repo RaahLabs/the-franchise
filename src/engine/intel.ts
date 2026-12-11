@@ -4,6 +4,7 @@ import type { NewEngineEvent } from "./events";
 import { getTrust, trustBand } from "./trust";
 import type {
   Band,
+  BatchConfig,
   GameState,
   MeterId,
   RoleId,
@@ -107,10 +108,10 @@ export function scenarioIntelAnswer(value: "high" | "medium"): IntelAnswer {
 export function buyScenarioIntel(
   state: GameState,
   actor: RoleId,
-  value: "high" | "medium",
+  batch: BatchConfig,
   config: SystemConfig,
 ): IntelResult {
-  const answer = scenarioIntelAnswer(value);
+  const answer = scenarioIntelAnswer(batch.scenario.youngPotential);
   return payAndLog(
     state,
     actor,
