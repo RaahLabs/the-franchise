@@ -42,6 +42,8 @@ export function createInitialState(batch: BatchConfig, config: SystemConfig): Ga
     lifelines: [],
     whispers: [],
     pollAnswers: [],
+    resolvedCards: [],
+    replyChoices: [],
     trophyToDate: 0,
     leagueWins: 0,
     flags: {},

@@ -18,8 +18,9 @@ What already works:
 - the hidden-information projection layer gives each role only their own private card, public cards, public meters, own whispers, own poll answers and their own KPI at phase ends; only the GM sees all meter bands, only the Coach sees exact Star Fitness, and the facilitator gets the full state;
 - the trust-trigger tracker records satisfactions, ignores inactive triggers, refuses self-satisfaction and opens each role's lifeline for at most two players;
 - bandwidth is spent and reset per phase (6, or 8 for the chair); whispers cost 1 with a cap of 4 per sender per phase; intel costs 2 and returns a truthful band without randomness; perspective polls are built and recorded privately for phases 1, 3 and 5;
+- the card resolver applies option and add-on effects, trust with the per-phase cap, schedules delayed effects at an exact due situation, records trigger satisfactions and reads the outcome band; replies resolve in a separate step;
 - the content linter catches no-cost options, likely dominance, phase mismatches, unknown triggers, missing restate steps and orphan replies/outcomes;
-- 92 tests pass with `npm test`.
+- 107 tests pass with `npm test`.
 
 See [`docs/architecture.md`](docs/architecture.md) for the module map, [`docs/decisions.md`](docs/decisions.md) for decisions and provisional calls, [`docs/card-authoring.md`](docs/card-authoring.md) for the card workflow and [`docs/wireframes.md`](docs/wireframes.md) for the first screen proposal.
 

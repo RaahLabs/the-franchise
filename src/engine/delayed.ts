@@ -1,0 +1,129 @@
+import { applyMeterEffects } from "./bands";
+import type { NewEngineEvent } from "./events";
+import { compareSituations } from "./situations";
+import { adjustTrust } from "./trust";
+import type {
+  GameState,
+  MeterChange,
+  RoleId,
+  SystemConfig,
+  TrustMatrix,
+} from "./types";
+
+export interface TrustChange {
+  from: RoleId;
+  to: RoleId;
+  requested: number;
+  applied: number;
+  value: number;
+}
+
+export interface DelayedLanding {
+  state: GameState;
+  events: NewEngineEvent[];
+  changes: MeterChange[];
+  trustChanges: TrustChange[];
+  landed: string[];
+}
+
+function roleRef(ref: RoleId | "chair", chair: RoleId): RoleId {
+  return ref === "chair" ? chair : ref;
+}
+
+/**
+ * Lands pending effects due at or before the given situation. Landing happens
+ * at the start of a situation, in the order effects were scheduled. Meter
+ * effects re-run the spiral check when they land (pending Q6).
+ */
+export function landDelayedEffects(
+  state: GameState,
+  situation: string,
+  config: SystemConfig,
+): DelayedLanding {
+  const due = state.pendingEffects.filter(
+    (pending) => compareSituations(pending.dueSituation, situation) <= 0,
+  );
+
+  if (due.length === 0) {
+    return { state, events: [], changes: [], trustChanges: [], landed: [] };
+  }
+
+  const dueIds = new Set(due.map((pending) => pending.id));
+  let meters = state.meters;
+  let trust: TrustMatrix = state.trust;
+  const changes: MeterChange[] = [];
+  const trustChanges: TrustChange[] = [];
+  const events: NewEngineEvent[] = [];
+
+  for (const pending of due) {
+    events.push({
+      type: "delayed_effect_landed",
+      actor: "system",
+      payload: {
+        pendingId: pending.id,
+        sourceCard: pending.sourceCard,
+        dueSituation: pending.dueSituation,
+        landedAt: situation,
+      },
+    });
+
+    const applied = applyMeterEffects(meters, pending.effects, config);
+    meters = applied.meters;
+    changes.push(...applied.changes);
+    for (const change of applied.changes) {
+      events.push({
+        type: "meter_changed",
+        actor: "system",
+        payload: {
+          meter: change.meter,
+          before: change.before,
+          delta: change.delta,
+          after: change.after,
+          source: pending.id,
+        },
+      });
+    }
+
+    for (const delta of pending.trust ?? []) {
+      const from = roleRef(delta.from, state.chair);
+      const to = roleRef(delta.to, state.chair);
+      if (from === to) continue;
+      const result = adjustTrust(trust, from, to, delta.delta, config);
+      trust = result.matrix;
+      trustChanges.push({
+        from,
+        to,
+        requested: delta.delta,
+        applied: result.appliedDelta,
+        value: result.cell.value,
+      });
+      events.push({
+        type: "trust_changed",
+        actor: "system",
+        payload: {
+          from,
+          to,
+          requested: delta.delta,
+          applied: result.appliedDelta,
+          value: result.cell.value,
+          source: pending.id,
+        },
+      });
+    }
+  }
+
+  return {
+    state: {
+      ...state,
+      meters,
+      trust,
+      pendingEffects: state.pendingEffects.filter(
+        (pending) => !dueIds.has(pending.id),
+      ),
+    },
+    events,
+    changes,
+    trustChanges,
+    landed: due.map((pending) => pending.id),
+  };
+}

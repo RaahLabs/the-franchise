@@ -83,3 +83,29 @@ Bandwidth, whispers, intel and polls are implemented as pure state transitions w
 ## D16. Poll scoring — Provisional
 
 `pollAccuracy` reports raw accuracy against the true agendas. The brief's final score subtracts the accuracy of a "lazy guess from the public card"; that baseline is not defined yet, so raw accuracy is not shown as a final score. Pending L8.
+
+## D17. Card resolver — Provisional order
+
+`resolveCardOption` applies a decision in this order:
+
+1. Validate the card, option, add-ons and requirements, then pay bandwidth.
+2. Apply the option's immediate meter effects in `METER_IDS` order.
+3. Apply add-on immediate effects in the order the add-ons are listed.
+4. Apply trust deltas with the ±20 per cell per phase cap; `"chair"` becomes whoever holds the chair when the card resolves.
+5. Schedule delayed effects, converting `"chair"` to the current chair so the reference does not drift when the chair changes.
+6. Record satisfied trust triggers and open lifelines.
+7. Read `outcomeMeter`'s band after the effects and select the outcome prose.
+
+This is the proposed order in Q6, not a confirmed rule. If the answers change it, the resolver is the single place to edit.
+
+Additionally:
+
+- At most two add-ons per option. Add-on costs are paid with the option cost.
+- A card can be resolved once (`state.resolvedCards`).
+- `requires` gating is not evaluated until L3; a non-null requirement throws unless the caller supplies `requirementMet`.
+- Replies are resolved by `resolveCardReply`, once per role per card, with the same meter/trust pipeline.
+- Advancing the situation is separate from resolving a card.
+
+## D18. Delayed effects — Provisional
+
+`dueSituation(from, after)` counts situations, not phases: S1 plus 2 is S3. Delayed effects land at the start of their due situation (or later if the session jumped ahead), in the order they were scheduled. They re-run the spiral check when they land; this is pending Q6. The 18-slot bound is enforced so a delay cannot point past S18.

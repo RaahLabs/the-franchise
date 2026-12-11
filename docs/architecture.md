@@ -48,6 +48,9 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `whispers.ts` — private free-text messages, cost and per-phase cap.
 - `intel.ts` — truthful meter and trust bands; Young Potential scenario intel.
 - `polls.ts` — private perspective-poll questions, answers and raw accuracy.
+- `resolve.ts` — card option and reply resolution, trust/effect pipeline, outcomes.
+- `delayed.ts` — lands scheduled effects at their due situation.
+- `situations.ts` — situation id arithmetic and the 18-slot bound.
 - `state.ts` — initial state from a batch config.
 - `rng.ts` — mulberry32 seeded PRNG and shuffle.
 - `canonical.ts` — sorted-key JSON and SHA-256.

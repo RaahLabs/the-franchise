@@ -253,6 +253,12 @@ export interface PollAnswer {
   confidence: PollConfidence;
 }
 
+export interface ReplyRecord {
+  cardId: string;
+  role: RoleId;
+  choiceId: string;
+}
+
 export interface LifelineOpening {
   id: string;
   earner: RoleId;
@@ -281,6 +287,8 @@ export interface GameState {
   lifelines: LifelineOpening[];
   whispers: Whisper[];
   pollAnswers: PollAnswer[];
+  resolvedCards: string[];
+  replyChoices: ReplyRecord[];
   trophyToDate: number;
   leagueWins: number;
   flags: Record<string, string | number | boolean>;
