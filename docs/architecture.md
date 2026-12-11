@@ -50,6 +50,7 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `polls.ts` — private perspective-poll questions, answers and raw accuracy.
 - `resolve.ts` — card option and reply resolution, trust/effect pipeline, outcomes.
 - `delayed.ts` — lands scheduled effects at their due situation.
+- `phase.ts` — league block results, phase-end couplings, path, chair rotation.
 - `situations.ts` — situation id arithmetic and the 18-slot bound.
 - `state.ts` — initial state from a batch config.
 - `rng.ts` — mulberry32 seeded PRNG and shuffle.
@@ -81,7 +82,7 @@ Still to add once Q6/action shape is settled: the action reducer, delayed-effect
 - resources: bandwidth per role;
 - private channels: whispers with content and phase, poll answers;
 - ledgers: commitments, pending delayed effects;
-- results: `trophyToDate`, `leagueWins`;
+- results: `trophyToDate`, `leagueWins`, `path`, `closedPhases`;
 - extensible `flags` map.
 
 Everything is JSON-serialisable and canonical-hashable.

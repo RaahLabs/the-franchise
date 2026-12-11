@@ -109,3 +109,24 @@ Additionally:
 ## D18. Delayed effects — Provisional
 
 `dueSituation(from, after)` counts situations, not phases: S1 plus 2 is S3. Delayed effects land at the start of their due situation (or later if the session jumped ahead), in the order they were scheduled. They re-run the spiral check when they land; this is pending Q6. The 18-slot bound is enforced so a delay cannot point past S18.
+
+## D19. Phase close and advance — Provisional
+
+Phase close and advance are separate actions so end-of-phase polls can run while the phase number is still current.
+
+`closePhase`:
+
+1. Marks the phase closed (a phase closes once).
+2. In phases 2-4, resolves that phase's league block using the Strength at close, adds the wins, and compares actual wins with `round(matches × (0.25 + 0.5 × Strength/100))`. Above expectation is +3 Fan Sentiment, below is -3, equal is 0.
+3. In phases 2-4, applies Cohesion High +4 / Low -4 to Strength and Star Fitness below 40 -6.
+4. Applies Media Heat -4 decay every phase.
+5. After phase 4, sets `path` from the 8/10 cut.
+
+`advancePhase` requires a closed phase, moves to the first situation of the next phase, rotates the chair in `chairOrder`, resets bandwidth (8 for the new chair) and clears trust phase deltas. Advancing after phase 6 sets the game to `complete`.
+
+Ordering and coupling arithmetic are provisional. Open questions: whether phase-end couplings bypass the spiral (currently they do not), whether Fitness/Cohesion apply in knockout phases, and whether "per block" means every league phase. See L9.
+
+## D20. Trophy stays null
+
+No knockout bracket or trophy mapping is implemented until Q7. `path` is the league qualification path only.
+

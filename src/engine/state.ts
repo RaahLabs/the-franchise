@@ -44,6 +44,8 @@ export function createInitialState(batch: BatchConfig, config: SystemConfig): Ga
     pollAnswers: [],
     resolvedCards: [],
     replyChoices: [],
+    closedPhases: [],
+    path: null,
     trophyToDate: 0,
     leagueWins: 0,
     flags: {},

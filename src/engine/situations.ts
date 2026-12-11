@@ -1,4 +1,5 @@
 export const TOTAL_SITUATIONS = 18;
+export const SITUATIONS_PER_PHASE = 3;
 
 export function situationNumber(situation: string): number {
   const match = /^S(\d{1,2})$/.exec(situation);
@@ -28,4 +29,15 @@ export function dueSituation(from: string, after: number): string {
 
 export function compareSituations(a: string, b: string): number {
   return situationNumber(a) - situationNumber(b);
+}
+
+export function firstSituationOfPhase(phase: number): string {
+  if (!Number.isInteger(phase) || phase < 1 || phase > 6) {
+    throw new Error(`Phase must be an integer from 1 to 6, got ${phase}`);
+  }
+  return situationId((phase - 1) * SITUATIONS_PER_PHASE + 1);
+}
+
+export function phaseOfSituation(situation: string): number {
+  return Math.ceil(situationNumber(situation) / SITUATIONS_PER_PHASE);
 }

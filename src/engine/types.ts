@@ -26,6 +26,7 @@ export type RevenueMeterId = (typeof REVENUE_METER_IDS)[number];
 export type Band = "low" | "mid" | "high";
 export type SpendLevel = "low" | "mid" | "high";
 export type AgendaId = "A" | "B" | "C";
+export type QualificationPath = "out" | "bubble" | "contender";
 
 export type DerivedId =
   | "profit_index"
@@ -289,6 +290,8 @@ export interface GameState {
   pollAnswers: PollAnswer[];
   resolvedCards: string[];
   replyChoices: ReplyRecord[];
+  closedPhases: number[];
+  path: QualificationPath | null;
   trophyToDate: number;
   leagueWins: number;
   flags: Record<string, string | number | boolean>;

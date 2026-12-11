@@ -178,3 +178,15 @@ Two mechanics are implemented but not final.
 - **Poll score.** Section 6.6 says score = accuracy minus the accuracy a lazy guess from the public card would have scored. The baseline rule is not written. `pollAccuracy` currently returns raw accuracy only.
 - **Numeric scenario intel.** Section 5.1 lists the rival's auction cap (25 or 31) as a hidden parameter, and section 6.3 says intel returns a band. There is no band mapping for 25 vs 31. Only Young Potential (already High/Medium) is currently sold.
 
+## L9. Phase-end coupling details
+
+Section 5.2 gives values but not all of their application rules. The engine currently:
+
+- treats "per block" as each league phase (2, 3, 4), so Cohesion and Fitness only affect Strength at those phase ends, not phases 1, 5 or 6;
+- runs coupling drops through the spiral rule, so Media Heat -4 on a Low meter lands as -6;
+- defines expectation as `round(matches × (0.25 + 0.5 × Strength/100))`, with +3/-3 Fan Sentiment when actual wins are above/below it;
+- does not auto-apply the "+8 Media Heat per public clash", because cards already carry explicit Media Heat effects and double-counting is likely. A public clash helper can be added once the intent is clear.
+
+Needed: confirm each of these, especially whether phase-end couplings bypass the spiral and whether the knockout phases use the Fitness/Cohesion couplings.
+
+

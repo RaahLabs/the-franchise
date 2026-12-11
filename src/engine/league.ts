@@ -1,5 +1,7 @@
-import type { SystemConfig } from "./types";
+import type { QualificationPath, SystemConfig } from "./types";
 import { clamp, roundHalfAwayFromZero } from "./bands";
+
+export type { QualificationPath } from "./types";
 
 export function blockWins(
   matches: number,
@@ -24,8 +26,6 @@ export function leagueWinsFromBlocks(
     0,
   );
 }
-
-export type QualificationPath = "out" | "bubble" | "contender";
 
 export function qualificationPath(wins: number, config: SystemConfig): QualificationPath {
   if (wins >= config.league.contenderCut) return "contender";
