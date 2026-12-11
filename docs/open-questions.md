@@ -195,6 +195,6 @@ Needed: confirm each of these, especially whether phase-end couplings bypass the
 
 ## L10. Average Profit Index
 
-Section 5.6 says the team Revenue corner is the "average Profit Index". The engine currently reports the Profit Index at the moment the scorecard is read, which is phase 6 at game end. Is the intended figure the mean of phase-end profit snapshots across the six phases, the mean across league blocks, or the final phase's value? If it is a mean, when is each sample taken, and is it before or after phase-end couplings?
+Section 5.6 says the team Revenue corner is the "average Profit Index". The engine now records `revenueHistory` at every phase close (after couplings) with both Revenue and Profit, but the scorecard still reports the Profit Index at the moment it is read, which is phase 6 at game end. Is the intended figure the mean of phase-end profit snapshots across the six phases, the mean across league blocks, or the final phase's value? If it is a mean, when is each sample taken, and is it before or after phase-end couplings?
 
 

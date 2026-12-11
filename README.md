@@ -20,7 +20,7 @@ What already works:
 - the trust-trigger tracker records satisfactions, ignores inactive triggers, refuses self-satisfaction and opens each role's lifeline for at most two players;
 - bandwidth is spent and reset per phase (6, or 8 for the chair); whispers cost 1 with a cap of 4 per sender per phase; intel costs 2 and returns a truthful band without randomness; perspective polls are built and recorded privately for phases 1, 3 and 5;
 - the card resolver applies option and add-on effects, trust with the per-phase cap, schedules delayed effects at an exact due situation, records trigger satisfactions and reads the outcome band; replies resolve in a separate step;
-- phase close resolves the league block, moves Fan Sentiment against expectation, applies Cohesion/Fitness couplings, decays Media Heat, captures one KPI snapshot per role and sets the qualification path after phase 4; advance rotates the chair, resets bandwidth and clears trust phase deltas;
+- phase close resolves the league block, moves Fan Sentiment against expectation, applies Cohesion/Fitness couplings, decays Media Heat, captures one KPI snapshot and one Revenue/Profit snapshot per phase and sets the qualification path after phase 4; advance rotates the chair, resets bandwidth and clears trust phase deltas;
 - a situation advance moves S1→S2 inside a phase and lands delayed effects as the new situation starts; crossing a phase boundary requires close then advance;
 - a bot simulator plays all 18 situations with four scripted strategies, records its actions, and replays the run to identical state and event hashes; runs can be saved to a JSON action record and replayed later; `npm run sim` prints the four-corner scorecard once a complete deck exists;
 - a balance sweep plays each strategy over consecutive seeds and reports path counts plus the range and mean of league wins, the four corners, every meter and every role KPI; `--verify` replays each run before aggregating; `npm run balance -- --fixture` exercises it today;
@@ -29,7 +29,7 @@ What already works:
 - the content linter catches no-cost options, likely dominance, circuit-breaker moves above ±15, phase mismatches, unknown triggers, missing restate steps and orphan replies/outcomes;
 - a scripted two-phase integration slice (intel, whisper, poll, S1→S2→S3 with a delayed landing, card resolution, phase close/advance) replays to identical state and event hashes;
 - knockout result arithmetic is a pure check of Strength plus scripted luck against a fixed opponent; the bracket mapping and trophy values still wait for Q7;
-- 175 tests pass with `npm test`.
+- 176 tests pass with `npm test`.
 
 See [`docs/architecture.md`](docs/architecture.md) for the module map, [`docs/decisions.md`](docs/decisions.md) for decisions and provisional calls, [`docs/card-authoring.md`](docs/card-authoring.md) for the card workflow and [`docs/wireframes.md`](docs/wireframes.md) for the first screen proposal.
 

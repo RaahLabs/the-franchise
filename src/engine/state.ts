@@ -46,6 +46,7 @@ export function createInitialState(batch: BatchConfig, config: SystemConfig): Ga
     cardChoices: [],
     replyChoices: [],
     kpiHistory: [],
+    revenueHistory: [],
     closedPhases: [],
     path: null,
     trophyToDate: 0,

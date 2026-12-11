@@ -235,4 +235,16 @@ Tests assert that hidden fields and other roles' insert text do not appear anywh
 
 Decimals here are balance tooling only. Participant reports still show spectra with sample-count dots, never these averages (design brief section 3). The sweep is not a ranking: no strategy is labelled good or bad, and the output is not shown to participants.
 
+## D33. Phase-end Revenue and Profit snapshots
+
+Section 5.6 calls the Revenue corner the "average Profit Index", but the averaging window is open (L10). To avoid committing to one interpretation, `GameState.revenueHistory` records `{ phase, revenueIndex, profitIndex }` at every phase close, after league results and phase-end couplings and before `advancePhase`. The sample includes the phase's spend level, so a High-spend S1 keeps its Profit penalty in every sample.
+
+The four-corner scorecard still reports the current Profit Index at the moment it is read. No average is computed until L10 answers:
+
+- which samples count (all six phases, league blocks only, or the final phase);
+- whether a mean is taken before or after phase-end couplings;
+- whether the trophy phase is included.
+
+The history is part of the state hash, so it replays deterministically.
+
 

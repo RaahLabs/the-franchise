@@ -3,6 +3,7 @@ import { resetBandwidth } from "./bandwidth";
 import { landDelayedEffects } from "./delayed";
 import type { NewEngineEvent } from "./events";
 import { blockWins, qualificationPath } from "./league";
+import { profitIndex, revenueIndex } from "./revenue";
 import {
   SITUATIONS_PER_PHASE,
   firstSituationOfPhase,
@@ -222,11 +223,18 @@ export function closePhase(
     });
   }
 
+  const revenueSnapshot = {
+    phase: state.phase,
+    revenueIndex: revenueIndex(working.meters, state.phase, config),
+    profitIndex: profitIndex(working.meters, state.phase, state.spend, config),
+  };
+
   const closedState: GameState = {
     ...state,
     meters: working.meters,
     leagueWins,
     closedPhases: [...state.closedPhases, state.phase],
+    revenueHistory: [...state.revenueHistory, revenueSnapshot],
     ...(path ? { path } : {}),
   };
 

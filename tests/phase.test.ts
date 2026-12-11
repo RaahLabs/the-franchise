@@ -6,6 +6,7 @@ import {
   loadSystemOrThrow,
 } from "../src/content/load";
 import { advancePhase, closePhase } from "../src/engine/phase";
+import { profitIndex, revenueIndex } from "../src/engine/revenue";
 import { findRole, roleKpi } from "../src/engine/scorecard";
 import { firstSituationOfPhase } from "../src/engine/situations";
 import { createInitialState } from "../src/engine/state";
@@ -67,6 +68,37 @@ test("closing with roles captures one KPI snapshot per role", () => {
 
   const noRoles = closePhase(state, batch, system).state;
   assert.equal(noRoles.kpiHistory.length, 0);
+});
+
+test("each phase close records Revenue and Profit for the averaging question", () => {
+  const first = closePhase(state, batch, system).state;
+  assert.equal(first.revenueHistory.length, 1);
+  assert.deepEqual(first.revenueHistory[0], {
+    phase: 1,
+    revenueIndex: revenueIndex(first.meters, 1, system),
+    profitIndex: profitIndex(first.meters, 1, first.spend, system),
+  });
+
+  const second = closePhase(
+    {
+      ...first,
+      phase: 2,
+      situation: firstSituationOfPhase(2),
+      chair: batch.chairOrder[1]!,
+    },
+    batch,
+    system,
+  ).state;
+  assert.deepEqual(
+    second.revenueHistory.map((snapshot) => snapshot.phase),
+    [1, 2],
+  );
+  assert.deepEqual(second.revenueHistory[0], first.revenueHistory[0]);
+  assert.deepEqual(second.revenueHistory[1], {
+    phase: 2,
+    revenueIndex: revenueIndex(second.meters, 2, system),
+    profitIndex: profitIndex(second.meters, 2, second.spend, system),
+  });
 });
 
 test("advancing requires a closed phase and rotates the chair", () => {

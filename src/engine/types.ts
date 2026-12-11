@@ -273,6 +273,17 @@ export interface KpiSnapshot {
   value: number;
 }
 
+/**
+ * Phase-end Revenue and Profit samples. Section 5.6 calls the Revenue corner
+ * an "average Profit Index"; the averaging window is pending L10, so the
+ * engine records both indexes at each phase close without using them yet.
+ */
+export interface RevenueSnapshot {
+  phase: number;
+  revenueIndex: number;
+  profitIndex: number;
+}
+
 export interface LifelineOpening {
   id: string;
   earner: RoleId;
@@ -305,6 +316,7 @@ export interface GameState {
   cardChoices: CardChoice[];
   replyChoices: ReplyRecord[];
   kpiHistory: KpiSnapshot[];
+  revenueHistory: RevenueSnapshot[];
   closedPhases: number[];
   path: QualificationPath | null;
   trophyToDate: number;

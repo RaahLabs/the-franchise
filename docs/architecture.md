@@ -94,7 +94,7 @@ Still to add: the unified action reducer and per-situation turn order (L3), the 
 - private channels: whispers with content and phase, poll answers;
 - ledgers: commitments, pending delayed effects;
 - calls: `resolvedCards`, `cardChoices`, `replyChoices`;
-- results: `trophyToDate`, `leagueWins`, `path`, `closedPhases`, `kpiHistory`;
+- results: `trophyToDate`, `leagueWins`, `path`, `closedPhases`, `kpiHistory`, `revenueHistory`;
 - extensible `flags` map.
 
 Everything is JSON-serialisable and canonical-hashable.
