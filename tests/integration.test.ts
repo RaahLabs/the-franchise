@@ -7,7 +7,7 @@ import {
   loadRolesOrThrow,
   loadSystemOrThrow,
 } from "../src/content/load";
-import { advancePhase, closePhase } from "../src/engine/phase";
+import { advancePhase, advanceSituation, closePhase } from "../src/engine/phase";
 import { appendEvents } from "../src/engine/events";
 import { buyScenarioIntel } from "../src/engine/intel";
 import { submitPollAnswer } from "../src/engine/polls";
@@ -35,6 +35,20 @@ function phaseTwoCard(): Card {
     phase: 2,
     title: "Fixture: first XI",
   };
+}
+
+function phaseOneCard(
+  id: "S2" | "S3",
+  mutate: (card: Card) => void = () => {},
+): Card {
+  const card = {
+    ...structuredClone(s1),
+    id,
+    phase: 1,
+    title: `Fixture: ${id}`,
+  };
+  mutate(card);
+  return card;
 }
 
 function play(optionId: "A" | "B" = "A"): {
@@ -72,6 +86,25 @@ function play(optionId: "A" | "B" = "A"): {
   const s1Result = resolveCardOption(state, s1, optionId, [], context);
   state = s1Result.state;
   log = appendEvents(log, s1Result.events);
+
+  const toS2 = advanceSituation(state, system);
+  state = toS2.state;
+  log = appendEvents(log, toS2.events);
+
+  const s2 = phaseOneCard("S2", (card) => {
+    card.options[0]!.delayed = [{ after: 1, effects: { fan_sentiment: 5 } }];
+  });
+  const s2Result = resolveCardOption(state, s2, "A", [], context);
+  state = s2Result.state;
+  log = appendEvents(log, s2Result.events);
+
+  const toS3 = advanceSituation(state, system);
+  state = toS3.state;
+  log = appendEvents(log, toS3.events);
+
+  const s3Result = resolveCardOption(state, phaseOneCard("S3"), "A", [], context);
+  state = s3Result.state;
+  log = appendEvents(log, s3Result.events);
 
   const closedOne = closePhase(state, batch, system, roles);
   state = closedOne.state;
@@ -120,10 +153,12 @@ test("the scripted slice reaches phase 3 with the expected public state", () => 
   assert.equal(state.kpiHistory.length, 12);
   assert.equal(state.whispers.length, 1);
   assert.equal(state.pollAnswers.length, 1);
+  assert.equal(state.meters.fan_sentiment, 75);
+  assert.deepEqual(state.resolvedCards, ["S1", "S2", "S3", "S4"]);
   assert.equal(
     state.trust.find((cell) => cell.from === "star" && cell.to === "coach")
       ?.value,
-    53,
+    59,
   );
 });
 

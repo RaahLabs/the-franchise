@@ -50,7 +50,7 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `polls.ts` — private perspective-poll questions, answers and raw accuracy.
 - `resolve.ts` — card option and reply resolution, trust/effect pipeline, outcomes.
 - `delayed.ts` — lands scheduled effects at their due situation.
-- `phase.ts` — league block results, phase-end couplings, KPI snapshots, path, chair rotation.
+- `phase.ts` — league block results, phase-end couplings, KPI snapshots, situation and phase advance.
 - `commitments.ts` — promise ledger, kept/broken/renegotiated trust.
 - `situations.ts` — situation id arithmetic and the 18-slot bound.
 - `state.ts` — initial state from a batch config.
@@ -129,7 +129,7 @@ The client never receives the full state "to be safe". Reports are generated fro
 - Schema/semantic tests for roles, system config and batch config.
 - Linter tests using fixtures.
 - Hidden-projection tests for private cards, whispers, polls and promises.
-- An integration slice covering intel, whisper, poll, card resolution, phase close and phase advance, replayed to identical state and event hashes.
+- An integration slice covering intel, whisper, poll, S1→S2→S3 with a delayed landing, card resolution, phase close and phase advance, replayed to identical state and event hashes.
 - Next: per-card reducer tests, bot simulation for balance, snapshot tests for report generation.
 - `npm run check` is the local gate.
 

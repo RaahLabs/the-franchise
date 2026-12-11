@@ -1,8 +1,14 @@
 import { applyMeterDelta, bandOf, roundHalfAwayFromZero } from "./bands";
 import { resetBandwidth } from "./bandwidth";
+import { landDelayedEffects } from "./delayed";
 import type { NewEngineEvent } from "./events";
 import { blockWins, qualificationPath } from "./league";
-import { firstSituationOfPhase } from "./situations";
+import {
+  SITUATIONS_PER_PHASE,
+  firstSituationOfPhase,
+  situationId,
+  situationNumber,
+} from "./situations";
 import { findRole, roleKpi } from "./scorecard";
 import { resetPhaseTrustDeltas } from "./trust";
 import {
@@ -245,9 +251,62 @@ export function closePhase(
   };
 }
 
+export interface SituationAdvanceResult {
+  state: GameState;
+  events: NewEngineEvent[];
+  changes: MeterChange[];
+  landed: string[];
+}
+
+/**
+ * Moves to the next situation inside the current phase after the current card
+ * has been resolved. Delayed effects due at the new situation land as it
+ * starts. Crossing a phase boundary needs closePhase then advancePhase, so
+ * end-of-phase polls still run against the closing phase.
+ */
+export function advanceSituation(
+  state: GameState,
+  config: SystemConfig,
+): SituationAdvanceResult {
+  if (state.status !== "in_progress") {
+    throw new Error(`Cannot advance while the game is ${state.status}`);
+  }
+  if (!state.resolvedCards.includes(state.situation)) {
+    throw new Error(
+      `Situation ${state.situation} must be resolved before advancing`,
+    );
+  }
+
+  const number = situationNumber(state.situation);
+  if (number % SITUATIONS_PER_PHASE === 0) {
+    throw new Error(
+      `Phase ${state.phase} is at its last situation; close the phase before advancing`,
+    );
+  }
+
+  const next = situationId(number + 1);
+  const landing = landDelayedEffects(state, next, config);
+
+  return {
+    state: { ...landing.state, situation: next },
+    events: [
+      {
+        type: "situation_advanced",
+        actor: "system",
+        payload: { from: state.situation, to: next, phase: state.phase },
+      },
+      ...landing.events,
+    ],
+    changes: landing.changes,
+    landed: landing.landed,
+  };
+}
+
 export interface PhaseAdvanceResult {
   state: GameState;
   events: NewEngineEvent[];
+  changes: MeterChange[];
+  landed: string[];
 }
 
 /**
@@ -277,6 +336,8 @@ export function advancePhase(
           payload: { phase: state.phase, leagueWins: state.leagueWins },
         },
       ],
+      changes: [],
+      landed: [],
     };
   }
 
@@ -294,9 +355,11 @@ export function advancePhase(
     chair: nextChair,
     trust: resetPhaseTrustDeltas(state.trust),
   };
+  const reset = resetBandwidth(withChair, config);
+  const landing = landDelayedEffects(reset, nextSituation, config);
 
   return {
-    state: resetBandwidth(withChair, config),
+    state: landing.state,
     events: [
       {
         type: "phase_advanced",
@@ -308,6 +371,9 @@ export function advancePhase(
           chair: nextChair,
         },
       },
+      ...landing.events,
     ],
+    changes: landing.changes,
+    landed: landing.landed,
   };
 }

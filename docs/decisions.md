@@ -176,4 +176,12 @@ Snapshots are private: a participant projection includes only its own history; t
 
 If the brief later says phase-end KPIs are shown before or after the couplings, this is the single place to move the snapshot point.
 
+## D27. Situation advance and delayed landing
+
+`advanceSituation` moves one slot inside the current phase (S1→S2, S2→S3) and refuses to cross a phase boundary; the phase must be closed and advanced instead. This keeps end-of-phase polls on the closing phase and makes the turn boundary explicit. It requires the current situation's card to be in `resolvedCards`.
+
+Delayed effects land when the destination situation starts. `advanceSituation` emits `situation_advanced` and then any `delayed_effect_landed`/`meter_changed`/`trust_changed` events. `advancePhase` first resets trust phase deltas and bandwidth for the new phase, then lands effects due at its first situation, so a delayed trust effect counts against the new phase's cap.
+
+Phase close itself does not land delayed effects; a session should advance through all three situations first.
+
 
