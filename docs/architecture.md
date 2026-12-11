@@ -59,15 +59,19 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `events.ts` — append-only event helpers.
 - `replay.ts` — state and log hashes.
 
-Still to add: the unified action reducer and per-situation turn order (L3), the idea slot and bandwidth dial (both proposed), lifeline reveal/reward flow (Q8), knockout bracket and trophy mapping (Q7), card-variant selection and restate input (Q1/Q2), and the session/server layer.
+Still to add: the unified action reducer and per-situation turn order (L3), the idea slot and bandwidth dial (both proposed), the lifeline reward flow (Q8), knockout bracket and trophy mapping (Q7), card-variant selection and restate input (Q1/Q2), and the session/server layer.
 
 ### `src/content`
 
 - `load.ts` — read JSON, validate with Ajv, run semantic checks, typed results.
+- `deck.ts` — index cards by situation, enforce one card per slot and phase.
 - `lint.ts` — card quality rules: gain/cost on the four corners, possible static dominance, phase, triggers, restate, replies/outcomes.
 
 ### `src/sim`
 
+- `bots.ts` — four scripted strategies (star-first, young-first, appease, random).
+- `runner.ts` — typed action script, deterministic replay and a full-game simulation loop.
+- `run.ts` — bot-run CLI: simulate, replay, print the four corners and final state.
 - `demo.ts` — seeded initial state, meters, biased trust cells, role KPIs, four corners, league preview.
 - `validate.ts` — content validation CLI.
 - `lint.ts` — content lint CLI.
@@ -130,14 +134,16 @@ The client never receives the full state "to be safe". Reports are generated fro
 - Linter tests using fixtures.
 - Hidden-projection tests for private cards, whispers, polls and promises.
 - An integration slice covering intel, whisper, poll, S1→S2→S3 with a delayed landing, card resolution, phase close and phase advance, replayed to identical state and event hashes.
-- Next: per-card reducer tests, bot simulation for balance, snapshot tests for report generation.
+- Bot tests: deck completeness, strategy choices, a full 18-situation run for each strategy, action-script replay and reply handling.
+- Next: per-card reducer tests once content exists, balance runs across a real deck, snapshot tests for report generation.
 - `npm run check` is the local gate.
 
 ## 9. Next slices
 
-1. Answer Q1–Q8 and L9; record decisions.
+1. Answer Q1–Q8, L9 and L10; record decisions.
 2. Encode S1–S3 and S8 as `status: "draft"` cards; run the linter and fix content contradictions.
-3. Build the unified action reducer and per-situation turn order (L3).
-4. Add the lifeline reveal/reward flow (Q8), then the idea slot and bandwidth dial if approved.
-5. Add the knockout bracket and trophy mapping (Q7).
-6. Review the wireframes, then build M1 (participant app + facilitator console) on the free stack.
+3. Run the bot simulator across the real deck and tune placeholder numbers; check no strategy tops all four corners.
+4. Build the unified action reducer and per-situation turn order (L3).
+5. Add the lifeline reward flow (Q8), then the idea slot and bandwidth dial if approved.
+6. Add the knockout bracket and trophy mapping (Q7).
+7. Review the wireframes, then build M1 (participant app + facilitator console) on the free stack.

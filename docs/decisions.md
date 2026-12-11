@@ -184,4 +184,12 @@ Delayed effects land when the destination situation starts. `advanceSituation` e
 
 Phase close itself does not land delayed effects; a session should advance through all three situations first.
 
+## D28. Bot simulator and action-script replay
+
+`src/sim/bots.ts` has four scripted strategies for balance tooling: star-first, young-first, appease-everyone and random. They score options from effects and trust only; they are tooling, not content or game rules. Bots take no add-ons and skip options with an unresolved `requires`.
+
+`src/sim/runner.ts` records a typed `SimAction` per step (select option, reply, advance situation, close phase, advance phase). `runScript` replays those actions without the bot; `simulateGame` plays a complete 18-situation game. Every strategy is tested to replay to the same state and event hashes.
+
+`npm run sim` loads `content/cards`, refuses an incomplete deck with the missing situation ids, simulates, verifies the replay, and prints the four corners, final meters and role KPIs. `--fixture` substitutes an 18-slot smoke deck from the test fixture for engine checks only. The trophy stays pending Q7, and Revenue is the current Profit Index pending L10.
+
 
