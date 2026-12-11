@@ -1,0 +1,204 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "card.schema.json",
+  "title": "Card definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "phase", "title", "status", "targets", "timeBoxMin", "scene", "inserts", "options", "facilitator"],
+  "definitions": {
+    "roleId": {
+      "enum": ["owner", "gm", "coach", "star", "young", "sponsor"]
+    },
+    "roleOrChair": {
+      "enum": ["owner", "gm", "coach", "star", "young", "sponsor", "chair"]
+    },
+    "meterId": {
+      "enum": [
+        "team_strength",
+        "cohesion",
+        "fan_sentiment",
+        "star_brand",
+        "new_era_brand",
+        "sponsor_relationship",
+        "media_heat",
+        "star_fitness",
+        "young_selection_odds"
+      ]
+    },
+    "behaviourId": {
+      "enum": [
+        "probing",
+        "perspective_taking",
+        "sharing",
+        "commitments",
+        "confrontation",
+        "dialogue",
+        "risk",
+        "ideas",
+        "goal",
+        "quality_vs_quantity",
+        "ego",
+        "power"
+      ]
+    },
+    "route": {
+      "enum": ["direct_private", "direct_public", "third_party", "avoid", null]
+    },
+    "effects": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/definitions/meterId" },
+      "additionalProperties": { "type": "number" }
+    },
+    "trustDelta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "delta"],
+      "properties": {
+        "from": { "$ref": "#/definitions/roleOrChair" },
+        "to": { "$ref": "#/definitions/roleOrChair" },
+        "delta": { "type": "number" }
+      }
+    },
+    "delayedEffect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["after", "effects"],
+      "properties": {
+        "after": { "type": "integer", "minimum": 2, "maximum": 3 },
+        "effects": { "$ref": "#/definitions/effects" },
+        "trust": { "type": "array", "items": { "$ref": "#/definitions/trustDelta" } },
+        "note": { "type": "string" }
+      }
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "bandwidthCost", "effects"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "bandwidthCost": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "route": { "$ref": "#/definitions/route" },
+        "effects": { "$ref": "#/definitions/effects" },
+        "trust": { "type": "array", "items": { "$ref": "#/definitions/trustDelta" } },
+        "delayed": { "type": "array", "items": { "$ref": "#/definitions/delayedEffect" } },
+        "satisfies": { "type": "array", "items": { "type": "string" } },
+        "requires": { "type": ["string", "null"] },
+        "outcomeMeter": { "$ref": "#/definitions/meterId" },
+        "notes": { "type": "string" }
+      }
+    },
+    "addon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "cost", "effects"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "cost": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "effects": { "$ref": "#/definitions/effects" },
+        "trust": { "type": "array", "items": { "$ref": "#/definitions/trustDelta" } },
+        "satisfies": { "type": "array", "items": { "type": "string" } },
+        "requires": { "type": ["string", "null"] },
+        "notes": { "type": "string" }
+      }
+    },
+    "replyChoice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "effects"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "effects": { "$ref": "#/definitions/effects" },
+        "trust": { "type": "array", "items": { "$ref": "#/definitions/trustDelta" } },
+        "tag": { "type": "string" }
+      }
+    },
+    "reply": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["toOption", "role", "choices"],
+      "properties": {
+        "toOption": { "type": "string", "minLength": 1 },
+        "role": { "$ref": "#/definitions/roleId" },
+        "choices": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/replyChoice" } }
+      }
+    },
+    "outcomeSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "low": { "type": "string" },
+        "mid": { "type": "string" },
+        "high": { "type": "string" }
+      }
+    }
+  },
+  "properties": {
+    "id": { "type": "string", "pattern": "^S([1-9]|1[0-8])$" },
+    "phase": { "type": "integer", "minimum": 1, "maximum": 6 },
+    "title": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["draft", "reviewed", "frozen"] },
+    "targets": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/definitions/behaviourId" }
+    },
+    "selectWhen": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "timeBoxMin": { "type": "number", "exclusiveMinimum": 0 },
+    "scene": { "type": "string", "minLength": 1 },
+    "inserts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "text"],
+        "properties": {
+          "role": { "$ref": "#/definitions/roleId" },
+          "text": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "restateStep": { "type": "boolean" },
+    "options": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/definitions/option" }
+    },
+    "addons": { "type": "array", "items": { "$ref": "#/definitions/addon" } },
+    "replies": { "type": "array", "items": { "$ref": "#/definitions/reply" } },
+    "outcomes": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/outcomeSet" }
+    },
+    "logTags": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": { "type": "string" }
+      }
+    },
+    "facilitator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["watch", "debriefQuestions"],
+      "properties": {
+        "watch": { "type": "string", "minLength": 1 },
+        "debriefQuestions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "openQuestions": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "simulation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Franchise — deterministic, event-sourced team simulation engine",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "validate": "tsx src/sim/validate.ts",
+    "lint:content": "tsx src/sim/lint.ts",
+    "demo": "tsx src/sim/demo.ts",
+    "check": "npm run typecheck && npm run validate && npm run lint:content && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "ajv": "^8.20.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

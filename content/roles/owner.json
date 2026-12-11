@@ -1,0 +1,51 @@
+{
+  "id": "owner",
+  "name": "Owner",
+  "public": {
+    "mandate": "Franchise value.",
+    "kpi": {
+      "label": "0.6 Profit Index + 0.4 average of the two brand values",
+      "terms": [
+        { "kind": "derived", "derived": "profit_index", "weight": 0.6 },
+        { "kind": "averageMeters", "meters": ["star_brand", "new_era_brand"], "weight": 0.4 }
+      ]
+    },
+    "wants": ["steady profit", "a clean story"],
+    "fears": ["sponsor exodus", "public embarrassment"]
+  },
+  "private": {
+    "fact": "Has privately promised the lead Sponsor that the Star fronts the campaign all season.",
+    "agendas": [
+      {
+        "id": "A",
+        "text": "You want to keep the Star as the face and also make the Young player captain, so nobody feels pushed out."
+      },
+      {
+        "id": "B",
+        "text": "You want the Star to leave on his own so you save his salary, but you must never look like you pushed him out."
+      },
+      {
+        "id": "C",
+        "text": "You want fans and investors to see a fresh 'new era', even if it costs some money this season."
+      }
+    ],
+    "levers": [
+      "budget approval",
+      "sponsor contract sign-off",
+      "trade veto (costs Owner Patience)",
+      "one-time purse top-up of 6 (S2)"
+    ]
+  },
+  "trustTriggers": [
+    { "id": "revenue_linked_proposals", "label": "Revenue-linked proposals" },
+    { "id": "early_heads_up", "label": "Early heads-up" },
+    { "id": "no_public_surprises", "label": "No public surprises" },
+    { "id": "credit_for_franchise_value", "label": "Credit for the franchise's value" }
+  ],
+  "lifelineReward": {
+    "id": "budget_flex",
+    "label": "A budget flex",
+    "type": "mechanic",
+    "notes": "Exact budget-flex effect pending open question Q8."
+  }
+}

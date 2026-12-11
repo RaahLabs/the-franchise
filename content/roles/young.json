@@ -1,0 +1,51 @@
+{
+  "id": "young",
+  "name": "Young Player (captain-designate)",
+  "public": {
+    "mandate": "Step up.",
+    "kpi": {
+      "label": "0.4 Selection Odds + 0.3 New-Era Brand + 0.3 average trust others have in him",
+      "terms": [
+        { "kind": "meter", "meter": "young_selection_odds", "weight": 0.4 },
+        { "kind": "meter", "meter": "new_era_brand", "weight": 0.3 },
+        { "kind": "averageIncomingTrust", "role": "young", "weight": 0.3 }
+      ]
+    },
+    "wants": ["the captaincy and a national cap"],
+    "fears": ["being seen as pushing out the legend", "failing publicly"]
+  },
+  "private": {
+    "fact": "Another franchise's agent has floated a captaincy offer for next season.",
+    "agendas": [
+      {
+        "id": "A",
+        "text": "Your top goal is the national team. You will give up the captaincy if the Star's backing is the price."
+      },
+      {
+        "id": "B",
+        "text": "You only want the captaincy if the Owner and Coach openly back you. Otherwise you would rather wait."
+      },
+      {
+        "id": "C",
+        "text": "You will use the captaincy offer, and the other team's offer, to get better terms for yourself."
+      }
+    ],
+    "levers": [
+      "accept or decline the captaincy",
+      "public comments",
+      "asking the Star for guidance"
+    ]
+  },
+  "trustTriggers": [
+    { "id": "support_without_credit", "label": "Support without taking credit" },
+    { "id": "asked_about_plans", "label": "Asked about his plans" },
+    { "id": "not_used_as_pawn", "label": "Not used as a pawn" },
+    { "id": "clear_timeline", "label": "A clear timeline" }
+  ],
+  "lifelineReward": {
+    "id": "cohesion_band",
+    "label": "An honest read of the dressing-room mood (Cohesion band)",
+    "type": "info",
+    "notes": "Exact reveal pending open question Q8."
+  }
+}

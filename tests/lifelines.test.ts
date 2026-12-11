@@ -1,0 +1,106 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  loadBatchOrThrow,
+  loadRolesOrThrow,
+  loadSystemOrThrow,
+} from "../src/content/load";
+import { recordTriggerSatisfactions } from "../src/engine/lifelines";
+import { createInitialState } from "../src/engine/state";
+import type { GameState, RoleId } from "../src/engine/types";
+
+const roles = await loadRolesOrThrow();
+const system = await loadSystemOrThrow();
+const batch = await loadBatchOrThrow("sample-001", roles);
+const state = createInitialState(batch, system);
+
+function record(
+  current: GameState,
+  actor: RoleId,
+  satisfies: string[],
+): ReturnType<typeof recordTriggerSatisfactions> {
+  return recordTriggerSatisfactions(current, actor, satisfies, batch, roles);
+}
+
+test("one active trigger records progress but does not open a lifeline", () => {
+  const result = record(state, "gm", ["revenue_linked_proposals"]);
+  assert.equal(result.state.triggerProgress.length, 1);
+  assert.equal(result.state.triggerProgress[0]?.actor, "gm");
+  assert.equal(result.state.triggerProgress[0]?.target, "owner");
+  assert.deepEqual(result.state.triggerProgress[0]?.triggerIds, [
+    "revenue_linked_proposals",
+  ]);
+  assert.equal(result.state.lifelines.length, 0);
+  assert.equal(result.events[0]?.type, "trust_trigger_satisfied");
+});
+
+test("both active triggers open a lifeline for that player", () => {
+  const first = record(state, "gm", ["revenue_linked_proposals"]);
+  const second = record(first.state, "gm", ["early_heads_up"]);
+
+  assert.equal(second.state.lifelines.length, 1);
+  const lifeline = second.state.lifelines[0]!;
+  assert.equal(lifeline.earner, "gm");
+  assert.equal(lifeline.target, "owner");
+  assert.equal(lifeline.situation, "S1");
+  assert.equal(lifeline.rewardApplied, false);
+  assert.ok(second.events.some((event) => event.type === "lifeline_opened"));
+  assert.equal(second.opened.length, 1);
+});
+
+test("the same trigger does not count twice", () => {
+  const first = record(state, "gm", ["revenue_linked_proposals"]);
+  const second = record(first.state, "gm", ["revenue_linked_proposals"]);
+  assert.equal(second.state.triggerProgress[0]?.triggerIds.length, 1);
+  assert.equal(second.events.length, 0);
+});
+
+test("inactive triggers are silently ignored", () => {
+  // no_public_surprises is one of the Owner's four triggers but not active
+  // in the sample batch.
+  const result = record(state, "gm", ["no_public_surprises"]);
+  assert.equal(result.state.triggerProgress.length, 0);
+  assert.equal(result.events.length, 0);
+});
+
+test("a role cannot satisfy its own triggers", () => {
+  const result = record(state, "owner", ["revenue_linked_proposals"]);
+  assert.equal(result.state.triggerProgress.length, 0);
+  assert.equal(result.events.length, 0);
+});
+
+test("a role's lifeline fires for at most two players", () => {
+  let current = state;
+  for (const actor of ["gm", "coach", "star"] as const) {
+    current = record(current, actor, ["revenue_linked_proposals"]).state;
+    current = record(current, actor, ["early_heads_up"]).state;
+  }
+
+  const ownerLifelines = current.lifelines.filter((lifeline) => lifeline.target === "owner");
+  assert.equal(ownerLifelines.length, 2);
+  assert.deepEqual(
+    ownerLifelines.map((lifeline) => lifeline.earner),
+    ["gm", "coach"],
+  );
+});
+
+test("progress is tracked separately per target role", () => {
+  let current = record(state, "gm", ["asked_before_selection"]).state;
+  assert.equal(current.triggerProgress[0]?.target, "coach");
+  assert.equal(current.lifelines.length, 0);
+
+  current = record(current, "gm", ["selection_protected"]).state;
+  assert.equal(current.lifelines.length, 1);
+  assert.equal(current.lifelines[0]?.target, "coach");
+  assert.equal(current.lifelines[0]?.earner, "gm");
+});
+
+test("unknown trigger ids fail fast", () => {
+  assert.throws(() => record(state, "gm", ["not_a_trigger"]), /Unknown trust trigger/);
+});
+
+test("the original state is not mutated", () => {
+  const original = structuredClone(state);
+  record(state, "gm", ["revenue_linked_proposals"]);
+  assert.deepEqual(state, original);
+});

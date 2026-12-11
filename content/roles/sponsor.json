@@ -1,0 +1,50 @@
+{
+  "id": "sponsor",
+  "name": "Lead Sponsor (brand head)",
+  "public": {
+    "mandate": "Return on the sponsorship.",
+    "kpi": {
+      "label": "0.6 brand value of whoever is the face + 0.4 x (100 - Media Heat)",
+      "terms": [
+        { "kind": "derived", "derived": "face_brand", "weight": 0.6 },
+        { "kind": "inverseMeter", "meter": "media_heat", "weight": 0.4 }
+      ]
+    },
+    "wants": ["the Star as the face (ads already shot)"],
+    "fears": ["stale ads", "controversy attaching to the brand"]
+  },
+  "private": {
+    "fact": "Has a mid-season exit clause, and its own board is reviewing marketing spend.",
+    "agendas": [
+      {
+        "id": "A",
+        "text": "You want the Star as the face of your ads, win or lose."
+      },
+      {
+        "id": "B",
+        "text": "You would happily switch to the Young player if you get a co-branded deal and early warning."
+      },
+      {
+        "id": "C",
+        "text": "You want to cut your spending and will use any controversy as the reason."
+      }
+    ],
+    "levers": [
+      "renew, renegotiate or withdraw money",
+      "public brand statements",
+      "co-branded offers"
+    ]
+  },
+  "trustTriggers": [
+    { "id": "early_notice", "label": "Early notice of narrative changes" },
+    { "id": "included_in_announcements", "label": "Included in announcement plans" },
+    { "id": "fair_roi", "label": "A fair ROI conversation" },
+    { "id": "protected_brand", "label": "A protected brand" }
+  ],
+  "lifelineReward": {
+    "id": "co_branding_flex",
+    "label": "A co-branding flex",
+    "type": "mechanic",
+    "notes": "Exact effect pending open question Q8."
+  }
+}

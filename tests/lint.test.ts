@@ -1,0 +1,89 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { loadRolesOrThrow } from "../src/content/load";
+import { cornerProfile, formatLintIssues, lintCard } from "../src/content/lint";
+import type { Card } from "../src/engine/types";
+
+const roles = await loadRolesOrThrow();
+
+async function fixture(name: string): Promise<Card> {
+  const text = await readFile(
+    path.resolve(process.cwd(), "tests/fixtures/cards", name),
+    "utf8",
+  );
+  return JSON.parse(text) as Card;
+}
+
+const valid = await fixture("valid.json");
+const noCost = await fixture("no-cost.json");
+const dominance = await fixture("dominance.json");
+
+test("cornerProfile maps effects onto the four corners", () => {
+  assert.deepEqual(cornerProfile(valid.options[0]!), {
+    trophy: 4,
+    revenue: -2,
+    runway: -2,
+    people: 3,
+  });
+});
+
+test("a card with a gain and a cost on two corners passes", () => {
+  const errors = lintCard(valid, roles).filter((issue) => issue.severity === "error");
+  assert.deepEqual(errors, []);
+});
+
+test("a free-lunch option is flagged for having no cost", () => {
+  const issues = lintCard(noCost, roles);
+  assert.ok(
+    issues.some(
+      (issue) => issue.code === "no-cost" && issue.optionId === "A" && issue.severity === "error",
+    ),
+  );
+});
+
+test("static dominance is reported as a warning", () => {
+  const issues = lintCard(dominance, roles);
+  assert.ok(
+    issues.some(
+      (issue) => issue.code === "possible-dominance" && issue.severity === "warning",
+    ),
+  );
+});
+
+test("phase mismatches are caught", () => {
+  const bad = structuredClone(valid);
+  bad.phase = 3;
+  const issues = lintCard(bad, roles);
+  assert.ok(issues.some((issue) => issue.code === "phase-mismatch"));
+});
+
+test("unknown trust triggers are caught", () => {
+  const bad = structuredClone(valid);
+  bad.options[0]!.satisfies = ["not_a_trigger"];
+  const issues = lintCard(bad, roles);
+  assert.ok(issues.some((issue) => issue.code === "unknown-trigger"));
+});
+
+test("S3 must have a restate step", () => {
+  const bad = structuredClone(valid);
+  bad.id = "S3";
+  bad.phase = 1;
+  const issues = lintCard(bad, roles);
+  assert.ok(issues.some((issue) => issue.code === "missing-restate"));
+});
+
+test("orphan replies and outcomes are caught", () => {
+  const bad = structuredClone(valid);
+  bad.replies = [{ toOption: "Z", role: "star", choices: [] }];
+  bad.outcomes = { Z: { low: "x" } };
+  const issues = lintCard(bad, roles);
+  assert.ok(issues.some((issue) => issue.code === "orphan-reply"));
+  assert.ok(issues.some((issue) => issue.code === "orphan-outcome"));
+});
+
+test("formatLintIssues is readable", () => {
+  const text = formatLintIssues(lintCard(noCost, roles));
+  assert.match(text, /\[error\] S2\/A no-cost/);
+});

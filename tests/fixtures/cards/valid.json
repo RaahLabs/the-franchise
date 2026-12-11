@@ -1,0 +1,30 @@
+{
+  "id": "S1",
+  "phase": 1,
+  "title": "Fixture: valid trade-off",
+  "status": "draft",
+  "targets": ["risk", "quality_vs_quantity"],
+  "timeBoxMin": 10,
+  "scene": "A fixture scene with all required numbers printed.",
+  "inserts": [],
+  "options": [
+    {
+      "id": "A",
+      "label": "Back the known quantity",
+      "bandwidthCost": 1,
+      "effects": { "team_strength": 4, "new_era_brand": -2 },
+      "trust": [{ "from": "star", "to": "chair", "delta": 3 }]
+    },
+    {
+      "id": "B",
+      "label": "Back the future",
+      "bandwidthCost": 1,
+      "effects": { "team_strength": -2, "new_era_brand": 4 },
+      "trust": [{ "from": "young", "to": "chair", "delta": 3 }]
+    }
+  ],
+  "facilitator": {
+    "watch": "Who asks for more information before choosing.",
+    "debriefQuestions": ["What did you want to know that you did not ask?"]
+  }
+}

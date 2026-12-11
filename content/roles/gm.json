@@ -1,0 +1,52 @@
+{
+  "id": "gm",
+  "name": "GM (Franchise Director)",
+  "public": {
+    "mandate": "Run the franchise, bridge owner and coach.",
+    "kpi": {
+      "label": "0.5 Trophy-to-date + 0.3 Profit Index + 0.2 Cohesion",
+      "terms": [
+        { "kind": "derived", "derived": "trophy_to_date", "weight": 0.5 },
+        { "kind": "derived", "derived": "profit_index", "weight": 0.3 },
+        { "kind": "meter", "meter": "cohesion", "weight": 0.2 }
+      ]
+    },
+    "wants": ["stability"],
+    "fears": ["being the one blamed", "losing the coach or the Star"]
+  },
+  "private": {
+    "fact": "The Star's contract carries a payout clause if he is dropped for non-injury reasons.",
+    "agendas": [
+      {
+        "id": "A",
+        "text": "You want the Owner to notice you, so you can be promoted to CEO."
+      },
+      {
+        "id": "B",
+        "text": "You want a strong cricket team for the long run, so you back the Coach."
+      },
+      {
+        "id": "C",
+        "text": "You are quietly keeping another job offer open in case this one goes wrong."
+      }
+    ],
+    "levers": [
+      "schedules meetings",
+      "controls what reaches the media",
+      "sees the bands of all team meters"
+    ]
+  },
+  "trustTriggers": [
+    { "id": "no_surprises", "label": "No surprises" },
+    { "id": "shared_credit", "label": "Shared credit" },
+    { "id": "clear_asks", "label": "Clear asks" },
+    { "id": "backing_in_front_of_owner", "label": "Backing in front of the Owner" }
+  ],
+  "lifelineReward": {
+    "id": "dashboard_or_bandwidth",
+    "label": "The full dashboard view or extra bandwidth",
+    "type": "choice",
+    "options": ["full_dashboard_view", "extra_bandwidth"],
+    "notes": "Reward type is provisional pending open question Q8."
+  }
+}

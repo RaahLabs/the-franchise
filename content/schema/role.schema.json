@@ -1,0 +1,179 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "role.schema.json",
+  "title": "Role definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "public", "private", "trustTriggers", "lifelineReward"],
+  "definitions": {
+    "roleId": {
+      "enum": ["owner", "gm", "coach", "star", "young", "sponsor"]
+    },
+    "meterId": {
+      "enum": [
+        "team_strength",
+        "cohesion",
+        "fan_sentiment",
+        "star_brand",
+        "new_era_brand",
+        "sponsor_relationship",
+        "media_heat",
+        "star_fitness",
+        "young_selection_odds"
+      ]
+    },
+    "derivedId": {
+      "enum": ["profit_index", "trophy_to_date", "coach_authority", "owner_patience", "face_brand"]
+    },
+    "kpiTerm": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "meter", "weight"],
+          "properties": {
+            "kind": { "const": "meter" },
+            "meter": { "$ref": "#/definitions/meterId" },
+            "weight": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "meters", "weight"],
+          "properties": {
+            "kind": { "const": "averageMeters" },
+            "meters": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/definitions/meterId" }
+            },
+            "weight": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "derived", "weight"],
+          "properties": {
+            "kind": { "const": "derived" },
+            "derived": { "$ref": "#/definitions/derivedId" },
+            "weight": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "role", "weight"],
+          "properties": {
+            "kind": { "const": "averageIncomingTrust" },
+            "role": { "$ref": "#/definitions/roleId" },
+            "weight": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "meter", "weight"],
+          "properties": {
+            "kind": { "const": "inverseMeter" },
+            "meter": { "$ref": "#/definitions/meterId" },
+            "weight": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      ]
+    },
+    "agenda": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text"],
+      "properties": {
+        "id": { "enum": ["A", "B", "C"] },
+        "text": { "type": "string", "minLength": 1 }
+      }
+    },
+    "trustTrigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 }
+      }
+    },
+    "lifelineReward": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "type"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["meter", "info", "bandwidth", "budget", "mechanic", "choice"] },
+        "meter": { "$ref": "#/definitions/meterId" },
+        "amount": { "type": "number" },
+        "options": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "meter" } } },
+          "then": {
+            "required": ["meter"],
+            "properties": {
+              "meter": { "$ref": "#/definitions/meterId" }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "properties": {
+    "id": { "$ref": "#/definitions/roleId" },
+    "name": { "type": "string", "minLength": 1 },
+    "public": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mandate", "kpi", "wants", "fears"],
+      "properties": {
+        "mandate": { "type": "string", "minLength": 1 },
+        "kpi": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "terms"],
+          "properties": {
+            "label": { "type": "string", "minLength": 1 },
+            "terms": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/definitions/kpiTerm" }
+            }
+          }
+        },
+        "wants": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "fears": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "private": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fact", "agendas", "levers"],
+      "properties": {
+        "fact": { "type": "string", "minLength": 1 },
+        "agendas": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "$ref": "#/definitions/agenda" }
+        },
+        "levers": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "trustTriggers": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "$ref": "#/definitions/trustTrigger" }
+    },
+    "lifelineReward": { "$ref": "#/definitions/lifelineReward" }
+  }
+}

@@ -1,0 +1,64 @@
+# Simulation
+
+The engineering workspace for **The Franchise** — a deterministic, facilitator-led team simulation set in an IPL-style cricket franchise.
+
+The design brief is the single source of truth: [`docs/design-brief-v0.2.md`](docs/design-brief-v0.2.md).
+
+## Status
+
+M0 core is in place. The current slice is the deterministic core: content schema and loader, role definitions, state model, meter/trust/revenue/scorecard maths, seeded RNG, append-only event log, replay hashes, a content linter and tests.
+
+Card prose and card effects for S1–S3/S8 are intentionally **not frozen** until the open questions in [`docs/open-questions.md`](docs/open-questions.md) are answered. The card folder is empty; only linter fixtures exist.
+
+What already works:
+
+- the six roles load and validate, including agendas, trust triggers and KPI formulas;
+- the sample batch validates (chair order, agendas, 2-of-4 active triggers, hidden scenario parameters, luck);
+- a seeded initial state prints all nine meters, the biased trust cells, six role KPIs, the four corners and a league preview;
+- the hidden-information projection layer gives each role only their own private card, public cards, public meters and their own KPI at phase ends; only the GM sees all meter bands, only the Coach sees exact Star Fitness, and the facilitator gets the full state;
+- the trust-trigger tracker records satisfactions, ignores inactive triggers, refuses self-satisfaction and opens each role's lifeline for at most two players;
+- the content linter catches no-cost options, likely dominance, phase mismatches, unknown triggers, missing restate steps and orphan replies/outcomes;
+- 72 tests pass with `npm test`.
+
+See [`docs/architecture.md`](docs/architecture.md) for the module map, [`docs/decisions.md`](docs/decisions.md) for decisions and provisional calls, [`docs/card-authoring.md`](docs/card-authoring.md) for the card workflow and [`docs/wireframes.md`](docs/wireframes.md) for the first screen proposal.
+
+## Commands
+
+```bash
+npm install
+npm run check       # typecheck + content validation + content lint + tests
+npm run demo        # print a seeded initial state and four-corner scorecard
+npm run validate    # validate roles, system config and the sample batch
+npm run lint:content
+npm test
+```
+
+## Layout
+
+```
+content/
+  schema/       JSON Schemas for roles, batch config and cards
+  roles/        the six role definitions
+  system/       tunable rules and starting numbers
+  batch/        batch configurations
+  cards/        card content (frozen only after review)
+src/
+  engine/       pure rules engine: state, meters, trust, revenue, scorecards, replay
+  content/      loading, schema validation and semantic checks
+  sim/          CLI demo, validate and content lint
+tests/          node:test suites
+docs/           brief, architecture, decisions, open questions
+```
+
+## Invariants
+
+- No AI/LLM at runtime.
+- Deterministic: same batch config + same actions → same outcomes and log.
+- Hidden information is enforced server-side; clients receive only projections.
+- Event-sourced: every action and system event is appended to the log; reports derive from it.
+- No good/bad colouring of behaviour.
+- Closed game: every choice is pre-written; only whispers are free text.
+
+## Stack
+
+Node.js + TypeScript for the engine. JSON content validated with JSON Schema (Ajv). `node:test` for tests. The web app will be a mobile-first PWA on Cloudflare Pages/Workers with D1, using short polling; reports will be generated in the browser (PptxGenJS / jsPDF). All services must remain on free tiers.

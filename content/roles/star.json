@@ -1,0 +1,52 @@
+{
+  "id": "star",
+  "name": "Veteran Star",
+  "public": {
+    "mandate": "Perform and protect his legacy.",
+    "kpi": {
+      "label": "0.4 Star Fitness + 0.3 Star Brand + 0.3 average trust others have in him",
+      "terms": [
+        { "kind": "meter", "meter": "star_fitness", "weight": 0.4 },
+        { "kind": "meter", "meter": "star_brand", "weight": 0.3 },
+        { "kind": "averageIncomingTrust", "role": "star", "weight": 0.3 }
+      ]
+    },
+    "wants": ["respect", "relevance"],
+    "fears": ["public sidelining", "his decline being exposed"]
+  },
+  "private": {
+    "fact": "Has an overseas-league option he has told nobody about.",
+    "agendas": [
+      {
+        "id": "A",
+        "text": "You want one more season as captain, then you plan to join the overseas league."
+      },
+      {
+        "id": "B",
+        "text": "You are ready to step back and happy to mentor, if you are treated with respect."
+      },
+      {
+        "id": "C",
+        "text": "You want to leave now, on good terms and with a payout."
+      }
+    ],
+    "levers": [
+      "public statements and social media",
+      "dressing-room influence",
+      "his word to selectors about the Young player"
+    ]
+  },
+  "trustTriggers": [
+    { "id": "consulted_before_public", "label": "Consulted before any public announcement" },
+    { "id": "credited_publicly", "label": "Credited publicly for a specific contribution" },
+    { "id": "visible_mentoring", "label": "Offered a visible mentoring role" },
+    { "id": "face_status_protected", "label": "Face status protected" }
+  ],
+  "lifelineReward": {
+    "id": "nets_session",
+    "label": "A nets session that boosts the Young player's readiness (Selection Odds)",
+    "type": "meter",
+    "meter": "young_selection_odds",
+    "notes": "Amount pending open question Q8."
+  }
+}

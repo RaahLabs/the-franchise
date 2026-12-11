@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "meters": {
+    "team_strength": { "label": "Team Strength", "start": 60, "visibility": "gm_band", "hidden": false },
+    "cohesion": { "label": "Dressing-Room Cohesion", "start": 60, "visibility": "gm_band", "hidden": false },
+    "fan_sentiment": { "label": "Fan Sentiment", "start": 70, "visibility": "public_band", "hidden": false },
+    "star_brand": { "label": "Star Brand Value", "start": 80, "visibility": "gm_band", "hidden": false },
+    "new_era_brand": { "label": "New-Era Brand Value", "start": 30, "visibility": "gm_band", "hidden": false },
+    "sponsor_relationship": { "label": "Sponsor Relationship", "start": 65, "visibility": "gm_band", "hidden": false },
+    "media_heat": { "label": "Media Heat", "start": 30, "visibility": "gm_band", "hidden": false },
+    "star_fitness": { "label": "Star Fitness", "start": 70, "visibility": "coach_exact", "hidden": true },
+    "young_selection_odds": { "label": "Young Selection Odds", "start": 40, "visibility": "gm_band", "hidden": false }
+  },
+  "bands": {
+    "low": [0, 33],
+    "mid": [34, 66],
+    "high": [67, 100]
+  },
+  "spiral": {
+    "lowDropMultiplier": 1.5,
+    "highDropMultiplier": 0.75
+  },
+  "rounding": {
+    "mode": "half_away_from_zero",
+    "pendingQuestion": "Q6"
+  },
+  "trust": {
+    "start": 50,
+    "min": 0,
+    "max": 100,
+    "phaseCap": 20,
+    "bandLowBelow": 35,
+    "bandHighAbove": 65,
+    "biases": [
+      { "from": "owner", "to": "sponsor", "delta": 10 },
+      { "from": "sponsor", "to": "owner", "delta": 10 },
+      { "from": "coach", "to": "owner", "delta": -5 },
+      { "from": "star", "to": "young", "delta": -10 },
+      { "from": "young", "to": "star", "delta": 10 }
+    ],
+    "deltas": {
+      "keptPromise": 5,
+      "consultedFirst": 4,
+      "creditShared": 4,
+      "privateInfoShared": 4,
+      "privateSupport": 3,
+      "explainedOverrule": -2,
+      "unexplainedOverrule": -5,
+      "brokenPromise": -12,
+      "publicCriticism": -10,
+      "caughtConcealing": -10,
+      "blamePushed": -8
+    }
+  },
+  "revenue": {
+    "startWeights": {
+      "star_brand": 0.5,
+      "new_era_brand": 0.1,
+      "fan_sentiment": 0.25,
+      "sponsor_relationship": 0.15
+    },
+    "endWeights": {
+      "star_brand": 0.3,
+      "new_era_brand": 0.3,
+      "fan_sentiment": 0.25,
+      "sponsor_relationship": 0.15
+    },
+    "startPhase": 2,
+    "endPhase": 5
+  },
+  "spend": {
+    "low": { "spendIndex": 30, "startingStrength": -6 },
+    "mid": { "spendIndex": 50, "startingStrength": 0 },
+    "high": { "spendIndex": 70, "startingStrength": 6 }
+  },
+  "league": {
+    "matchesPerPhase": [4, 4, 6],
+    "base": 0.25,
+    "strengthFactor": 0.5,
+    "playoffCut": 8,
+    "contenderCut": 10
+  },
+  "knockouts": {
+    "opponents": [62, 68, 72],
+    "luckRange": 5,
+    "pendingQuestion": "Q7"
+  },
+  "trophy": {
+    "champion": 100,
+    "runnerUp": 80,
+    "playoffExit": [55, 65],
+    "miss": [20, 40],
+    "pendingQuestion": "Q7"
+  },
+  "bandwidth": {
+    "perPhase": 6,
+    "chairPerPhase": 8,
+    "consultCost": 1,
+    "whisperCost": 1,
+    "whisperMaxPerPhase": 4,
+    "intelCost": 2,
+    "ideaPitchCost": 0
+  },
+  "couplings": {
+    "cohesionHighStrength": 4,
+    "cohesionLowStrength": -4,
+    "starFitnessBelowThreshold": 40,
+    "starFitnessBelowStrength": -6,
+    "mediaHeatPerPublicClash": 8,
+    "mediaHeatDecayPerPhase": -4,
+    "fanSentimentBlockSwing": 3
+  }
+}

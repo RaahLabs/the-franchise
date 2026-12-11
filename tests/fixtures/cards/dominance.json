@@ -1,0 +1,28 @@
+{
+  "id": "S3",
+  "phase": 1,
+  "title": "Fixture: dominance",
+  "status": "draft",
+  "targets": ["goal"],
+  "timeBoxMin": 10,
+  "scene": "A fixture scene.",
+  "inserts": [],
+  "options": [
+    {
+      "id": "A",
+      "label": "Strictly better on static effects",
+      "bandwidthCost": 0,
+      "effects": { "team_strength": 4, "new_era_brand": 4 }
+    },
+    {
+      "id": "B",
+      "label": "Strictly worse on static effects",
+      "bandwidthCost": 0,
+      "effects": { "team_strength": 2, "new_era_brand": 2 }
+    }
+  ],
+  "facilitator": {
+    "watch": "Fixture.",
+    "debriefQuestions": ["Fixture?"]
+  }
+}

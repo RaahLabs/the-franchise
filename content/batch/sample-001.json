@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "sample-001",
+  "seed": 20261211,
+  "skin": "cricket",
+  "conflictTag": "standard",
+  "reverseHierarchy": false,
+  "players": {
+    "owner": "Player 1",
+    "gm": "Player 2",
+    "coach": "Player 3",
+    "star": "Player 4",
+    "young": "Player 5",
+    "sponsor": "Player 6"
+  },
+  "chairOrder": ["coach", "owner", "sponsor", "gm", "young", "star"],
+  "agendas": {
+    "owner": "A",
+    "gm": "B",
+    "coach": "B",
+    "star": "B",
+    "young": "A",
+    "sponsor": "B"
+  },
+  "activeTrustTriggers": {
+    "owner": ["revenue_linked_proposals", "early_heads_up"],
+    "gm": ["no_surprises", "shared_credit"],
+    "coach": ["asked_before_selection", "selection_protected"],
+    "star": ["consulted_before_public", "credited_publicly"],
+    "young": ["support_without_credit", "clear_timeline"],
+    "sponsor": ["early_notice", "protected_brand"]
+  },
+  "scenario": {
+    "youngPotential": "high",
+    "rivalAuctionCap": 31
+  },
+  "luck": {
+    "league": [0, 0, 0],
+    "knockouts": [0, 0, 0]
+  },
+  "surfaces": {
+    "S1": "v1",
+    "S2": "v1",
+    "S3": "v1",
+    "S8": "v1"
+  }
+}

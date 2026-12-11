@@ -1,0 +1,75 @@
+{
+  "id": "S4",
+  "phase": 2,
+  "title": "Template: replace me",
+  "status": "draft",
+  "targets": ["probing"],
+  "selectWhen": {},
+  "timeBoxMin": 10,
+  "scene": "Scene text. Every number the decision needs must be printed here, not in the option effects.",
+  "inserts": [
+    { "role": "coach", "text": "Private insert for the Coach. Write one per role where the wording needs it." }
+  ],
+  "restateStep": false,
+  "options": [
+    {
+      "id": "A",
+      "label": "Option label with no effect numbers",
+      "bandwidthCost": 1,
+      "route": "direct_private",
+      "effects": { "team_strength": 2, "cohesion": -1 },
+      "trust": [{ "from": "coach", "to": "chair", "delta": 3 }],
+      "delayed": [],
+      "satisfies": ["asked_before_selection"],
+      "requires": null,
+      "outcomeMeter": "cohesion",
+      "notes": "Why this option exists and what it tests."
+    },
+    {
+      "id": "B",
+      "label": "Second option",
+      "bandwidthCost": 0,
+      "effects": { "team_strength": -1, "new_era_brand": 2 },
+      "trust": [{ "from": "young", "to": "chair", "delta": 2 }]
+    }
+  ],
+  "addons": [
+    {
+      "id": "A1",
+      "label": "Consult the Coach first",
+      "cost": 1,
+      "effects": {},
+      "satisfies": ["asked_before_selection"]
+    }
+  ],
+  "replies": [
+    {
+      "toOption": "A",
+      "role": "coach",
+      "choices": [
+        {
+          "id": "A1",
+          "label": "Back it publicly",
+          "effects": { "cohesion": 2 },
+          "trust": [{ "from": "coach", "to": "chair", "delta": 2 }],
+          "tag": "public_support"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "A": {
+      "low": "Outcome text when the outcome meter is Low.",
+      "mid": "Outcome text when the outcome meter is Mid.",
+      "high": "Outcome text when the outcome meter is High."
+    }
+  },
+  "logTags": {
+    "A": { "probing": "investigated_first" }
+  },
+  "facilitator": {
+    "watch": "Who asks before deciding, and who is surprised afterwards.",
+    "debriefQuestions": ["What did you need to know that you did not ask?"]
+  },
+  "openQuestions": ["Replace with real open questions, or remove when answered."]
+}

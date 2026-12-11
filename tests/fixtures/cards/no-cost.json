@@ -1,0 +1,28 @@
+{
+  "id": "S2",
+  "phase": 1,
+  "title": "Fixture: free lunch",
+  "status": "draft",
+  "targets": ["risk"],
+  "timeBoxMin": 10,
+  "scene": "A fixture scene.",
+  "inserts": [],
+  "options": [
+    {
+      "id": "A",
+      "label": "Free lunch",
+      "bandwidthCost": 0,
+      "effects": { "team_strength": 2, "new_era_brand": 2 }
+    },
+    {
+      "id": "B",
+      "label": "Costly but stronger",
+      "bandwidthCost": 1,
+      "effects": { "team_strength": 3, "cohesion": -2 }
+    }
+  ],
+  "facilitator": {
+    "watch": "Fixture.",
+    "debriefQuestions": ["Fixture?"]
+  }
+}

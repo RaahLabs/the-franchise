@@ -1,0 +1,116 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "batch.schema.json",
+  "title": "Batch configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "seed",
+    "skin",
+    "conflictTag",
+    "reverseHierarchy",
+    "players",
+    "chairOrder",
+    "agendas",
+    "activeTrustTriggers",
+    "scenario",
+    "luck",
+    "surfaces"
+  ],
+  "definitions": {
+    "roleId": {
+      "enum": ["owner", "gm", "coach", "star", "young", "sponsor"]
+    },
+    "playerMap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner", "gm", "coach", "star", "young", "sponsor"],
+      "properties": {
+        "owner": { "type": "string", "minLength": 1 },
+        "gm": { "type": "string", "minLength": 1 },
+        "coach": { "type": "string", "minLength": 1 },
+        "star": { "type": "string", "minLength": 1 },
+        "young": { "type": "string", "minLength": 1 },
+        "sponsor": { "type": "string", "minLength": 1 }
+      }
+    },
+    "agendaMap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner", "gm", "coach", "star", "young", "sponsor"],
+      "properties": {
+        "owner": { "enum": ["A", "B", "C"] },
+        "gm": { "enum": ["A", "B", "C"] },
+        "coach": { "enum": ["A", "B", "C"] },
+        "star": { "enum": ["A", "B", "C"] },
+        "young": { "enum": ["A", "B", "C"] },
+        "sponsor": { "enum": ["A", "B", "C"] }
+      }
+    },
+    "triggerMap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner", "gm", "coach", "star", "young", "sponsor"],
+      "properties": {
+        "owner": { "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "gm": { "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "coach": { "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "star": { "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "young": { "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "sponsor": { "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+      }
+    }
+  },
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "minLength": 1 },
+    "seed": { "type": "integer" },
+    "skin": { "enum": ["cricket", "startup"] },
+    "conflictTag": { "enum": ["standard", "hot"] },
+    "reverseHierarchy": { "type": "boolean" },
+    "players": { "$ref": "#/definitions/playerMap" },
+    "chairOrder": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": { "$ref": "#/definitions/roleId" }
+    },
+    "agendas": { "$ref": "#/definitions/agendaMap" },
+    "activeTrustTriggers": { "$ref": "#/definitions/triggerMap" },
+    "scenario": {
+      "type": "object",
+      "required": ["youngPotential", "rivalAuctionCap"],
+      "properties": {
+        "youngPotential": { "enum": ["high", "medium"] },
+        "rivalAuctionCap": { "enum": [25, 31] }
+      },
+      "additionalProperties": true
+    },
+    "luck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["league", "knockouts"],
+      "properties": {
+        "league": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "type": "number" }
+        },
+        "knockouts": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "type": "number" }
+        }
+      }
+    },
+    "surfaces": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    }
+  }
+}
