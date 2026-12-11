@@ -261,6 +261,12 @@ export interface ReplyRecord {
   choiceId: string;
 }
 
+export interface CardChoice {
+  cardId: string;
+  optionId: string;
+  addonIds: string[];
+}
+
 export interface KpiSnapshot {
   phase: number;
   role: RoleId;
@@ -296,6 +302,7 @@ export interface GameState {
   whispers: Whisper[];
   pollAnswers: PollAnswer[];
   resolvedCards: string[];
+  cardChoices: CardChoice[];
   replyChoices: ReplyRecord[];
   kpiHistory: KpiSnapshot[];
   closedPhases: number[];

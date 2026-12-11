@@ -43,6 +43,7 @@ export function createInitialState(batch: BatchConfig, config: SystemConfig): Ga
     whispers: [],
     pollAnswers: [],
     resolvedCards: [],
+    cardChoices: [],
     replyChoices: [],
     kpiHistory: [],
     closedPhases: [],

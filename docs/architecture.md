@@ -44,6 +44,7 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `knockout.ts` — knockout result arithmetic; bracket mapping waits for Q7.
 - `scorecard.ts` — four corners, KPI term evaluation, role KPIs.
 - `projection.ts` — per-role safe views and the facilitator view.
+- `card-projection.ts` — participant and facilitator card views with effects and private inserts stripped.
 - `lifelines.ts` — trust-trigger progress, lifeline openings and reveal choices.
 - `bandwidth.ts` — per-phase spend and reset.
 - `whispers.ts` — private free-text messages, cost and per-phase cap.
@@ -89,6 +90,7 @@ Still to add: the unified action reducer and per-situation turn order (L3), the 
 - resources: bandwidth per role;
 - private channels: whispers with content and phase, poll answers;
 - ledgers: commitments, pending delayed effects;
+- calls: `resolvedCards`, `cardChoices`, `replyChoices`;
 - results: `trophyToDate`, `leagueWins`, `path`, `closedPhases`, `kpiHistory`;
 - extensible `flags` map.
 

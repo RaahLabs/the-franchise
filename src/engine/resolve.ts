@@ -300,6 +300,10 @@ export function resolveCardOption(
     trust: working.trust,
     pendingEffects,
     resolvedCards: [...nextState.resolvedCards, card.id],
+    cardChoices: [
+      ...nextState.cardChoices,
+      { cardId: card.id, optionId: option.id, addonIds: [...addonIds] },
+    ],
   };
 
   const satisfies = [
@@ -378,6 +382,17 @@ export function resolveCardReply(
   if (state.situation !== card.id) {
     throw new Error(
       `Card ${card.id} is not the current situation (${state.situation})`,
+    );
+  }
+  const choiceRecord = state.cardChoices.find(
+    (candidate) => candidate.cardId === card.id,
+  );
+  if (!choiceRecord) {
+    throw new Error(`Card ${card.id} has no recorded option choice`);
+  }
+  if (choiceRecord.optionId !== optionId) {
+    throw new Error(
+      `Card ${card.id} chose option ${choiceRecord.optionId}, not ${optionId}`,
     );
   }
   if (state.replyChoices.some((record) => record.cardId === card.id && record.role === role)) {

@@ -210,4 +210,17 @@ The content linter reports a `circuit-breaker` error when a single option (inclu
 
 `npm run sim -- --save <path>` writes it. `--replay <path>` loads the same batch, reconstructs the deck, replays the actions and refuses to continue if either hash differs. The record stores actions, not whisper or private-card text, so sharing a run file does not leak participant content by itself; it can still contain option choices that reveal decisions. This is a local debugging and balance format, not the final D1 event log.
 
+## D31. Card choices and card projections
+
+`GameState.cardChoices` records each resolved card's chosen option and add-ons. `resolveCardReply` now checks the recorded option, so a reply cannot be attached to a different option than the one the chair actually chose. This is bookkeeping, not a new rule; the event log still carries `option_selected`.
+
+`projectCard(state, card, viewer)` is the only card shape a participant client should receive:
+
+- it includes the scene, time box, restate flag, the viewer's own inserts, option ids/labels and bandwidth costs, and add-on ids/labels/costs;
+- it strips effects, trust deltas, delayed effects, satisfies/requires, outcome text and meter, log tags, behaviour targets and facilitator notes;
+- after the call it exposes the chosen option and add-ons, plus the viewer's reply labels only if that role owes a reply and has not answered;
+- the facilitator view returns the full card, the recorded choice and replies.
+
+Tests assert that hidden fields and other roles' insert text do not appear anywhere in the participant JSON.
+
 

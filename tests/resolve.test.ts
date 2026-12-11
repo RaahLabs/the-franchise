@@ -58,6 +58,9 @@ test("resolving an option applies meters, trust, bandwidth and a log", () => {
     53,
   );
   assert.deepEqual(result.state.resolvedCards, ["S1"]);
+  assert.deepEqual(result.state.cardChoices, [
+    { cardId: "S1", optionId: "A", addonIds: [] },
+  ]);
   assert.deepEqual(
     result.events.map((event) => event.type),
     [
@@ -311,6 +314,10 @@ test("a reply must target a real reply choice and role", () => {
   assert.throws(
     () => resolveCardReply(resolved, card, "A", "coach", "R1", system),
     /no coach reply/,
+  );
+  assert.throws(
+    () => resolveCardReply(resolved, card, "B", "star", "R1", system),
+    /chose option A, not B/,
   );
   assert.throws(
     () => resolveCardReply(resolved, card, "A", "star", "Z", system),
