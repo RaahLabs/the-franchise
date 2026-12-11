@@ -139,6 +139,8 @@ Section 6.5 says the non-information reward is "applied automatically to the met
 - Is reveal 3 written per active trigger (6 roles × 3 agendas × 4 triggers = 72 texts for that reveal alone), or can it name the trigger generically?
 - What exactly does "a budget flex", "extra bandwidth" and "a co-branding flex" do in numbers?
 
+**Current implementation:** agenda, private-fact and trust-order reveals are built (see D24). Trust order is computed from the hidden matrix, names only. The back-the-other-side reveal and all rewards wait for this answer.
+
 **Answer:**
 
 ---

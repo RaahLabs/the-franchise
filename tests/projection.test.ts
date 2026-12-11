@@ -5,6 +5,7 @@ import {
   loadRolesOrThrow,
   loadSystemOrThrow,
 } from "../src/content/load";
+import { chooseLifelineReveal } from "../src/engine/lifelines";
 import { projectState, type ParticipantProjection } from "../src/engine/projection";
 import { stateHash } from "../src/engine/replay";
 import { findRole } from "../src/engine/scorecard";
@@ -149,4 +150,44 @@ test("only the two sides of a promise see it", () => {
     JSON.stringify(owner).includes("young_captain_next_year"),
     false,
   );
+});
+
+test("a lifeline is private to its earner until the reveal, then the holder is told", () => {
+  const opened = {
+    ...state,
+    lifelines: [
+      {
+        id: "L1",
+        earner: "gm" as const,
+        target: "owner" as const,
+        situation: "S1",
+        rewardApplied: false,
+      },
+    ],
+  };
+
+  const beforeGm = participantOf(opened, "gm");
+  const beforeOwner = participantOf(opened, "owner");
+  assert.equal(beforeGm.own.lifelines.length, 1);
+  assert.equal(beforeOwner.own.lifelinesUsedOn.length, 0);
+
+  const revealed = chooseLifelineReveal(
+    opened,
+    "L1",
+    "gm",
+    "private_fact",
+    roles,
+    batch,
+  ).state;
+
+  const gm = participantOf(revealed, "gm");
+  const owner = participantOf(revealed, "owner");
+  const star = participantOf(revealed, "star");
+
+  assert.equal(gm.own.lifelines[0]?.revealChoice, "private_fact");
+  assert.equal(owner.own.lifelinesUsedOn.length, 1);
+  assert.equal(owner.own.lifelinesUsedOn[0]?.earner, "gm");
+  assert.equal(owner.own.lifelinesUsedOn[0]?.revealChoice, "private_fact");
+  assert.equal(star.own.lifelinesUsedOn.length, 0);
+  assert.equal(star.own.lifelines.length, 0);
 });

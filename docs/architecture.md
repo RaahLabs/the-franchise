@@ -43,7 +43,7 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `league.ts` — per-block wins, league total, qualification path.
 - `scorecard.ts` — four corners, KPI term evaluation, role KPIs.
 - `projection.ts` — per-role safe views and the facilitator view.
-- `lifelines.ts` — trust-trigger progress and lifeline openings.
+- `lifelines.ts` — trust-trigger progress, lifeline openings and reveal choices.
 - `bandwidth.ts` — per-phase spend and reset.
 - `whispers.ts` — private free-text messages, cost and per-phase cap.
 - `intel.ts` — truthful meter and trust bands; Young Potential scenario intel.

@@ -37,6 +37,21 @@ export interface MeterProjection {
   exact?: number;
 }
 
+export interface OwnLifeline {
+  id: string;
+  target: RoleId;
+  situation: string;
+  revealChoice?: string;
+  rewardApplied: boolean;
+}
+
+export interface LifelineUsedOn {
+  id: string;
+  earner: RoleId;
+  situation: string;
+  revealChoice: string;
+}
+
 export interface ParticipantProjection {
   kind: "participant";
   viewer: RoleId;
@@ -67,6 +82,8 @@ export interface ParticipantProjection {
     pollAnswers: PollAnswer[];
     poll: PollQuestion[];
     commitments: Commitment[];
+    lifelines: OwnLifeline[];
+    lifelinesUsedOn: LifelineUsedOn[];
   };
 }
 
@@ -194,6 +211,28 @@ function participantProjection(
         (commitment) =>
           commitment.from === viewer || commitment.to === viewer,
       ),
+      lifelines: state.lifelines
+        .filter((lifeline) => lifeline.earner === viewer)
+        .map((lifeline) => ({
+          id: lifeline.id,
+          target: lifeline.target,
+          situation: lifeline.situation,
+          ...(lifeline.revealChoice
+            ? { revealChoice: lifeline.revealChoice }
+            : {}),
+          rewardApplied: lifeline.rewardApplied,
+        })),
+      lifelinesUsedOn: state.lifelines
+        .filter(
+          (lifeline) =>
+            lifeline.target === viewer && lifeline.revealChoice !== undefined,
+        )
+        .map((lifeline) => ({
+          id: lifeline.id,
+          earner: lifeline.earner,
+          situation: lifeline.situation,
+          revealChoice: lifeline.revealChoice!,
+        })),
     },
   };
 }

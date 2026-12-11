@@ -152,4 +152,20 @@ Individual transitions (select option, reply, whisper, intel, poll, close phase,
 
 `tests/integration.test.ts` plays a two-phase slice with scripted actions: scenario intel, a whisper, a poll answer, S1 option resolution, phase 1 close and advance, an S4 fixture, phase 2 close and advance. Running it twice produces identical state and event-log hashes; a different S1 choice changes both. This covers the deterministic path through the current modules without committing to the final session API.
 
+## D24. Lifeline reveals — partial
+
+`chooseLifelineReveal` implements three of the four reveals:
+
+- **agenda:** the target role's assigned agenda text, from the batch.
+- **private_fact:** the target role's private fact.
+- **trust_order:** the target's outgoing trust ranking. It returns role ids and names only, never values. Ties break in `ROLE_IDS` order for determinism.
+
+The **back-the-other-side** reveal throws until Q8 defines whether it shows one active trigger or all, and which one. The reward is not applied yet; `rewardApplied` stays false. The earner can choose once. The event records the reveal type, the agenda id or the computed trust order so a report can reconstruct what was shown.
+
+Projections expose an earner's own lifelines and, after a choice, tell the target role that its information was revealed and to whom. Other participants see nothing.
+
+## D25. Reward application is still pending
+
+`LifelineReward` is typed but not applied. Q8 must confirm the exact numeric effect of each role's reward and whether the earner gets both the reveal and the reward.
+
 

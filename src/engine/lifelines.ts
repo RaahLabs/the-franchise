@@ -1,12 +1,30 @@
-import type {
-  BatchConfig,
-  GameState,
-  LifelineOpening,
-  Role,
-  RoleId,
-  TriggerProgress,
+import {
+  ROLE_IDS,
+  type BatchConfig,
+  type GameState,
+  type LifelineOpening,
+  type Role,
+  type RoleId,
+  type TriggerProgress,
 } from "./types";
 import type { NewEngineEvent } from "./events";
+import { getTrust } from "./trust";
+
+export const LIFELINE_REVEALS = [
+  "agenda",
+  "private_fact",
+  "back_other_side",
+  "trust_order",
+] as const;
+export type LifelineRevealType = (typeof LIFELINE_REVEALS)[number];
+
+export interface LifelineReveal {
+  type: LifelineRevealType;
+  label: string;
+  text: string;
+  agendaId?: string;
+  trustOrder?: RoleId[];
+}
 
 export interface TriggerSatisfactionResult {
   state: GameState;
@@ -111,5 +129,126 @@ export function recordTriggerSatisfactions(
     state: { ...state, triggerProgress: progress, lifelines },
     events,
     opened,
+  };
+}
+
+export interface LifelineRevealResult {
+  state: GameState;
+  reveal: LifelineReveal;
+  event: NewEngineEvent;
+}
+
+function roleById(roles: readonly Role[], id: RoleId): Role {
+  const role = roles.find((candidate) => candidate.id === id);
+  if (!role) throw new Error(`Unknown role ${id}`);
+  return role;
+}
+
+/**
+ * Marks the earner's chosen reveal on a lifeline and returns the truthful
+ * text. Three reveals are implemented:
+ *
+ * - agenda: what the role really wants this season (its assigned agenda);
+ * - private_fact: something it has not told anyone;
+ * - trust_order: the role's outgoing trust order, names only, no numbers.
+ *
+ * The "what would make it back the other side" reveal names an active trust
+ * trigger. The brief does not say whether it shows one trigger or all, or
+ * which one, so the engine refuses it until Q8 is answered.
+ */
+export function chooseLifelineReveal(
+  state: GameState,
+  lifelineId: string,
+  actor: RoleId,
+  revealType: LifelineRevealType,
+  roles: readonly Role[],
+  batch: BatchConfig,
+): LifelineRevealResult {
+  const index = state.lifelines.findIndex(
+    (lifeline) => lifeline.id === lifelineId,
+  );
+  if (index < 0) throw new Error(`Unknown lifeline ${lifelineId}`);
+
+  const lifeline = state.lifelines[index]!;
+  if (lifeline.earner !== actor) {
+    throw new Error(`${actor} did not earn lifeline ${lifelineId}`);
+  }
+  if (lifeline.revealChoice) {
+    throw new Error(
+      `Lifeline ${lifelineId} already revealed ${lifeline.revealChoice}`,
+    );
+  }
+  if (revealType === "back_other_side") {
+    throw new Error(
+      "The back-the-other-side reveal is pending Q8: one trigger or all is not defined",
+    );
+  }
+
+  const target = roleById(roles, lifeline.target);
+  let reveal: LifelineReveal;
+
+  if (revealType === "agenda") {
+    const agendaId = batch.agendas[target.id];
+    const agenda = target.private.agendas.find(
+      (candidate) => candidate.id === agendaId,
+    );
+    if (!agenda) {
+      throw new Error(`Role ${target.id} has no assigned agenda ${agendaId}`);
+    }
+    reveal = {
+      type: revealType,
+      label: `What the ${target.name} really wants this season`,
+      text: agenda.text,
+      agendaId: agenda.id,
+    };
+  } else if (revealType === "private_fact") {
+    reveal = {
+      type: revealType,
+      label: `Something the ${target.name} has not told anyone`,
+      text: target.private.fact,
+    };
+  } else {
+    const trustOrder = ROLE_IDS.filter(
+      (roleId) => roleId !== target.id,
+    ).sort((a, b) => {
+      const difference =
+        getTrust(state.trust, target.id, b) -
+        getTrust(state.trust, target.id, a);
+      if (difference !== 0) return difference;
+      return ROLE_IDS.indexOf(a) - ROLE_IDS.indexOf(b);
+    });
+
+    reveal = {
+      type: revealType,
+      label: `Who the ${target.name} trusts most`,
+      text: trustOrder
+        .map((roleId) => roleById(roles, roleId).name)
+        .join(", "),
+      trustOrder,
+    };
+  }
+
+  const updated: LifelineOpening = {
+    ...lifeline,
+    revealChoice: revealType,
+  };
+  const lifelines = state.lifelines.map((candidate, candidateIndex) =>
+    candidateIndex === index ? updated : candidate,
+  );
+
+  return {
+    state: { ...state, lifelines },
+    reveal,
+    event: {
+      type: "lifeline_reveal_chosen",
+      actor,
+      payload: {
+        lifelineId,
+        target: lifeline.target,
+        reveal: revealType,
+        ...(reveal.agendaId ? { agendaId: reveal.agendaId } : {}),
+        ...(reveal.trustOrder ? { trustOrder: reveal.trustOrder } : {}),
+      },
+    },
   };
 }

@@ -5,7 +5,7 @@ import {
   loadRolesOrThrow,
   loadSystemOrThrow,
 } from "../src/content/load";
-import { recordTriggerSatisfactions } from "../src/engine/lifelines";
+import { chooseLifelineReveal, recordTriggerSatisfactions } from "../src/engine/lifelines";
 import { createInitialState } from "../src/engine/state";
 import type { GameState, RoleId } from "../src/engine/types";
 
@@ -103,4 +103,146 @@ test("the original state is not mutated", () => {
   const original = structuredClone(state);
   record(state, "gm", ["revenue_linked_proposals"]);
   assert.deepEqual(state, original);
+});
+
+function withGmOwnerLifeline(): GameState {
+  return {
+    ...state,
+    lifelines: [
+      {
+        id: "L1",
+        earner: "gm",
+        target: "owner",
+        situation: "S1",
+        rewardApplied: false,
+      },
+    ],
+  };
+}
+
+test("an agenda reveal returns the owner's true agenda", () => {
+  const opened = withGmOwnerLifeline();
+  const result = chooseLifelineReveal(
+    opened,
+    "L1",
+    "gm",
+    "agenda",
+    roles,
+    batch,
+  );
+
+  const owner = roles.find((role) => role.id === "owner")!;
+  const agenda = owner.private.agendas.find(
+    (candidate) => candidate.id === batch.agendas.owner,
+  )!;
+
+  assert.equal(result.reveal.text, agenda.text);
+  assert.equal(result.reveal.agendaId, batch.agendas.owner);
+  assert.equal(result.state.lifelines[0]?.revealChoice, "agenda");
+  assert.equal(result.event.type, "lifeline_reveal_chosen");
+  assert.equal(opened.lifelines[0]?.revealChoice, undefined);
+});
+
+test("a private-fact reveal returns the owner's private fact", () => {
+  const owner = roles.find((role) => role.id === "owner")!;
+  const result = chooseLifelineReveal(
+    withGmOwnerLifeline(),
+    "L1",
+    "gm",
+    "private_fact",
+    roles,
+    batch,
+  );
+
+  assert.equal(result.reveal.text, owner.private.fact);
+  assert.equal(result.reveal.trustOrder, undefined);
+});
+
+test("a trust-order reveal ranks the owner's outgoing trust without numbers", () => {
+  const result = chooseLifelineReveal(
+    withGmOwnerLifeline(),
+    "L1",
+    "gm",
+    "trust_order",
+    roles,
+    batch,
+  );
+
+  // Owner trusts Sponsor at 60; every other cell starts at 50 and ties break
+  // in ROLE_IDS order.
+  assert.deepEqual(result.reveal.trustOrder, [
+    "sponsor",
+    "gm",
+    "coach",
+    "star",
+    "young",
+  ]);
+  assert.equal(result.reveal.text.includes("60"), false);
+  assert.ok(result.event.payload.trustOrder);
+});
+
+test("only the earner can choose a lifeline reveal, and only once", () => {
+  assert.throws(
+    () =>
+      chooseLifelineReveal(
+        withGmOwnerLifeline(),
+        "L1",
+        "coach",
+        "agenda",
+        roles,
+        batch,
+      ),
+    /did not earn/,
+  );
+
+  const first = chooseLifelineReveal(
+    withGmOwnerLifeline(),
+    "L1",
+    "gm",
+    "agenda",
+    roles,
+    batch,
+  );
+  assert.throws(
+    () =>
+      chooseLifelineReveal(
+        first.state,
+        "L1",
+        "gm",
+        "private_fact",
+        roles,
+        batch,
+      ),
+    /already revealed/,
+  );
+});
+
+test("the back-the-other-side reveal waits for Q8", () => {
+  assert.throws(
+    () =>
+      chooseLifelineReveal(
+        withGmOwnerLifeline(),
+        "L1",
+        "gm",
+        "back_other_side",
+        roles,
+        batch,
+      ),
+    /pending Q8/,
+  );
+});
+
+test("an unknown lifeline fails fast", () => {
+  assert.throws(
+    () =>
+      chooseLifelineReveal(
+        withGmOwnerLifeline(),
+        "L99",
+        "gm",
+        "agenda",
+        roles,
+        batch,
+      ),
+    /Unknown lifeline/,
+  );
 });
