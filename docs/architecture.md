@@ -74,7 +74,10 @@ Still to add: the unified action reducer and per-situation turn order (L3), the 
 - `bots.ts` — four scripted strategies (star-first, young-first, appease, random).
 - `runner.ts` — typed action script, deterministic replay and a full-game simulation loop.
 - `run-record.ts` — JSON action record format with hash verification.
+- `content-source.ts` — shared deck loading: validated content or the 18-slot smoke fixture.
 - `run.ts` — bot-run CLI: simulate, save/replay, print the four corners and final state.
+- `balance.ts` — sweep aggregation: path counts, ranges and means for wins, corners, meters and role KPIs.
+- `balance-cli.ts` — sweep CLI over strategies and consecutive seeds, with optional replay verification and JSON output.
 - `demo.ts` — seeded initial state, meters, biased trust cells, role KPIs, four corners, league preview.
 - `validate.ts` — content validation CLI.
 - `lint.ts` — content lint CLI.
@@ -139,6 +142,7 @@ The client never receives the full state "to be safe". Reports are generated fro
 - Hidden-projection tests for private cards, whispers, polls and promises.
 - An integration slice covering intel, whisper, poll, S1→S2→S3 with a delayed landing, card resolution, phase close and phase advance, replayed to identical state and event hashes.
 - Bot tests: deck completeness, strategy choices, a full 18-situation run for each strategy, action-script replay and reply handling.
+- Balance tests: path counts, min/max/mean aggregation, a verified multi-strategy sweep over consecutive seeds, and rejected sweep settings.
 - Next: per-card reducer tests once content exists, balance runs across a real deck, snapshot tests for report generation.
 - `npm run check` is the local gate.
 

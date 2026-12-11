@@ -23,12 +23,13 @@ What already works:
 - phase close resolves the league block, moves Fan Sentiment against expectation, applies Cohesion/Fitness couplings, decays Media Heat, captures one KPI snapshot per role and sets the qualification path after phase 4; advance rotates the chair, resets bandwidth and clears trust phase deltas;
 - a situation advance moves S1→S2 inside a phase and lands delayed effects as the new situation starts; crossing a phase boundary requires close then advance;
 - a bot simulator plays all 18 situations with four scripted strategies, records its actions, and replays the run to identical state and event hashes; runs can be saved to a JSON action record and replayed later; `npm run sim` prints the four-corner scorecard once a complete deck exists;
+- a balance sweep plays each strategy over consecutive seeds and reports path counts plus the range and mean of league wins, the four corners, every meter and every role KPI; `--verify` replays each run before aggregating; `npm run balance -- --fixture` exercises it today;
 - the commitment ledger logs promises as content ids, resolves kept/broken/renegotiated with the trust rules, and shows each promise only to its two sides;
 - lifelines can reveal the target's true agenda, private fact or computed trust order; the earner sees the reveal and the target is told what was revealed and to whom;
 - the content linter catches no-cost options, likely dominance, circuit-breaker moves above ±15, phase mismatches, unknown triggers, missing restate steps and orphan replies/outcomes;
 - a scripted two-phase integration slice (intel, whisper, poll, S1→S2→S3 with a delayed landing, card resolution, phase close/advance) replays to identical state and event hashes;
 - knockout result arithmetic is a pure check of Strength plus scripted luck against a fixed opponent; the bracket mapping and trophy values still wait for Q7;
-- 171 tests pass with `npm test`.
+- 175 tests pass with `npm test`.
 
 See [`docs/architecture.md`](docs/architecture.md) for the module map, [`docs/decisions.md`](docs/decisions.md) for decisions and provisional calls, [`docs/card-authoring.md`](docs/card-authoring.md) for the card workflow and [`docs/wireframes.md`](docs/wireframes.md) for the first screen proposal.
 
@@ -42,6 +43,7 @@ npm run sim         # play a complete 18-card deck with a scripted bot
 npm run sim -- --fixture   # engine smoke run with the 18-slot fixture deck
 npm run sim -- --save runs/last.json   # write the action record and hashes
 npm run sim -- --replay runs/last.json # replay and verify the saved run
+npm run balance -- --fixture --verify  # sweep all strategies and verify each run
 npm run validate    # validate roles, system config and the sample batch
 npm run lint:content
 npm test
@@ -59,7 +61,7 @@ content/
 src/
   engine/       pure rules engine: state, meters, trust, revenue, scorecards, replay
   content/      loading, schema validation, semantic checks and deck indexing
-  sim/          bot simulator, replay runner, demo and content CLIs
+  sim/          bot simulator, balance sweep, replay runner, demo and content CLIs
 tests/          node:test suites
 docs/           brief, architecture, decisions, open questions
 ```

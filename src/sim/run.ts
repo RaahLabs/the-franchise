@@ -3,22 +3,17 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import {
   loadBatchOrThrow,
-  loadCards,
   loadRolesOrThrow,
   loadSystemOrThrow,
 } from "../content/load";
-import {
-  buildDeck,
-  missingSituations,
-  requireCompleteDeck,
-  type Deck,
-} from "../content/deck";
+import type { Deck } from "../content/deck";
 import { eventLogHash, stateHash } from "../engine/replay";
 import { findRole, roleKpi, teamScorecard } from "../engine/scorecard";
 import { createInitialState } from "../engine/state";
-import type { Card, EngineEvent, GameState } from "../engine/types";
+import type { EngineEvent, GameState } from "../engine/types";
 import { METER_IDS, ROLE_IDS } from "../engine/types";
 import { BOT_STRATEGIES, type BotStrategyId } from "./bots";
+import { loadSimDeck } from "./content-source";
 import { runScript, simulateGame, type RunContext } from "./runner";
 import { parseRunRecord, serializeRunRecord, type RunRecord } from "./run-record";
 
@@ -89,48 +84,6 @@ function readOptions(): Options | null {
   };
 }
 
-async function fixtureCards(): Promise<Card[]> {
-  const text = await readFile(
-    path.resolve(process.cwd(), "tests/fixtures/cards/valid.json"),
-    "utf8",
-  );
-  const base = JSON.parse(text) as Card;
-
-  return Array.from({ length: 18 }, (_, index) => {
-    const number = index + 1;
-    const card = structuredClone(base);
-    card.id = `S${number}`;
-    card.phase = Math.ceil(number / 3);
-    card.title = `Smoke fixture ${card.id}`;
-    return card;
-  });
-}
-
-async function loadDeck(fixture: boolean): Promise<Deck> {
-  let cards: Card[];
-  if (fixture) {
-    cards = await fixtureCards();
-  } else {
-    const loaded = await loadCards();
-    if (loaded.issues.length > 0) {
-      throw new Error(
-        loaded.issues.map((issue) => `- ${issue.path}: ${issue.message}`).join("\n"),
-      );
-    }
-    cards = loaded.value;
-  }
-
-  const deck = buildDeck(cards);
-  const missing = missingSituations(deck);
-  if (missing.length > 0) {
-    throw new Error(
-      `Deck is incomplete; missing ${missing.join(", ")}. Add the cards under content/cards or run with --fixture for a smoke test.`,
-    );
-  }
-  requireCompleteDeck(deck);
-  return deck;
-}
-
 function pad(value: string, width: number): string {
   return value.padEnd(width, " ");
 }
@@ -163,7 +116,7 @@ async function main(): Promise<void> {
       );
     }
 
-    deck = await loadDeck(record.fixture);
+    deck = await loadSimDeck(record.fixture);
     const context: RunContext = { batch, roles, config: system, deck };
     const replay = runScript(initial, record.actions, context);
     const actualStateHash = stateHash(replay.state);
@@ -186,7 +139,7 @@ async function main(): Promise<void> {
     fixture = record.fixture;
     title = "The Franchise — replay";
   } else {
-    deck = await loadDeck(options.fixture);
+    deck = await loadSimDeck(options.fixture);
     const context: RunContext = { batch, roles, config: system, deck };
     const run = simulateGame({
       state: initial,

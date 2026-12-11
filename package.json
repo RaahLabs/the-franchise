@@ -14,6 +14,7 @@
     "lint:content": "tsx src/sim/lint.ts",
     "demo": "tsx src/sim/demo.ts",
     "sim": "tsx src/sim/run.ts",
+    "balance": "tsx src/sim/balance-cli.ts",
     "check": "npm run typecheck && npm run validate && npm run lint:content && npm test"
   },
   "devDependencies": {

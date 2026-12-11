@@ -223,4 +223,16 @@ The content linter reports a `circuit-breaker` error when a single option (inclu
 
 Tests assert that hidden fields and other roles' insert text do not appear anywhere in the participant JSON.
 
+## D32. Balance sweeps
+
+`src/sim/balance.ts` aggregates finished bot games without changing any rule:
+
+- a run is identified by strategy and the seed passed to the bot RNG; run `i` uses `baseSeed + i`;
+- deterministic strategies (star-first, young-first, appease) repeat exactly across seeds because the engine itself has no runtime randomness; only the random strategy varies;
+- the summary reports path counts and `min`/`max`/`mean` for league wins, Revenue, Runway, People, all nine meters and all six role KPIs;
+- `--verify` replays every recorded action script from the same initial state and fails on either hash mismatch;
+- `--json` writes the per-run facts and summaries for later analysis.
+
+Decimals here are balance tooling only. Participant reports still show spectra with sample-count dots, never these averages (design brief section 3). The sweep is not a ranking: no strategy is labelled good or bad, and the output is not shown to participants.
+
 
