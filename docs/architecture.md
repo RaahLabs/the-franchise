@@ -44,6 +44,10 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `scorecard.ts` — four corners, KPI term evaluation, role KPIs.
 - `projection.ts` — per-role safe views and the facilitator view.
 - `lifelines.ts` — trust-trigger progress and lifeline openings.
+- `bandwidth.ts` — per-phase spend and reset.
+- `whispers.ts` — private free-text messages, cost and per-phase cap.
+- `intel.ts` — truthful meter and trust bands; Young Potential scenario intel.
+- `polls.ts` — private perspective-poll questions, answers and raw accuracy.
 - `state.ts` — initial state from a batch config.
 - `rng.ts` — mulberry32 seeded PRNG and shuffle.
 - `canonical.ts` — sorted-key JSON and SHA-256.
@@ -72,6 +76,7 @@ Still to add once Q6/action shape is settled: the action reducer, delayed-effect
 - meters: nine values, 0–100;
 - trust: 30 directed cells with value and phase delta;
 - resources: bandwidth per role;
+- private channels: whispers with content and phase, poll answers;
 - ledgers: commitments, pending delayed effects;
 - results: `trophyToDate`, `leagueWins`;
 - extensible `flags` map.

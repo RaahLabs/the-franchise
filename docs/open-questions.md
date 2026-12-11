@@ -169,4 +169,12 @@ S4–S7 and S9–S18; Out/Bubble versions of S13–S16; full reply/outcome prose
 
 ## L7. Wireframes
 
-The brief says the builder proposes participant-app and facilitator-console wireframes before building UI. Not started yet.
+The brief says the builder proposes participant-app and facilitator-console wireframes before building UI. First draft is in [`wireframes.md`](wireframes.md), waiting for review.
+
+## L8. Poll baseline and numeric scenario intel
+
+Two mechanics are implemented but not final.
+
+- **Poll score.** Section 6.6 says score = accuracy minus the accuracy a lazy guess from the public card would have scored. The baseline rule is not written. `pollAccuracy` currently returns raw accuracy only.
+- **Numeric scenario intel.** Section 5.1 lists the rival's auction cap (25 or 31) as a hidden parameter, and section 6.3 says intel returns a band. There is no band mapping for 25 vs 31. Only Young Potential (already High/Medium) is currently sold.
+

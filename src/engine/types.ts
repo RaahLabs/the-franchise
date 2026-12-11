@@ -233,6 +233,26 @@ export interface TriggerProgress {
   triggerIds: string[];
 }
 
+export interface Whisper {
+  id: string;
+  from: RoleId;
+  to: RoleId;
+  text: string;
+  phase: number;
+  situation: string;
+}
+
+export type PollConfidence = "sure" | "think" | "guess";
+
+export interface PollAnswer {
+  id: string;
+  role: RoleId;
+  subject: RoleId;
+  phase: number;
+  optionId: string;
+  confidence: PollConfidence;
+}
+
 export interface LifelineOpening {
   id: string;
   earner: RoleId;
@@ -259,6 +279,8 @@ export interface GameState {
   pendingEffects: PendingEffect[];
   triggerProgress: TriggerProgress[];
   lifelines: LifelineOpening[];
+  whispers: Whisper[];
+  pollAnswers: PollAnswer[];
   trophyToDate: number;
   leagueWins: number;
   flags: Record<string, string | number | boolean>;

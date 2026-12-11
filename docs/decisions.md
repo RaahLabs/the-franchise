@@ -69,3 +69,17 @@ Trust: 30 directed cells, start 50, role biases as in section 5.3, cap ±20 per 
 ## D14. UI and reports
 
 Not started. The brief requires wireframes for the participant app and facilitator console before UI build. The intended stack is a mobile-first PWA on Cloudflare Pages/Workers with D1 and short polling, with PPTX/PDF generated in the browser. All services must stay on free tiers.
+
+## D15. Hidden-information mechanics
+
+Bandwidth, whispers, intel and polls are implemented as pure state transitions with logged events.
+
+- Bandwidth resets per phase to 6, or 8 for the chair. Every spend is explicit and cannot go negative.
+- A whisper costs 1, is capped at 4 per sender per phase, and is stored with its full text so replay and the facilitator log are complete. Retention is still L1.
+- Intel costs 2 and returns a band only. Meter and trust intel are supported. Young Potential is sold as High (High band) or Medium (Mid band). Numeric scenario parameters are not sold until their band mapping is defined (L8).
+- Polls open at phases 1, 3 and 5. Each player answers about every other role except roles they have had a lifeline from. Answers are stored server-side and projected only to their author; the facilitator sees them.
+- Participant projections include only that role's own whispers, poll answers and poll questions. The facilitator projection includes full state.
+
+## D16. Poll scoring — Provisional
+
+`pollAccuracy` reports raw accuracy against the true agendas. The brief's final score subtracts the accuracy of a "lazy guess from the public card"; that baseline is not defined yet, so raw accuracy is not shown as a final score. Pending L8.

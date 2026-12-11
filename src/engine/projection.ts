@@ -5,13 +5,17 @@ import {
   type BatchConfig,
   type GameState,
   type MeterId,
+  type PollAnswer,
   type Role,
   type RoleId,
   type SystemConfig,
+  type Whisper,
 } from "./types";
 import { bandOf } from "./bands";
+import { buildPoll, type PollQuestion } from "./polls";
 import { revenueIndex } from "./revenue";
 import { findRole, roleKpi } from "./scorecard";
+import { whispersFor } from "./whispers";
 
 export type Viewer = RoleId | "facilitator";
 
@@ -58,6 +62,9 @@ export interface ParticipantProjection {
       agenda: { id: AgendaId; text: string };
       levers: string[];
     };
+    whispers: Whisper[];
+    pollAnswers: PollAnswer[];
+    poll: PollQuestion[];
   };
 }
 
@@ -178,6 +185,9 @@ function participantProjection(
         agenda: { id: agenda.id, text: agenda.text },
         levers: [...role.private.levers],
       },
+      whispers: whispersFor(state, viewer),
+      pollAnswers: state.pollAnswers.filter((answer) => answer.role === viewer),
+      poll: buildPoll(state, viewer, context.roles),
     },
   };
 }

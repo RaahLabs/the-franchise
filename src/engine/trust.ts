@@ -1,4 +1,11 @@
-import { ROLE_IDS, type RoleId, type SystemConfig, type TrustCell, type TrustMatrix } from "./types";
+import {
+  ROLE_IDS,
+  type RoleId,
+  type SystemConfig,
+  type TrustCell,
+  type TrustDeltaKey,
+  type TrustMatrix,
+} from "./types";
 import { clamp } from "./bands";
 
 export function createTrustMatrix(config: SystemConfig): TrustMatrix {
@@ -98,4 +105,14 @@ export function ownerPatience(matrix: TrustMatrix): number {
 
 export function coachAuthority(matrix: TrustMatrix): number {
   return averageIncomingTrust(matrix, "coach");
+}
+
+export function applyTrustEvent(
+  matrix: TrustMatrix,
+  from: RoleId,
+  to: RoleId,
+  event: TrustDeltaKey,
+  config: SystemConfig,
+): { matrix: TrustMatrix; appliedDelta: number; cell: TrustCell } {
+  return adjustTrust(matrix, from, to, config.trust.deltas[event], config);
 }

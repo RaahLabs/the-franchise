@@ -40,6 +40,8 @@ export function createInitialState(batch: BatchConfig, config: SystemConfig): Ga
     pendingEffects: [],
     triggerProgress: [],
     lifelines: [],
+    whispers: [],
+    pollAnswers: [],
     trophyToDate: 0,
     leagueWins: 0,
     flags: {},
