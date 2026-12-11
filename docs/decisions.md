@@ -148,4 +148,8 @@ Automatic creation from a card option is not wired yet: the card schema has no c
 
 Individual transitions (select option, reply, whisper, intel, poll, close phase, advance) are implemented and deterministic, but there is no single action reducer with a locked turn order. L3 covers the missing taxonomy and ordering; building it before L3 is answered would encode a guess.
 
+## D23. Integration replay test
+
+`tests/integration.test.ts` plays a two-phase slice with scripted actions: scenario intel, a whisper, a poll answer, S1 option resolution, phase 1 close and advance, an S4 fixture, phase 2 close and advance. Running it twice produces identical state and event-log hashes; a different S1 choice changes both. This covers the deterministic path through the current modules without committing to the final session API.
+
 

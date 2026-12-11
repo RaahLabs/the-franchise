@@ -128,14 +128,16 @@ The client never receives the full state "to be safe". Reports are generated fro
 - Unit tests for bands, trust, revenue, league, scorecard, RNG, replay.
 - Schema/semantic tests for roles, system config and batch config.
 - Linter tests using fixtures.
-- Next: reducer tests per card, action-replay identity, hidden-projection tests, bot simulation for balance, snapshot tests for report generation.
+- Hidden-projection tests for private cards, whispers, polls and promises.
+- An integration slice covering intel, whisper, poll, card resolution, phase close and phase advance, replayed to identical state and event hashes.
+- Next: per-card reducer tests, bot simulation for balance, snapshot tests for report generation.
 - `npm run check` is the local gate.
 
 ## 9. Next slices
 
-1. Answer Q1–Q8; record decisions.
+1. Answer Q1–Q8 and L9; record decisions.
 2. Encode S1–S3 and S8 as `status: "draft"` cards; run the linter and fix content contradictions.
-3. Build the action reducer and per-situation turn order (L3); add replay tests.
-4. Add delayed effects, phase-end couplings, trust triggers and commitments.
-5. Draft participant-app and facilitator-console wireframes for review.
-6. Build M1 (participant app + minimal facilitator console) on the free stack.
+3. Build the unified action reducer and per-situation turn order (L3).
+4. Add the lifeline reveal/reward flow (Q8), then the idea slot and bandwidth dial if approved.
+5. Add the knockout bracket and trophy mapping (Q7).
+6. Review the wireframes, then build M1 (participant app + facilitator console) on the free stack.

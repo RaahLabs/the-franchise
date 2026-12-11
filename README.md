@@ -22,7 +22,8 @@ What already works:
 - phase close resolves the league block, moves Fan Sentiment against expectation, applies Cohesion/Fitness couplings, decays Media Heat and sets the qualification path after phase 4; advance rotates the chair, resets bandwidth and clears trust phase deltas;
 - the commitment ledger logs promises as content ids, resolves kept/broken/renegotiated with the trust rules, and shows each promise only to its two sides;
 - the content linter catches no-cost options, likely dominance, phase mismatches, unknown triggers, missing restate steps and orphan replies/outcomes;
-- 129 tests pass with `npm test`.
+- a scripted two-phase integration slice (intel, whisper, poll, card resolution, phase close/advance) replays to identical state and event hashes;
+- 132 tests pass with `npm test`.
 
 See [`docs/architecture.md`](docs/architecture.md) for the module map, [`docs/decisions.md`](docs/decisions.md) for decisions and provisional calls, [`docs/card-authoring.md`](docs/card-authoring.md) for the card workflow and [`docs/wireframes.md`](docs/wireframes.md) for the first screen proposal.
 
