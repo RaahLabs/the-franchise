@@ -6,6 +6,7 @@ import {
   loadSystemOrThrow,
 } from "../src/content/load";
 import { advancePhase, closePhase } from "../src/engine/phase";
+import { findRole, roleKpi } from "../src/engine/scorecard";
 import { firstSituationOfPhase } from "../src/engine/situations";
 import { createInitialState } from "../src/engine/state";
 import { adjustTrust } from "../src/engine/trust";
@@ -50,6 +51,22 @@ test("closing a phase decays Media Heat and records the closure", () => {
 test("a phase cannot be closed twice", () => {
   const once = closePhase(state, batch, system).state;
   assert.throws(() => closePhase(once, batch, system), /already closed/);
+});
+
+test("closing with roles captures one KPI snapshot per role", () => {
+  const result = closePhase(state, batch, system, roles);
+
+  assert.equal(result.state.kpiHistory.length, 6);
+  for (const snapshot of result.state.kpiHistory) {
+    assert.equal(snapshot.phase, 1);
+    assert.equal(
+      snapshot.value,
+      roleKpi(result.state, findRole(roles, snapshot.role), system),
+    );
+  }
+
+  const noRoles = closePhase(state, batch, system).state;
+  assert.equal(noRoles.kpiHistory.length, 0);
 });
 
 test("advancing requires a closed phase and rotates the chair", () => {

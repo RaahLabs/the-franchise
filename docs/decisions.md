@@ -168,4 +168,12 @@ Projections expose an earner's own lifelines and, after a choice, tell the targe
 
 `LifelineReward` is typed but not applied. Q8 must confirm the exact numeric effect of each role's reward and whether the earner gets both the reveal and the reward.
 
+## D26. KPI snapshots at phase close
+
+`closePhase` accepts the loaded roles and, when supplied, appends one `KpiSnapshot` per role for that phase. Values are computed after the phase's meter changes, using the phase that is closing (so revenue weights and Profit Index use the closing phase, not the next one).
+
+Snapshots are private: a participant projection includes only its own history; the facilitator gets full state. Callers must pass `roles` to capture them; without roles the engine cannot evaluate the KPI formulas. The integration slice passes roles and asserts 12 snapshots across two phases.
+
+If the brief later says phase-end KPIs are shown before or after the couplings, this is the single place to move the snapshot point.
+
 

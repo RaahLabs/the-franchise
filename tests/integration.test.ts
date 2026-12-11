@@ -73,7 +73,7 @@ function play(optionId: "A" | "B" = "A"): {
   state = s1Result.state;
   log = appendEvents(log, s1Result.events);
 
-  const closedOne = closePhase(state, batch, system);
+  const closedOne = closePhase(state, batch, system, roles);
   state = closedOne.state;
   log = appendEvents(log, closedOne.events);
 
@@ -85,7 +85,7 @@ function play(optionId: "A" | "B" = "A"): {
   state = s4Result.state;
   log = appendEvents(log, s4Result.events);
 
-  const closedTwo = closePhase(state, batch, system);
+  const closedTwo = closePhase(state, batch, system, roles);
   state = closedTwo.state;
   log = appendEvents(log, closedTwo.events);
 
@@ -117,6 +117,7 @@ test("the scripted slice reaches phase 3 with the expected public state", () => 
   assert.equal(state.chair, "sponsor");
   assert.equal(state.leagueWins, 2);
   assert.equal(state.closedPhases.length, 2);
+  assert.equal(state.kpiHistory.length, 12);
   assert.equal(state.whispers.length, 1);
   assert.equal(state.pollAnswers.length, 1);
   assert.equal(

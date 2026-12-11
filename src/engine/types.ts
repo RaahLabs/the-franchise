@@ -261,6 +261,12 @@ export interface ReplyRecord {
   choiceId: string;
 }
 
+export interface KpiSnapshot {
+  phase: number;
+  role: RoleId;
+  value: number;
+}
+
 export interface LifelineOpening {
   id: string;
   earner: RoleId;
@@ -291,6 +297,7 @@ export interface GameState {
   pollAnswers: PollAnswer[];
   resolvedCards: string[];
   replyChoices: ReplyRecord[];
+  kpiHistory: KpiSnapshot[];
   closedPhases: number[];
   path: QualificationPath | null;
   trophyToDate: number;

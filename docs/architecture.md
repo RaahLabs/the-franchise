@@ -50,7 +50,7 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `polls.ts` — private perspective-poll questions, answers and raw accuracy.
 - `resolve.ts` — card option and reply resolution, trust/effect pipeline, outcomes.
 - `delayed.ts` — lands scheduled effects at their due situation.
-- `phase.ts` — league block results, phase-end couplings, path, chair rotation.
+- `phase.ts` — league block results, phase-end couplings, KPI snapshots, path, chair rotation.
 - `commitments.ts` — promise ledger, kept/broken/renegotiated trust.
 - `situations.ts` — situation id arithmetic and the 18-slot bound.
 - `state.ts` — initial state from a batch config.
@@ -83,7 +83,7 @@ Still to add: the unified action reducer and per-situation turn order (L3), the 
 - resources: bandwidth per role;
 - private channels: whispers with content and phase, poll answers;
 - ledgers: commitments, pending delayed effects;
-- results: `trophyToDate`, `leagueWins`, `path`, `closedPhases`;
+- results: `trophyToDate`, `leagueWins`, `path`, `closedPhases`, `kpiHistory`;
 - extensible `flags` map.
 
 Everything is JSON-serialisable and canonical-hashable.

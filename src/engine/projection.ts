@@ -5,6 +5,7 @@ import {
   type BatchConfig,
   type Commitment,
   type GameState,
+  type KpiSnapshot,
   type MeterId,
   type PollAnswer,
   type Role,
@@ -84,6 +85,7 @@ export interface ParticipantProjection {
     commitments: Commitment[];
     lifelines: OwnLifeline[];
     lifelinesUsedOn: LifelineUsedOn[];
+    kpiHistory: KpiSnapshot[];
   };
 }
 
@@ -233,6 +235,9 @@ function participantProjection(
           situation: lifeline.situation,
           revealChoice: lifeline.revealChoice!,
         })),
+      kpiHistory: state.kpiHistory.filter(
+        (snapshot) => snapshot.role === viewer,
+      ),
     },
   };
 }

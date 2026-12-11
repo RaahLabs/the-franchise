@@ -152,6 +152,28 @@ test("only the two sides of a promise see it", () => {
   );
 });
 
+test("a role sees only its own KPI history", () => {
+  const withHistory = {
+    ...state,
+    kpiHistory: [
+      { phase: 1, role: "star" as const, value: 67.6 },
+      { phase: 1, role: "owner" as const, value: 49.15 },
+    ],
+  };
+
+  const star = participantOf(withHistory, "star");
+  const owner = participantOf(withHistory, "owner");
+  const coach = participantOf(withHistory, "coach");
+
+  assert.deepEqual(star.own.kpiHistory, [
+    { phase: 1, role: "star", value: 67.6 },
+  ]);
+  assert.deepEqual(owner.own.kpiHistory, [
+    { phase: 1, role: "owner", value: 49.15 },
+  ]);
+  assert.deepEqual(coach.own.kpiHistory, []);
+});
+
 test("a lifeline is private to its earner until the reveal, then the holder is told", () => {
   const opened = {
     ...state,

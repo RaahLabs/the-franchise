@@ -3,14 +3,18 @@ import { resetBandwidth } from "./bandwidth";
 import type { NewEngineEvent } from "./events";
 import { blockWins, qualificationPath } from "./league";
 import { firstSituationOfPhase } from "./situations";
+import { findRole, roleKpi } from "./scorecard";
 import { resetPhaseTrustDeltas } from "./trust";
-import type {
-  BatchConfig,
-  GameState,
-  MeterChange,
-  MeterId,
-  QualificationPath,
-  SystemConfig,
+import {
+  ROLE_IDS,
+  type BatchConfig,
+  type GameState,
+  type KpiSnapshot,
+  type MeterChange,
+  type MeterId,
+  type QualificationPath,
+  type Role,
+  type SystemConfig,
 } from "./types";
 
 export interface BlockResult {
@@ -78,6 +82,7 @@ export function closePhase(
   state: GameState,
   batch: BatchConfig,
   config: SystemConfig,
+  roles?: readonly Role[],
 ): PhaseCloseResult {
   if (state.status !== "in_progress") {
     throw new Error(`Cannot close a phase while the game is ${state.status}`);
@@ -211,14 +216,28 @@ export function closePhase(
     });
   }
 
+  const closedState: GameState = {
+    ...state,
+    meters: working.meters,
+    leagueWins,
+    closedPhases: [...state.closedPhases, state.phase],
+    ...(path ? { path } : {}),
+  };
+
+  let kpiHistory: KpiSnapshot[] = state.kpiHistory;
+  if (roles) {
+    kpiHistory = [
+      ...state.kpiHistory,
+      ...ROLE_IDS.map((roleId) => ({
+        phase: state.phase,
+        role: roleId,
+        value: roleKpi(closedState, findRole(roles, roleId), config),
+      })),
+    ];
+  }
+
   return {
-    state: {
-      ...state,
-      meters: working.meters,
-      leagueWins,
-      closedPhases: [...state.closedPhases, state.phase],
-      ...(path ? { path } : {}),
-    },
+    state: { ...closedState, kpiHistory },
     events: working.events,
     changes: working.changes,
     ...(block ? { block } : {}),
