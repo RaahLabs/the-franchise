@@ -20,8 +20,9 @@ What already works:
 - bandwidth is spent and reset per phase (6, or 8 for the chair); whispers cost 1 with a cap of 4 per sender per phase; intel costs 2 and returns a truthful band without randomness; perspective polls are built and recorded privately for phases 1, 3 and 5;
 - the card resolver applies option and add-on effects, trust with the per-phase cap, schedules delayed effects at an exact due situation, records trigger satisfactions and reads the outcome band; replies resolve in a separate step;
 - phase close resolves the league block, moves Fan Sentiment against expectation, applies Cohesion/Fitness couplings, decays Media Heat and sets the qualification path after phase 4; advance rotates the chair, resets bandwidth and clears trust phase deltas;
+- the commitment ledger logs promises as content ids, resolves kept/broken/renegotiated with the trust rules, and shows each promise only to its two sides;
 - the content linter catches no-cost options, likely dominance, phase mismatches, unknown triggers, missing restate steps and orphan replies/outcomes;
-- 119 tests pass with `npm test`.
+- 129 tests pass with `npm test`.
 
 See [`docs/architecture.md`](docs/architecture.md) for the module map, [`docs/decisions.md`](docs/decisions.md) for decisions and provisional calls, [`docs/card-authoring.md`](docs/card-authoring.md) for the card workflow and [`docs/wireframes.md`](docs/wireframes.md) for the first screen proposal.
 

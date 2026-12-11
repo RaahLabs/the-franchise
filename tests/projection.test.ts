@@ -22,6 +22,15 @@ function participant(viewer: Parameters<typeof projectState>[1]): ParticipantPro
   return projection as ParticipantProjection;
 }
 
+function participantOf(
+  current: typeof state,
+  viewer: Parameters<typeof projectState>[1],
+): ParticipantProjection {
+  const projection = projectState(current, viewer, context);
+  assert.equal(projection.kind, "participant");
+  return projection as ParticipantProjection;
+}
+
 test("a participant sees their own private card and nobody else's", () => {
   const star = participant("star");
   const starRole = findRole(roles, "star");
@@ -111,4 +120,33 @@ test("the facilitator gets the full state", () => {
     assert.equal(stateHash(projection.state), stateHash(state));
     assert.equal(projection.roles.length, 6);
   }
+});
+
+test("only the two sides of a promise see it", () => {
+  const withPromise = {
+    ...state,
+    commitments: [
+      {
+        id: "C1",
+        from: "coach" as const,
+        to: "young" as const,
+        contentId: "young_captain_next_year",
+        madeAtSituation: "S1",
+        dueSituation: "S18",
+        status: "open" as const,
+      },
+    ],
+  };
+
+  const coach = participantOf(withPromise, "coach");
+  const young = participantOf(withPromise, "young");
+  const owner = participantOf(withPromise, "owner");
+
+  assert.equal(coach.own.commitments.length, 1);
+  assert.equal(young.own.commitments.length, 1);
+  assert.equal(owner.own.commitments.length, 0);
+  assert.equal(
+    JSON.stringify(owner).includes("young_captain_next_year"),
+    false,
+  );
 });

@@ -130,3 +130,22 @@ Ordering and coupling arithmetic are provisional. Open questions: whether phase-
 
 No knockout bracket or trophy mapping is implemented until Q7. `path` is the league qualification path only.
 
+## D21. Commitment ledger
+
+Promises are content ids (`contentId`), never free text, so the closed-game invariant holds unless Q1 changes it. A commitment stores:
+
+- `from` and `to`;
+- the content id;
+- `madeAtSituation` and `dueSituation`;
+- an optional card option id;
+- status `open`, `kept`, `broken` or `renegotiated`.
+
+The promisee's trust in the promiser moves: kept +5, broken -12, renegotiated 0. The normal ±20 per cell per phase cap applies. Kept/broken can only be recorded at or after the due situation; renegotiation can happen earlier. Participants see only promises they are part of.
+
+Automatic creation from a card option is not wired yet: the card schema has no commitment field, and Q1/Q2 may change how the promise is chosen. When S3 is authored, add the option-to-promise mapping.
+
+## D22. Session action order is still open
+
+Individual transitions (select option, reply, whisper, intel, poll, close phase, advance) are implemented and deterministic, but there is no single action reducer with a locked turn order. L3 covers the missing taxonomy and ordering; building it before L3 is answered would encode a guess.
+
+

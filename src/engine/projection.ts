@@ -3,6 +3,7 @@ import {
   type AgendaId,
   type Band,
   type BatchConfig,
+  type Commitment,
   type GameState,
   type MeterId,
   type PollAnswer,
@@ -65,6 +66,7 @@ export interface ParticipantProjection {
     whispers: Whisper[];
     pollAnswers: PollAnswer[];
     poll: PollQuestion[];
+    commitments: Commitment[];
   };
 }
 
@@ -188,6 +190,10 @@ function participantProjection(
       whispers: whispersFor(state, viewer),
       pollAnswers: state.pollAnswers.filter((answer) => answer.role === viewer),
       poll: buildPoll(state, viewer, context.roles),
+      commitments: state.commitments.filter(
+        (commitment) =>
+          commitment.from === viewer || commitment.to === viewer,
+      ),
     },
   };
 }

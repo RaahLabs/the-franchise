@@ -14,6 +14,8 @@ Invariant 7 says the only free text in the game is whispers. The restate step sa
 
 **Needed:** are restate lines and commitments chosen from closed menus, or is invariant 7 amended to allow these two written inputs? If they are written, what is logged, what is retained, and are they ever analysed?
 
+**Current implementation:** the commitment ledger stores a `contentId`, not text (see D21). Restate input is not built. This keeps invariant 7 intact until the answer arrives.
+
 **Answer:**
 
 ---

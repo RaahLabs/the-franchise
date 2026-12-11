@@ -208,7 +208,8 @@ export interface Commitment {
   from: RoleId;
   to: RoleId;
   contentId: string;
-  cardId: string;
+  madeAtSituation: string;
+  dueSituation: string;
   optionId?: string;
   status: "open" | "kept" | "broken" | "renegotiated";
 }

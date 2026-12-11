@@ -51,6 +51,7 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `resolve.ts` — card option and reply resolution, trust/effect pipeline, outcomes.
 - `delayed.ts` — lands scheduled effects at their due situation.
 - `phase.ts` — league block results, phase-end couplings, path, chair rotation.
+- `commitments.ts` — promise ledger, kept/broken/renegotiated trust.
 - `situations.ts` — situation id arithmetic and the 18-slot bound.
 - `state.ts` — initial state from a batch config.
 - `rng.ts` — mulberry32 seeded PRNG and shuffle.
@@ -58,7 +59,7 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `events.ts` — append-only event helpers.
 - `replay.ts` — state and log hashes.
 
-Still to add once Q6/action shape is settled: the action reducer, delayed-effect landing, phase-end couplings, trust trigger tracking, commitment resolution, polls, whispers, intel, ideas, lifeline flow and card-variant selection.
+Still to add: the unified action reducer and per-situation turn order (L3), the idea slot and bandwidth dial (both proposed), lifeline reveal/reward flow (Q8), knockout bracket and trophy mapping (Q7), card-variant selection and restate input (Q1/Q2), and the session/server layer.
 
 ### `src/content`
 
