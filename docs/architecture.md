@@ -72,7 +72,8 @@ Still to add: the unified action reducer and per-situation turn order (L3), the 
 
 - `bots.ts` — four scripted strategies (star-first, young-first, appease, random).
 - `runner.ts` — typed action script, deterministic replay and a full-game simulation loop.
-- `run.ts` — bot-run CLI: simulate, replay, print the four corners and final state.
+- `run-record.ts` — JSON action record format with hash verification.
+- `run.ts` — bot-run CLI: simulate, save/replay, print the four corners and final state.
 - `demo.ts` — seeded initial state, meters, biased trust cells, role KPIs, four corners, league preview.
 - `validate.ts` — content validation CLI.
 - `lint.ts` — content lint CLI.

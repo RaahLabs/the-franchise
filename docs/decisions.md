@@ -200,4 +200,14 @@ Batch semantic validation now rejects league luck outside ±1 and knockout luck 
 
 The content linter reports a `circuit-breaker` error when a single option (including its delayed effects) moves any meter by more than ±15, or when an option plus any one or two add-ons would. It checks static effects only; runtime replies and couplings are separate decisions. This is an authoring guard, not a clamp: the engine does not silently cap content.
 
+## D30. Saved run records
+
+`src/sim/run-record.ts` defines a versioned JSON record:
+
+- `batchId`, bot `strategy`, RNG `seed`, and whether the smoke fixture deck was used;
+- the full `SimAction[]` script;
+- the final state and event-log hashes.
+
+`npm run sim -- --save <path>` writes it. `--replay <path>` loads the same batch, reconstructs the deck, replays the actions and refuses to continue if either hash differs. The record stores actions, not whisper or private-card text, so sharing a run file does not leak participant content by itself; it can still contain option choices that reveal decisions. This is a local debugging and balance format, not the final D1 event log.
+
 
