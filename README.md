@@ -8,7 +8,7 @@ The design brief is the single source of truth: [`docs/design-brief-v0.2.md`](do
 
 M0 core is in place. The current slice is the deterministic core: content schema and loader, role definitions, state model, meter/trust/revenue/scorecard maths, seeded RNG, append-only event log, replay hashes, a content linter and tests.
 
-Card prose and card effects for S1–S3/S8 are intentionally **not frozen** until the open questions in [`docs/open-questions.md`](docs/open-questions.md) are answered. The card folder is empty; only linter fixtures exist. Each question now carries a recommended default for review; nothing is implemented until an answer is agreed.
+Card prose and card effects for S1–S3/S8 are intentionally **not frozen** until the remaining design details in [`docs/open-questions.md`](docs/open-questions.md) are agreed. The card folder is empty; only linter fixtures exist. Q1–Q8 are answered in principle (D34); the detailed numbers, menus and bracket mapping are still pending, so cards stay draft.
 
 What already works:
 
@@ -18,7 +18,7 @@ What already works:
 - the hidden-information projection layer gives each role only their own private card, public cards, public meters, own whispers, own poll answers and their own KPI at phase ends; only the GM sees all meter bands, only the Coach sees exact Star Fitness, and the facilitator gets the full state;
 - card projections hide effect numbers, trust deltas, outcomes, facilitator notes and other roles' inserts; after the call they expose only the viewer's reply labels, if any;
 - the trust-trigger tracker records satisfactions, ignores inactive triggers, refuses self-satisfaction and opens each role's lifeline for at most two players;
-- bandwidth is spent and reset per phase (6, or 8 for the chair); whispers cost 1 with a cap of 4 per sender per phase; intel costs 2 and returns a truthful band without randomness; perspective polls are built and recorded privately for phases 1, 3 and 5;
+- bandwidth is spent and reset per phase (6, or 8 for the chair); whispers cost 1 with a cap of 4 per sender per phase, and their text stays out of the event log (metadata only; the separate 30-day content store is a session-layer task); intel costs 2 and returns a truthful band without randomness; perspective polls are built and recorded privately for phases 1, 3 and 5;
 - the card resolver applies option and add-on effects, trust with the per-phase cap, schedules delayed effects at an exact due situation, records trigger satisfactions and reads the outcome band; replies resolve in a separate step;
 - phase close resolves the league block, moves Fan Sentiment against expectation, applies Cohesion/Fitness couplings, decays Media Heat, captures one KPI snapshot and one Revenue/Profit snapshot per phase and sets the qualification path after phase 4; advance rotates the chair, resets bandwidth and clears trust phase deltas;
 - a situation advance moves S1→S2 inside a phase and lands delayed effects as the new situation starts; crossing a phase boundary requires close then advance;

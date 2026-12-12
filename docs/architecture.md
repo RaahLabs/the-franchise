@@ -28,9 +28,9 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 | Deterministic | Seeded PRNG, fixed iteration order, canonical JSON, no wall clock in rules. Replay tests. |
 | Behaviour over knowledge | Every number is in the card data; no domain formulas in the client. |
 | Hidden information stays hidden | The engine holds full state; a future projection layer returns only what each role may see. The engine never sends a private card to another role. |
-| Event-sourced | `EngineEvent[]` append-only; reports derive from the log. |
+| Event-sourced | `EngineEvent[]` append-only; reports derive from the log. Whisper text is kept out of the log (metadata only) and lives in a separate 30-day store. |
 | No good/bad colouring | Data model has spectra, bands and sample counts only; no grades, ranks or red/green semantics. |
-| Closed game | Cards, replies, add-ons, ideas and polls are content IDs. Only whispers are free text (pending Q1). |
+| Closed game | Cards, replies, add-ons, ideas and polls are content IDs. Restate uses stance menus and commitments use templates or promise-tagged options; only whispers are free text (Q1). |
 
 ## 3. Modules
 
@@ -47,7 +47,7 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `card-projection.ts` — participant and facilitator card views with effects and private inserts stripped.
 - `lifelines.ts` — trust-trigger progress, lifeline openings and reveal choices.
 - `bandwidth.ts` — per-phase spend and reset.
-- `whispers.ts` — private free-text messages, cost and per-phase cap.
+- `whispers.ts` — private free-text messages, cost and per-phase cap; the log records metadata only.
 - `intel.ts` — truthful meter and trust bands; Young Potential scenario intel.
 - `polls.ts` — private perspective-poll questions, answers and raw accuracy.
 - `resolve.ts` — card option and reply resolution, trust/effect pipeline, outcomes.

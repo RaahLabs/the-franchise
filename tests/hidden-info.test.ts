@@ -62,7 +62,7 @@ test("a phase reset gives the chair 8 and everyone else 6", () => {
   assert.equal(spent.bandwidth.coach, 5);
 });
 
-test("a whisper costs one bandwidth and is logged with its content", () => {
+test("a whisper costs one bandwidth and logs metadata without its content", () => {
   const result = sendWhisper(
     state,
     { from: "star", to: "coach", text: "  Ask the Owner first.  " },
@@ -75,8 +75,13 @@ test("a whisper costs one bandwidth and is logged with its content", () => {
   assert.equal(result.whisper.situation, "S1");
 
   const whisperEvent = result.events.find((event) => event.type === "whisper_sent");
-  assert.equal(whisperEvent?.payload.text, "Ask the Owner first.");
+  assert.equal(whisperEvent?.payload.text, undefined);
+  assert.equal(whisperEvent?.payload.length, "Ask the Owner first.".length);
   assert.equal(whisperEvent?.payload.to, "coach");
+  assert.equal(
+    JSON.stringify(result.events).includes("Ask the Owner first."),
+    false,
+  );
 });
 
 test("a whisper cannot be sent to yourself or be empty", () => {

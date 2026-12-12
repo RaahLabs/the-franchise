@@ -63,6 +63,8 @@ export function sendWhisper(
     whisper,
     events: [
       paid.event,
+      // L1: the event log keeps metadata only. Whisper text lives in the
+      // session's separate content store and is deleted after 30 days.
       {
         type: "whisper_sent",
         actor: input.from,
@@ -70,7 +72,6 @@ export function sendWhisper(
           whisperId: whisper.id,
           to: input.to,
           length: text.length,
-          text,
         },
       },
     ],

@@ -247,4 +247,25 @@ The four-corner scorecard still reports the current Profit Index at the moment i
 
 The history is part of the state hash, so it replays deterministically.
 
+## D34. Design answers, round 1 (12 Dec 2026)
+
+The eight blockers were answered in principle. Detailed numbers and menus follow in a second pass; until then, cards that depend on them stay draft. The specifics still needed are listed in `docs/open-questions.md` under F1–F8.
+
+- **Q1 free text.** Invariant 7 stands. Restate is a closed flow: each non-chair player picks one of four stance lines, the chair guesses each person's stance, then everyone taps understood (Yes / Partly / No). Commitments come only from promise-tagged options or four templates; no free-text promises.
+- **Q2 sampling.** Chair decisions are primary samples; replies, consults and intel buys are secondary. A person's spectrum marker is drawn only with three or more samples. v1 adds no extra cards.
+- **Q3 S1.** Option D gets a cost, a new Low-spend option E is added, and option C is retuned so the option Strength does not double-count the spend tier.
+- **Q4 S2.** The chair may ask once for a top-up, only when the purse is under 32. A refusal locks B. The Profit cost is 0.5 per top-up unit actually used. Walking away buys depth at 0.15 × unspent purse Strength, rounded half away from zero.
+- **Q5 S3.** The Young player's decline is a reply, not a separate lever. The free add-on from B counts as one of the two add-ons and still satisfies trust triggers.
+- **Q6 pipeline.** The proposed order is confirmed with three changes: the spend tier is a one-off setup effect; the dial applies before the spiral; the automatic +8 Media Heat per public clash is removed because cards already carry explicit heat. Half-away rounding and the rest of the order stand unless the detailed pass says otherwise.
+- **Q7 delays, bracket and trophy.** S1 option B lands after three situations. Knockout opponents are 62 (Eliminator), 68 (both Qualifiers) and 72 (Final). Trophy scores are champion 100, runner-up 80, and playoff exits 65/60/55; a missed playoff is 40 minus 4 per missing win with a floor of 20. The exit-to-score mapping and the S1 B auction condition are still to confirm.
+- **Q8 lifelines.** Rewards are typed: auto top-up, +2 bandwidth, two free intel, and trust or meter boosts. Reveal 4 is computed from the live trust matrix. The content set is 48 written texts plus 6 templates, not 72. The role-to-reward mapping and the text breakdown are still to confirm.
+- **L1 whispers.** The event log stores metadata only (id, from, to, phase, situation, length). Content sits in a separate store and is deleted after 30 days. `whisper_sent` no longer carries text.
+- **L2 derived meters.** Confirmed: Owner Patience is Owner→GM trust; Coach Authority is the mean of the five incoming Coach cells.
+- **L3 actions.** Costs and turn order are defined; the detailed table is still to come.
+- **L4 conflict tag.** Scored from a clash matrix; the matrix is still to come.
+- **L5 auth and reconnect.** Facilitator passphrase plus a 4-digit seat PIN per participant; the reconnect flow is still to come.
+- **L6 content.** TODO markers in drafts are fine, and the synthetic S8 test fixture is fine.
+
+L8 (poll baseline and numeric scenario intel) and L10 (average Profit Index) remain open. L9 is partly answered: no automatic public-clash heat; the per-block scope, coupling spiral and expectation formula still need confirmation.
+
 
