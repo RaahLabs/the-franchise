@@ -8,7 +8,7 @@ The design brief is the single source of truth: [`docs/design-brief-v0.2.md`](do
 
 M0 core is in place. The current slice is the deterministic core: content schema and loader, role definitions, state model, meter/trust/revenue/scorecard maths, seeded RNG, append-only event log, replay hashes, a content linter and tests.
 
-Card prose and card effects for S1–S3/S8 are intentionally **not frozen** until the open questions in [`docs/open-questions.md`](docs/open-questions.md) are answered. The card folder is empty; only linter fixtures exist.
+Card prose and card effects for S1–S3/S8 are intentionally **not frozen** until the open questions in [`docs/open-questions.md`](docs/open-questions.md) are answered. The card folder is empty; only linter fixtures exist. Each question now carries a recommended default for review; nothing is implemented until an answer is agreed.
 
 What already works:
 

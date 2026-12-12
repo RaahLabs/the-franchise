@@ -1,6 +1,6 @@
 # Open questions
 
-Status: **these block card content and the full effect pipeline.** The engine primitives, roles, schema, loader, state model, scorecards and linter are already built around the answers below.
+Status: **these block card content and the full effect pipeline.** The engine primitives, roles, schema, loader, state model, scorecards and linter are already built around the answers below. Each question now includes a recommended default for review; nothing is implemented until an answer is recorded.
 
 When an answer is agreed, record it in [`decisions.md`](decisions.md) and remove it from this list.
 
@@ -16,6 +16,8 @@ Invariant 7 says the only free text in the game is whispers. The restate step sa
 
 **Current implementation:** the commitment ledger stores a `contentId`, not text (see D21). Restate input is not built. This keeps invariant 7 intact until the answer arrives.
 
+**Recommended default:** keep invariant 7. The restate step offers a closed menu of three pre-written one-line views (for example aligned / concerned / unclear, worded per card), stored as a choice and visible to the facilitator and chair. Commitments stay content ids tied to the card option (D21). No new free text.
+
 **Answer:**
 
 ---
@@ -27,6 +29,8 @@ Invariant 7 says the only free text in the game is whispers. The restate step sa
 Section 3 says every behaviour is sampled at least three times per person. Probing is on one card per phase (S2, S4, S9, S11, S15, S16) and risk on one card per phase (S1, S5, S9, S10, S13, S16). Each person chairs exactly one phase, so that is one probing sample and one risk sample per person unless multiple decisions inside a card count separately.
 
 **Needed:** define the sampling unit. Does each option, add-on, reply, intel purchase or consult count as a sample? Or do we add more probing/risk cards per phase? This changes content volume and the individual report.
+
+**Recommended default:** the sample unit is every tagged decision: chair option, tagged add-on, reply, poll answer, restate choice and commitment resolution. Add an optional `behaviours` list to options, add-ons and replies so the author declares which pole a choice expresses; the engine records one sample per tag. Author each phase so the chair gets at least three samples of power and of the phase's two target behaviours; where a role has fewer than three samples, report the spectrum as indicative rather than hiding it.
 
 **Answer:**
 
@@ -42,6 +46,8 @@ Two issues:
 2. S1 never uses Low spend (A/B/D are Mid, C is High), so the Low spend row (30 index, -6 starting Strength) is unused in v1.
 
 **Needed:** do I tune option D and add a Low-spend option, or encode as written and let the content linter flag it? The linter currently flags D as `no-cost`.
+
+**Recommended default:** patch D with a second-corner cost (Fan Sentiment −2) so no option is free. Keep the four spend levels as written for v1; use the Low row in a later batch variant rather than changing S2 purses now. Revisit after Q6, because if option Strength is additive to spend, D could become the Low-spend option with a larger purse.
 
 **Answer:**
 
@@ -60,6 +66,8 @@ The Owner can top up the purse once by 6 in S2, at "a cost to your Profit KPI". 
 - What exact Profit Index cost does the top-up carry?
 - What is the exact Strength formula for walking away (rounding, cap, per unit)?
 
+**Recommended default:** offer the top-up only when B is unaffordable; the Owner answers grant/refuse from a closed prompt. Grant adds 6 to the purse and 10 to the effective Spend Index for the rest of the game (Profit −5); refuse locks B for that decision. Walk-away Strength = round(0.15 × unspent purse) half away from zero, with no additional cap.
+
 **Answer:**
 
 ---
@@ -76,6 +84,8 @@ Section 4.2 says a player's right to refuse (for example the Young player declin
 - If the captaincy is declined, what happens to the decision and the meters?
 - Does the free add-on still satisfy trust triggers, and does it count toward the max 2?
 - Same question for the Star's right to refuse retirement (which card offers it?).
+
+**Recommended default:** add a Young reply "Decline the captaincy" to A and B. Decline cancels the appointment, keeps the Star as captain, and applies New-Era −3, Cohesion −2, Young→chair −4. B's free add-on counts toward the two-add-on cap and can satisfy trust triggers. The Star retirement refusal is not a v1 card.
 
 **Answer:**
 
@@ -104,6 +114,8 @@ The brief gives effects, the spiral rule, clamps, delayed effects, trust caps an
 - Is S1 option C "Strength +4, Spend High" plus High spend's +6 starting Strength (= +10 total), or is +4 the total?
 - Do delayed effects re-run the spiral check when they land?
 
+**Recommended default:** accept the pipeline order above and half-away-from-zero rounding. Treat the S1 option Strength and the spend starting-Strength as additive, applied once when S1 sets spend (so C is +10); add `spend` to the option schema and a `spendApplied` flag. Delayed effects re-check the spiral band when they land.
+
 **Answer:**
 
 ---
@@ -121,6 +133,8 @@ S1 option B says the delayed payoff is "2 to 3 situations" away. Determinism nee
 - Exact knockout bracket: Bubble qualifier opponent, Contender semi/final opponents, and where the final result is resolved (S16?).
 - Trophy score mapping for every path.
 - Playoff exit range 55-65: what determines the exact number inside the range?
+
+**Recommended default:** delays are fixed per card. S1 B lands at S4 (three situations) and only pays if S2 was won; otherwise log a cancellation. Resolve knockouts at phase-5 close after S15: Bubble plays 62 then 68; Contender enters at 68; the final is 72, using the batch luck in order. Trophy: champion 100, runner-up 80, Contender semi loss 65, Bubble semi loss 60, Bubble qualifier loss 55, Out = round(20 + 20 × leagueWins / 14), which stays inside 20-40.
 
 **Answer:**
 
@@ -140,6 +154,8 @@ Section 6.5 says the non-information reward is "applied automatically to the met
 - What exactly does "a budget flex", "extra bandwidth" and "a co-branding flex" do in numbers?
 
 **Current implementation:** agenda, private-fact and trust-order reveals are built (see D24). Trust order is computed from the hidden matrix, names only. The back-the-other-side reveal and all rewards wait for this answer.
+
+**Recommended default:** the earner gets both the reveal and the reward. Rewards: Owner +6 purse before S2, otherwise +3 Strength; GM chooses the full dashboard to phase end or +2 bandwidth this phase; Coach gets one free intel this phase; Star adds +4 Young Selection Odds; Young sees the Cohesion band; Sponsor chooses Sponsor Relationship +4 or Star Brand +2. Reveal 4 is computed from the hidden trust matrix; reveal 3 uses the 6 roles × 3 agendas fixed texts ("what would make it back the other side"), not the active trigger id, so the 72-text trigger matrix is not needed.
 
 **Answer:**
 
@@ -182,6 +198,8 @@ Two mechanics are implemented but not final.
 - **Poll score.** Section 6.6 says score = accuracy minus the accuracy a lazy guess from the public card would have scored. The baseline rule is not written. `pollAccuracy` currently returns raw accuracy only.
 - **Numeric scenario intel.** Section 5.1 lists the rival's auction cap (25 or 31) as a hidden parameter, and section 6.3 says intel returns a band. There is no band mapping for 25 vs 31. Only Young Potential (already High/Medium) is currently sold.
 
+**Recommended default:** use 1/3 as the lazy-guess baseline for a three-agenda question (the "no idea" option is excluded), so the poll score is raw accuracy minus 1/3. Do not sell numeric scenario intel until a band mapping exists; 25/31 stays out of the intel menu for v1.
+
 ## L9. Phase-end coupling details
 
 Section 5.2 gives values but not all of their application rules. The engine currently:
@@ -193,8 +211,12 @@ Section 5.2 gives values but not all of their application rules. The engine curr
 
 Needed: confirm each of these, especially whether phase-end couplings bypass the spiral and whether the knockout phases use the Fitness/Cohesion couplings.
 
+**Recommended default:** confirm the four current behaviours (per-block = phases 2-4, couplings through the spiral, the expectation formula, and no automatic public-clash heat). Apply the same couplings at phase-5 close once Q7 gives the knockout phases a Strength check.
+
 ## L10. Average Profit Index
 
 Section 5.6 says the team Revenue corner is the "average Profit Index". The engine now records `revenueHistory` at every phase close (after couplings) with both Revenue and Profit, but the scorecard still reports the Profit Index at the moment it is read, which is phase 6 at game end. Is the intended figure the mean of phase-end profit snapshots across the six phases, the mean across league blocks, or the final phase's value? If it is a mean, when is each sample taken, and is it before or after phase-end couplings?
+
+**Recommended default:** use the mean of the six phase-end Profit snapshots in `revenueHistory` (including phase 6), with no rounding inside the engine. A before-couplings view, if wanted, can be a report-only alternate.
 
 
