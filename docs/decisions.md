@@ -268,4 +268,15 @@ The eight blockers were answered in principle. Detailed numbers and menus follow
 
 L8 (poll baseline and numeric scenario intel) and L10 (average Profit Index) remain open. L9 is partly answered: no automatic public-clash heat; the per-block scope, coupling spiral and expectation formula still need confirmation.
 
+## D35. Partial implementation of the round-1 answers
+
+The parts of D34 that do not depend on the pending numbers are now in the engine. Everything else still waits for the detailed sheets.
+
+- **S2 auction.** `src/engine/auction.ts` implements the confirmed formulas: `canRequestTopUp(purse)` is true only below 32, `walkAwayStrength(unspentPurse)` is 0.15 × purse rounded half away from zero, and `topUpProfitCost(unitsUsed)` is 0.5 per unit used. The top-up amount, the meaning of "used", request timing and the final Profit representation are still open, so the S2 card and purse logic are not wired.
+- **Q7 missed playoff.** `missedPlayoffScore(wins)` is 40 minus 4 per win short of the playoff cut, floored at 20. The scorecard now reports it when `path` is `out`, and the phase-4 close writes it to `trophyToDate` so phase 5/6 role KPIs include the miss. Champion, runner-up and playoff-exit scores still wait for the exit mapping.
+- **Q7 bracket.** `playKnockouts(path, strength, luck, config)` implements the working bracket: a Contender enters Qualifier 1 (68), drops to Qualifier 2 (68) on a loss, then the Final (72); a Bubble team plays the Eliminator (62), Qualifier 2 (68), then the Final. Scripted luck is consumed in match order. The function returns a typed exit (`champion`, `runner_up`, `qualifier_exit`, `qualifier_two_exit`, `eliminator_exit`) but is not wired into phase close and does not score the exits yet, because the 65/60/55 mapping is still open.
+- **L1 whisper storage.** `src/session/whisper-store.ts` is the separate content store: it holds text by whisper id, defaults to 30-day retention, accepts injected time for deterministic tests, and purges expired entries. The event log remains metadata-only.
+- **Q6 automatic heat.** The unused `mediaHeatPerPublicClash` setting is removed from the system config; cards carry explicit Media Heat effects instead.
+- `npm run check` passes with 198 tests.
+
 

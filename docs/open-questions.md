@@ -44,6 +44,8 @@ When an answer is agreed, record it in [`decisions.md`](decisions.md) and remove
 
 **Decided (Q4):** the chair may ask once for a top-up, only when the purse is under 32. A refusal locks B. Profit cost is 0.5 per top-up unit actually used. Walk-away depth is 0.15 × unspent purse Strength, rounded half away from zero.
 
+**Implemented:** `src/engine/auction.ts` holds the purse gate, the walk-away formula and the 0.5-per-unit cost helper. The card and the purse state still wait for the rest.
+
 **Still needed:**
 
 - whether the top-up is still 6, and what happens to units that are topped up but not used;
@@ -80,10 +82,12 @@ When an answer is agreed, record it in [`decisions.md`](decisions.md) and remove
 
 **Decided (Q7):** S1 B lands after three situations. Opponents are 62 (Eliminator), 68 (both Qualifiers) and 72 (Final). Trophy scores are 100, 80, 65, 60 and 55; a missed playoff is 40 minus 4 per missing win, floor 20.
 
+**Implemented:** `missedPlayoffScore` is live in the scorecard and the phase-4 close. `playKnockouts` implements the working bracket above, consumes scripted luck in match order and returns a typed exit, but it is not yet wired into phase close. The S1 delay of three situations is supported and tested.
+
 **Still needed:**
 
 - whether S1 B's delayed payoff requires that the S2 auction was won;
-- the exact bracket: does a Contender enter Qualifier 1 (68), drop to Qualifier 2 (68) if it loses, then reach the Final (72)? Does a Bubble team play Eliminator (62), then Qualifier 2 (68), then the Final?
+- confirmation that the implemented bracket shape is the intended one;
 - whether knockout checks resolve at phase-5 close after S15 or at S16;
 - which exit maps to 65, 60 and 55;
 - what "missing win" is measured against (the 8-win playoff cut?) and whether the floor applies to every miss.
@@ -107,7 +111,7 @@ When an answer is agreed, record it in [`decisions.md`](decisions.md) and remove
 
 **Decided:** the event log keeps metadata only. Content sits in a separate store and is deleted after 30 days. `whisper_sent` now carries id, from, to, phase, situation and length, never text.
 
-**Still needed:** the store and encryption design, who can read deleted-content metadata, and how replay and state hashes treat content that has expired.
+**Implemented:** `src/session/whisper-store.ts` is the separate content store, with injected time and a default 30-day retention. **Still needed:** encryption and the production storage backend, who can read deleted-content metadata, and how replay and state hashes treat content that has expired.
 
 ## L2. Derived trust values
 

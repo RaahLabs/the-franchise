@@ -198,7 +198,9 @@ async function main(): Promise<void> {
   );
 
   console.log("\nFour corners");
-  console.log(`  ${pad("Trophy", 34)} pending (open question Q7)`);
+  console.log(
+    `  ${pad("Trophy", 34)} ${corners.trophy === null ? "pending (bracket exit mapping, Q7)" : corners.trophy.toFixed(2)}`,
+  );
   console.log(`  ${pad("Revenue (Profit Index)", 34)} ${corners.revenue.toFixed(2)}`);
   console.log(`  ${pad("Runway", 34)} ${corners.runway.toFixed(2)}`);
   console.log(`  ${pad("People", 34)} ${corners.people.toFixed(2)}`);

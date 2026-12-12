@@ -71,10 +71,10 @@ Delayed effects count toward the option's profile. The mapping is a lint heurist
 - Q1: restate and commitment text.
 - Q2: sampling unit.
 - Q3: S1 balance.
-- Q4: S2 top-up and walk-away.
+- Q4: S2 top-up amount, usage and card wiring (the purse gate, walk-away formula and cost helper are implemented).
 - Q5: S3 levers and free add-on.
 - Q6: effect pipeline order and rounding.
-- Q7: delays, knockout bracket, trophy mapping.
+- Q7: S1 B's auction condition, knockout timing and the exit-to-trophy mapping (the exact delay, missed-playoff formula and bracket path are implemented).
 - Q8: lifeline rewards and reveals.
 
 Record answers in [`decisions.md`](decisions.md), then update this guide.

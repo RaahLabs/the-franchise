@@ -40,8 +40,10 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `bands.ts` — clamp, band lookup, spiral multiplier, meter delta application.
 - `trust.ts` — 30-cell matrix, role biases, per-phase cap, derived trust.
 - `revenue.ts` — revenue weight slide, Revenue Index, Profit Index.
+- `auction.ts` — S2 purse gate, walk-away depth and top-up Profit cost.
 - `league.ts` — per-block wins, league total, qualification path.
-- `knockout.ts` — knockout result arithmetic; bracket mapping waits for Q7.
+- `knockout.ts` — knockout result arithmetic and the Q7 bracket path.
+- `trophy.ts` — Q7 missed-playoff score; bracket exit scores still pending.
 - `scorecard.ts` — four corners, KPI term evaluation, role KPIs.
 - `projection.ts` — per-role safe views and the facilitator view.
 - `card-projection.ts` — participant and facilitator card views with effects and private inserts stripped.
@@ -61,7 +63,11 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `events.ts` — append-only event helpers.
 - `replay.ts` — state and log hashes.
 
-Still to add: the unified action reducer and per-situation turn order (L3), the idea slot and bandwidth dial (both proposed), the lifeline reward flow (Q8), knockout bracket and trophy mapping (Q7), card-variant selection and restate input (Q1/Q2), and the session/server layer.
+Still to add: the unified action reducer and per-situation turn order (L3), the idea slot and bandwidth dial (both proposed), the lifeline reward flow (Q8), the knockout-to-trophy exit mapping and phase-close wiring (Q7), card-variant selection and restate input (Q1/Q2), and the session/server layer.
+
+### `src/session`
+
+- `whisper-store.ts` — separate whisper-text store with 30-day default retention and injected time. The event log stays metadata-only.
 
 ### `src/content`
 
@@ -148,10 +154,10 @@ The client never receives the full state "to be safe". Reports are generated fro
 
 ## 9. Next slices
 
-1. Answer Q1–Q8, L9 and L10; record decisions.
+1. Finish the remaining Q1–Q8 details, L9 and L10; record decisions.
 2. Encode S1–S3 and S8 as `status: "draft"` cards; run the linter and fix content contradictions.
 3. Run the bot simulator across the real deck and tune placeholder numbers; check no strategy tops all four corners.
 4. Build the unified action reducer and per-situation turn order (L3).
 5. Add the lifeline reward flow (Q8), then the idea slot and bandwidth dial if approved.
-6. Add the knockout bracket and trophy mapping (Q7).
+6. Score the knockout exits, wire the bracket into phase close and finish the trophy mapping (Q7).
 7. Review the wireframes, then build M1 (participant app + facilitator console) on the free stack.

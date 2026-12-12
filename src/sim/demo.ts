@@ -74,7 +74,9 @@ async function main(): Promise<void> {
 
   const corners = teamScorecard(state, system.value);
   console.log("\nFour corners (initial)");
-  console.log(`  ${pad("Trophy", 32)} pending (open question Q7)`);
+  console.log(
+    `  ${pad("Trophy", 32)} ${corners.trophy === null ? "pending (bracket exit mapping, Q7)" : num(corners.trophy, 2)}`,
+  );
   console.log(`  ${pad("Revenue (average Profit Index)", 32)} ${num(corners.revenue, 2)}`);
   console.log(`  ${pad("Runway", 32)} ${num(corners.runway, 2)}`);
   console.log(`  ${pad("People", 32)} ${num(corners.people, 2)}`);

@@ -73,6 +73,11 @@
     "mid": { "spendIndex": 50, "startingStrength": 0 },
     "high": { "spendIndex": 70, "startingStrength": 6 }
   },
+  "auction": {
+    "topUpRequestBelow": 32,
+    "topUpProfitCostPerUnit": 0.5,
+    "walkAwayStrengthPerPurse": 0.15
+  },
   "league": {
     "matchesPerPhase": [4, 4, 6],
     "base": 0.25,
@@ -106,7 +111,6 @@
     "cohesionLowStrength": -4,
     "starFitnessBelowThreshold": 40,
     "starFitnessBelowStrength": -6,
-    "mediaHeatPerPublicClash": 8,
     "mediaHeatDecayPerPhase": -4,
     "fanSentimentBlockSwing": 3
   }

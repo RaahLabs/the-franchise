@@ -156,6 +156,16 @@ export function validateSystemSemantics(system: SystemConfig, file: string): Val
     if (!spend) push(`missing spend level ${level}`);
   }
 
+  if (system.auction.topUpRequestBelow <= 0) {
+    push("auction.topUpRequestBelow must be positive");
+  }
+  if (system.auction.topUpProfitCostPerUnit < 0) {
+    push("auction.topUpProfitCostPerUnit cannot be negative");
+  }
+  if (system.auction.walkAwayStrengthPerPurse < 0) {
+    push("auction.walkAwayStrengthPerPurse cannot be negative");
+  }
+
   if (system.league.matchesPerPhase.length !== 3) {
     push("league matchesPerPhase must have three blocks");
   }

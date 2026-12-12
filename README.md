@@ -18,7 +18,7 @@ What already works:
 - the hidden-information projection layer gives each role only their own private card, public cards, public meters, own whispers, own poll answers and their own KPI at phase ends; only the GM sees all meter bands, only the Coach sees exact Star Fitness, and the facilitator gets the full state;
 - card projections hide effect numbers, trust deltas, outcomes, facilitator notes and other roles' inserts; after the call they expose only the viewer's reply labels, if any;
 - the trust-trigger tracker records satisfactions, ignores inactive triggers, refuses self-satisfaction and opens each role's lifeline for at most two players;
-- bandwidth is spent and reset per phase (6, or 8 for the chair); whispers cost 1 with a cap of 4 per sender per phase, and their text stays out of the event log (metadata only; the separate 30-day content store is a session-layer task); intel costs 2 and returns a truthful band without randomness; perspective polls are built and recorded privately for phases 1, 3 and 5;
+- bandwidth is spent and reset per phase (6, or 8 for the chair); whispers cost 1 with a cap of 4 per sender per phase, their text stays out of the event log, and the separate `src/session/whisper-store.ts` keeps content with 30-day retention; intel costs 2 and returns a truthful band without randomness; perspective polls are built and recorded privately for phases 1, 3 and 5;
 - the card resolver applies option and add-on effects, trust with the per-phase cap, schedules delayed effects at an exact due situation, records trigger satisfactions and reads the outcome band; replies resolve in a separate step;
 - phase close resolves the league block, moves Fan Sentiment against expectation, applies Cohesion/Fitness couplings, decays Media Heat, captures one KPI snapshot and one Revenue/Profit snapshot per phase and sets the qualification path after phase 4; advance rotates the chair, resets bandwidth and clears trust phase deltas;
 - a situation advance moves S1→S2 inside a phase and lands delayed effects as the new situation starts; crossing a phase boundary requires close then advance;
@@ -28,8 +28,9 @@ What already works:
 - lifelines can reveal the target's true agenda, private fact or computed trust order; the earner sees the reveal and the target is told what was revealed and to whom;
 - the content linter catches no-cost options, likely dominance, circuit-breaker moves above ±15, phase mismatches, unknown triggers, missing restate steps and orphan replies/outcomes;
 - a scripted two-phase integration slice (intel, whisper, poll, S1→S2→S3 with a delayed landing, card resolution, phase close/advance) replays to identical state and event hashes;
-- knockout result arithmetic is a pure check of Strength plus scripted luck against a fixed opponent; the bracket mapping and trophy values still wait for Q7;
-- 176 tests pass with `npm test`.
+- the S2 auction formulas are in place: top-up is gated below a 32 purse, walk-away depth is 0.15 × unspent purse, and the top-up costs 0.5 Profit per unit used;
+- a missed playoff scores 40 minus 4 per missing win, floored at 20, in both the scorecard and the `trophyToDate` written at the phase-4 close; the knockout bracket is implemented as a pure path function but its exits are not scored yet (Q7);
+- 198 tests pass with `npm test`.
 
 See [`docs/architecture.md`](docs/architecture.md) for the module map, [`docs/decisions.md`](docs/decisions.md) for decisions and provisional calls, [`docs/card-authoring.md`](docs/card-authoring.md) for the card workflow and [`docs/wireframes.md`](docs/wireframes.md) for the first screen proposal.
 

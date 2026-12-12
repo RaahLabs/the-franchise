@@ -6,6 +6,7 @@ import {
   ownerPatience,
 } from "./trust";
 import { profitIndex } from "./revenue";
+import { missedPlayoffScore } from "./trophy";
 
 export interface FourCorners {
   trophy: number | null;
@@ -30,9 +31,13 @@ export function peopleScore(state: GameState): number {
 
 export function teamScorecard(state: GameState, config: SystemConfig): FourCorners {
   return {
-    // Trophy is a final outcome. The champion / runner-up / exit mapping is
-    // pending open question Q7, so the engine reports null until then.
-    trophy: null,
+    // A missed playoff is settled at the phase-4 close. The champion,
+    // runner-up and playoff-exit mapping is still pending Q7, so a team that
+    // reached the bracket reports null until the knockout run is scored.
+    trophy:
+      state.path === "out"
+        ? missedPlayoffScore(state.leagueWins, config)
+        : null,
     revenue: profitIndex(state.meters, state.phase, state.spend, config),
     runway: runwayScore(state),
     people: peopleScore(state),

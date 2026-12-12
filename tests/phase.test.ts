@@ -213,6 +213,7 @@ test("the qualification path is set after phase 4", () => {
   assert.equal(out.state.leagueWins, 2);
   assert.equal(out.path, "out");
   assert.equal(out.state.path, "out");
+  assert.equal(out.state.trophyToDate, 20);
   assert.ok(out.events.some((event) => event.type === "path_set"));
 
   const bubble = closePhase(
@@ -222,6 +223,7 @@ test("the qualification path is set after phase 4", () => {
   );
   assert.equal(bubble.state.leagueWins, 9);
   assert.equal(bubble.path, "bubble");
+  assert.equal(bubble.state.trophyToDate, 0);
 
   const contender = closePhase(
     atPhase(4, { leagueWins: 10 }),
@@ -230,6 +232,7 @@ test("the qualification path is set after phase 4", () => {
   );
   assert.equal(contender.state.leagueWins, 13);
   assert.equal(contender.path, "contender");
+  assert.equal(contender.state.trophyToDate, 0);
 });
 
 test("closing phase 6 and advancing completes the game", () => {

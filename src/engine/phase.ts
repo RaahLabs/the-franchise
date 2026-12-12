@@ -12,6 +12,7 @@ import {
 } from "./situations";
 import { findRole, roleKpi } from "./scorecard";
 import { resetPhaseTrustDeltas } from "./trust";
+import { missedPlayoffScore } from "./trophy";
 import {
   ROLE_IDS,
   type BatchConfig,
@@ -214,12 +215,16 @@ export function closePhase(
   );
 
   let path: QualificationPath | undefined;
+  let trophyToDate = state.trophyToDate;
   if (state.phase === 4) {
     path = qualificationPath(leagueWins, config);
+    if (path === "out") {
+      trophyToDate = missedPlayoffScore(leagueWins, config);
+    }
     working.events.push({
       type: "path_set",
       actor: "system",
-      payload: { path, leagueWins },
+      payload: { path, leagueWins, trophyToDate },
     });
   }
 
@@ -233,6 +238,7 @@ export function closePhase(
     ...state,
     meters: working.meters,
     leagueWins,
+    trophyToDate,
     closedPhases: [...state.closedPhases, state.phase],
     revenueHistory: [...state.revenueHistory, revenueSnapshot],
     ...(path ? { path } : {}),

@@ -32,12 +32,26 @@ test("people is the average of all 30 trust cells", () => {
   close(peopleScore(state), 50.5);
 });
 
-test("team scorecard reports revenue, runway and people; trophy waits for Q7", () => {
+test("team scorecard reports revenue, runway and people; the bracket trophy waits", () => {
   const corners = teamScorecard(state, system);
   assert.equal(corners.trophy, null);
   close(corners.revenue, 45.25);
   close(corners.runway, 43.333333333333336);
   close(corners.people, 50.5);
+});
+
+test("a team that missed the playoff scores the Q7 miss formula", () => {
+  const out = teamScorecard(
+    { ...state, path: "out", leagueWins: 5 },
+    system,
+  );
+  assert.equal(out.trophy, 28);
+
+  const floor = teamScorecard(
+    { ...state, path: "out", leagueWins: 1 },
+    system,
+  );
+  assert.equal(floor.trophy, 20);
 });
 
 test("role KPIs follow the formulas in section 2", () => {

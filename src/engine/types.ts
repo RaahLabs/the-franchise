@@ -132,6 +132,11 @@ export interface SystemConfig {
     endPhase: number;
   };
   spend: Record<SpendLevel, { spendIndex: number; startingStrength: number }>;
+  auction: {
+    topUpRequestBelow: number;
+    topUpProfitCostPerUnit: number;
+    walkAwayStrengthPerPurse: number;
+  };
   league: {
     matchesPerPhase: number[];
     base: number;
@@ -165,7 +170,6 @@ export interface SystemConfig {
     cohesionLowStrength: number;
     starFitnessBelowThreshold: number;
     starFitnessBelowStrength: number;
-    mediaHeatPerPublicClash: number;
     mediaHeatDecayPerPhase: number;
     fanSentimentBlockSwing: number;
   };

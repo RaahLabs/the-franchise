@@ -75,6 +75,35 @@ test("advancing a situation lands delayed effects due at the new situation", () 
   );
 });
 
+test("a delay of three situations from S1 lands at S4", () => {
+  const s1 = cardAt("S1", 1, (candidate) => {
+    candidate.options[0]!.delayed = [
+      { after: 3, effects: { fan_sentiment: 5 } },
+    ];
+  });
+  const s2 = cardAt("S2", 1);
+  const s3 = cardAt("S3", 1);
+
+  let current = resolve(state, s1);
+  current = advanceSituation(current, system).state;
+  current = resolve(current, s2);
+  current = advanceSituation(current, system).state;
+  current = resolve(current, s3);
+
+  assert.equal(current.meters.fan_sentiment, 70);
+  assert.deepEqual(current.pendingEffects.map((effect) => effect.dueSituation), [
+    "S4",
+  ]);
+
+  const closed = closePhase(current, batch, system).state;
+  assert.equal(closed.meters.fan_sentiment, 70);
+
+  const advanced = advancePhase(closed, batch, system);
+  assert.equal(advanced.state.situation, "S4");
+  assert.equal(advanced.state.meters.fan_sentiment, 75);
+  assert.deepEqual(advanced.landed, ["DS1-A-1"]);
+});
+
 test("a situation cannot advance before its card is resolved", () => {
   assert.throws(
     () => advanceSituation(state, system),
