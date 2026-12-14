@@ -4,6 +4,7 @@ import {
   type CardOption,
   type MeterId,
   type Role,
+  type SystemConfig,
 } from "../engine/types";
 
 export type Corner = "trophy" | "revenue" | "runway" | "people";
@@ -38,10 +39,32 @@ function sumEffects(
 }
 
 function combinedEffects(option: CardOption): Partial<Record<MeterId, number>> {
+  // Conditional delayed payoffs are not part of the guaranteed static
+  // profile: S1 B can pay +8 or +1 depending on Young Potential. A capped
+  // auction shows both its win bundle and its loss bundle here because which
+  // one lands depends on the hidden rival cap.
   return sumEffects([
     option.effects,
-    ...(option.delayed ?? []).map((delayed) => delayed.effects),
+    ...(option.delayed ?? [])
+      .filter((delayed) => delayed.when === undefined)
+      .map((delayed) => delayed.effects),
+    ...(option.auction?.kind === "cap" ? [option.auction.loseEffects] : []),
   ]);
+}
+
+function spendEffects(
+  option: CardOption,
+  config: SystemConfig,
+): { strength: number; profit: number } {
+  if (!option.spend) return { strength: 0, profit: 0 };
+  const level = config.spend[option.spend];
+  const mid = config.spend.mid;
+  return {
+    strength: level.startingStrength,
+    // The Revenue corner is the Profit Index; high spend costs Profit and
+    // low spend protects it. This is a lint heuristic, not scoring.
+    profit: (mid.spendIndex - level.spendIndex) * 0.5,
+  };
 }
 
 function circuitBreakerMeter(
@@ -56,23 +79,39 @@ function circuitBreakerMeter(
 function combinedTrust(option: CardOption): number {
   const immediate = (option.trust ?? []).reduce((sum, delta) => sum + delta.delta, 0);
   const delayed = (option.delayed ?? []).flatMap((effect) => effect.trust ?? []);
-  return immediate + delayed.reduce((sum, delta) => sum + delta.delta, 0);
+  const auctionLoss =
+    option.auction?.kind === "cap"
+      ? (option.auction.loseTrust ?? []).reduce(
+          (sum, delta) => sum + delta.delta,
+          0,
+        )
+      : 0;
+  return (
+    immediate +
+    delayed.reduce((sum, delta) => sum + delta.delta, 0) +
+    auctionLoss
+  );
 }
 
 /**
  * Maps a card option's static effects onto the four corners. Delayed effects
  * are included because they are still part of the option's trade-off.
  */
-export function cornerProfile(option: CardOption): CornerProfile {
+export function cornerProfile(
+  option: CardOption,
+  config?: SystemConfig,
+): CornerProfile {
   const effects = combinedEffects(option);
+  const spend = config ? spendEffects(option, config) : { strength: 0, profit: 0 };
   return {
-    trophy: effects.team_strength ?? 0,
+    trophy: (effects.team_strength ?? 0) + spend.strength,
     revenue:
       (effects.star_brand ?? 0) +
       (effects.new_era_brand ?? 0) +
       (effects.fan_sentiment ?? 0) +
       (effects.sponsor_relationship ?? 0) -
-      (effects.media_heat ?? 0),
+      (effects.media_heat ?? 0) +
+      spend.profit,
     runway:
       (effects.new_era_brand ?? 0) +
       (effects.young_selection_odds ?? 0) +
@@ -87,19 +126,30 @@ function expectedPhaseForCard(id: string): number | null {
   return Math.ceil(Number(match[1]) / 3);
 }
 
-function dominates(a: CardOption, b: CardOption): boolean {
-  const effectsA = combinedEffects(a);
-  const effectsB = combinedEffects(b);
-  const atLeast = METER_IDS.every(
-    (meter) => (effectsA[meter] ?? 0) >= (effectsB[meter] ?? 0),
-  );
-  const strict = METER_IDS.some(
-    (meter) => (effectsA[meter] ?? 0) > (effectsB[meter] ?? 0),
-  );
-  return atLeast && strict && combinedTrust(a) >= combinedTrust(b);
+const CORNERS: (keyof CornerProfile)[] = [
+  "trophy",
+  "revenue",
+  "runway",
+  "people",
+];
+
+function dominates(
+  a: CardOption,
+  b: CardOption,
+  config?: SystemConfig,
+): boolean {
+  const profileA = cornerProfile(a, config);
+  const profileB = cornerProfile(b, config);
+  const atLeast = CORNERS.every((corner) => profileA[corner] >= profileB[corner]);
+  const strict = CORNERS.some((corner) => profileA[corner] > profileB[corner]);
+  return atLeast && strict;
 }
 
-export function lintCard(card: Card, roles: readonly Role[]): LintIssue[] {
+export function lintCard(
+  card: Card,
+  roles: readonly Role[],
+  config?: SystemConfig,
+): LintIssue[] {
   const issues: LintIssue[] = [];
   const add = (
     code: string,
@@ -122,13 +172,18 @@ export function lintCard(card: Card, roles: readonly Role[]): LintIssue[] {
     }
     optionIds.add(option.id);
 
-    const profile = cornerProfile(option);
+    const profile = cornerProfile(option, config);
     const values = Object.entries(profile) as [Corner, number][];
     const gains = values.filter(([, value]) => value > 0);
     const costs = values.filter(([, value]) => value < 0);
     const touched = values.filter(([, value]) => value !== 0);
+    // Some options buy an outcome the four corners cannot show statically:
+    // walking away buys depth from the unspent purse, and an avoidance route
+    // may be chosen to stop a clash rather than to gain a meter.
+    const dynamicGain =
+      option.route === "avoid" || option.auction?.kind === "walk_away";
 
-    if (gains.length === 0) {
+    if (gains.length === 0 && !dynamicGain) {
       add("no-gain", "Option has no gain on any of the four corners", "error", option.id);
     }
     if (costs.length === 0) {
@@ -191,7 +246,7 @@ export function lintCard(card: Card, roles: readonly Role[]): LintIssue[] {
     for (let j = i + 1; j < card.options.length; j++) {
       const a = card.options[i]!;
       const b = card.options[j]!;
-      if (dominates(a, b)) {
+      if (dominates(a, b, config)) {
         add(
           "possible-dominance",
           `Option ${a.id} may dominate ${b.id} on static effects; verify with the bot simulator`,
@@ -199,7 +254,7 @@ export function lintCard(card: Card, roles: readonly Role[]): LintIssue[] {
           a.id,
         );
       }
-      if (dominates(b, a)) {
+      if (dominates(b, a, config)) {
         add(
           "possible-dominance",
           `Option ${b.id} may dominate ${a.id} on static effects; verify with the bot simulator`,
@@ -257,8 +312,12 @@ export function lintCard(card: Card, roles: readonly Role[]): LintIssue[] {
   return issues;
 }
 
-export function lintCards(cards: readonly Card[], roles: readonly Role[]): LintIssue[] {
-  return cards.flatMap((card) => lintCard(card, roles));
+export function lintCards(
+  cards: readonly Card[],
+  roles: readonly Role[],
+  config?: SystemConfig,
+): LintIssue[] {
+  return cards.flatMap((card) => lintCard(card, roles, config));
 }
 
 export function formatLintIssues(issues: readonly LintIssue[]): string {

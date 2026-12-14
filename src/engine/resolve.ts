@@ -1,10 +1,13 @@
-import { applyMeterEffects, bandOf } from "./bands";
-import { spendBandwidth } from "./bandwidth";
+import { bandOf } from "./bands";
+import { chairSituationCap, spendBandwidth } from "./bandwidth";
 import type { TrustChange } from "./delayed";
 import type { NewEngineEvent } from "./events";
+import { applyMeterBundle, applySetupDelta, applyTrustBundle } from "./effects";
 import { recordTriggerSatisfactions } from "./lifelines";
+import { meetsRequirement, topUpProfitCost, walkAwayStrength } from "./auction";
+import { recordSamples } from "./sampling";
 import { dueSituation } from "./situations";
-import { adjustTrust } from "./trust";
+import { checkPromiseTagBreaks, checkPublicOpposition, createCommitment } from "./commitments";
 import type {
   Band,
   BatchConfig,
@@ -13,6 +16,7 @@ import type {
   CardOption,
   CardReply,
   CardTrustDelta,
+  Face,
   GameState,
   MeterChange,
   MeterId,
@@ -20,8 +24,8 @@ import type {
   PendingTrustDelta,
   Role,
   RoleId,
+  StarLoad,
   SystemConfig,
-  TrustMatrix,
 } from "./types";
 
 export const MAX_ADDONS = 2;
@@ -31,9 +35,8 @@ export interface ResolveContext {
   roles: readonly Role[];
   config: SystemConfig;
   /**
-   * Option gating (`requires`) is not defined yet (open question L3). Supply
-   * a resolver when the gating language is agreed; without one, any non-null
-   * requirement fails loudly instead of being silently ignored.
+   * Optional override for the small closed requirement language. Without it,
+   * purse gates and the top-up state are evaluated from the live state.
    */
   requirementMet?: (requires: string) => boolean;
 }
@@ -57,7 +60,7 @@ export interface ResolveOptionResult {
 
 interface Working {
   meters: GameState["meters"];
-  trust: TrustMatrix;
+  trust: GameState["trust"];
   changes: MeterChange[];
   trustChanges: TrustChange[];
   events: NewEngineEvent[];
@@ -67,93 +70,105 @@ function roleRef(ref: RoleId | "chair", chair: RoleId): RoleId {
   return ref === "chair" ? chair : ref;
 }
 
-function applyMeterBlock(
-  working: Working,
-  effects: CardOption["effects"],
-  config: SystemConfig,
-  source: string,
-): void {
-  const applied = applyMeterEffects(working.meters, effects, config);
-  working.meters = applied.meters;
-  working.changes.push(...applied.changes);
-  for (const change of applied.changes) {
-    working.events.push({
-      type: "meter_changed",
-      actor: "system",
-      payload: {
-        meter: change.meter,
-        before: change.before,
-        delta: change.delta,
-        after: change.after,
-        source,
-      },
-    });
-  }
+function loadForFitness(fitness: number): StarLoad {
+  if (fitness >= 60) return "full";
+  if (fitness >= 40) return "managed";
+  return "rested";
 }
 
-function applyTrustBlock(
-  working: Working,
-  deltas: readonly CardTrustDelta[] | undefined,
-  chair: RoleId,
-  config: SystemConfig,
-  source: string,
-): void {
-  for (const delta of deltas ?? []) {
-    const from = roleRef(delta.from, chair);
-    const to = roleRef(delta.to, chair);
-    if (from === to) continue;
+function trustApplies(
+  delta: CardTrustDelta,
+  load: StarLoad,
+  face: Face,
+): boolean {
+  if (delta.whenLoad !== undefined && delta.whenLoad !== load) return false;
+  if (delta.whenLoadNot !== undefined && delta.whenLoadNot === load) return false;
+  if (delta.whenFace !== undefined && delta.whenFace !== face) return false;
+  return true;
+}
 
-    const result = adjustTrust(working.trust, from, to, delta.delta, config);
-    working.trust = result.matrix;
-    working.trustChanges.push({
-      from,
-      to,
-      requested: delta.delta,
-      applied: result.appliedDelta,
-      value: result.cell.value,
-    });
-    working.events.push({
-      type: "trust_changed",
-      actor: chair,
-      payload: {
-        from,
-        to,
-        requested: delta.delta,
-        applied: result.appliedDelta,
-        value: result.cell.value,
-        source,
-      },
-    });
-  }
+/**
+ * The A6 team net score: gains minus costs summed over the same four corners
+ * the scorecard uses. Trust changes count towards People. This is only used
+ * for the `role_first` / `team_first` log tag, never to change a meter.
+ */
+function teamNetScore(option: CardOption): number {
+  const effects = option.effects;
+  const trophy = effects.team_strength ?? 0;
+  const revenue =
+    (effects.star_brand ?? 0) +
+    (effects.new_era_brand ?? 0) +
+    (effects.fan_sentiment ?? 0) +
+    (effects.sponsor_relationship ?? 0) -
+    (effects.media_heat ?? 0);
+  const runway =
+    (effects.new_era_brand ?? 0) +
+    (effects.young_selection_odds ?? 0) +
+    (effects.cohesion ?? 0);
+  const people = (option.trust ?? []).reduce(
+    (sum, delta) => sum + delta.delta,
+    0,
+  );
+  return trophy + revenue + runway + people;
+}
+
+function goalTagFor(
+  option: CardOption,
+  card: Card,
+  chair: RoleId,
+): "role_first" | "team_first" {
+  if (!(option.serves ?? []).includes(chair)) return "team_first";
+  const score = teamNetScore(option);
+  const higher = card.options.some(
+    (candidate) =>
+      candidate.id !== option.id && teamNetScore(candidate) > score,
+  );
+  return higher ? "role_first" : "team_first";
 }
 
 function checkRequirement(
   requires: string | null | undefined,
+  state: GameState,
   context: ResolveContext,
   label: string,
 ): void {
   if (requires === undefined || requires === null || requires === "") return;
-  if (!context.requirementMet) {
-    throw new Error(
-      `${label} requires "${requires}", but requirement gating is not resolved (open question L3)`,
-    );
-  }
-  if (!context.requirementMet(requires)) {
+  const met = context.requirementMet
+    ? context.requirementMet(requires)
+    : meetsRequirement(state, requires, context.config);
+  if (!met) {
     throw new Error(`${label} is not available: requirement "${requires}" is not met`);
   }
+}
+
+function matchesWhen(
+  delayed: NonNullable<CardOption["delayed"]>[number],
+  batch: BatchConfig,
+): boolean {
+  if (!delayed.when) return true;
+  const scenario = batch.scenario as Record<string, unknown>;
+  return scenario[delayed.when.scenario] === delayed.when.equals;
 }
 
 function scheduleDelayed(
   option: CardOption,
   card: Card,
   chair: RoleId,
+  load: StarLoad,
+  face: Face,
+  batch: BatchConfig,
   pending: PendingEffect[],
   events: NewEngineEvent[],
+  active: boolean,
 ): void {
+  if (!active) return;
+
   for (const [index, delayed] of (option.delayed ?? []).entries()) {
+    if (!matchesWhen(delayed, batch)) continue;
     const due = dueSituation(card.id, delayed.after);
     const id = `D${card.id}-${option.id}-${index + 1}`;
     const trust: PendingTrustDelta[] = (delayed.trust ?? [])
+      .filter((delta) => trustApplies(delta, load, face))
       .map((delta) => ({
         from: roleRef(delta.from, chair),
         to: roleRef(delta.to, chair),
@@ -184,18 +199,8 @@ function scheduleDelayed(
 }
 
 /**
- * Resolves the chair's option for the current card. Pipeline order is the
- * provisional order in docs/decisions.md (pending Q6):
- *
- * 1. validate and pay bandwidth
- * 2. option immediate effects
- * 3. add-on immediate effects, in listed order
- * 4. trust deltas, capped per cell per phase
- * 5. schedule delayed effects
- * 6. record satisfied trust triggers and open lifelines
- * 7. read the outcome band and prose
- *
- * The state is never mutated. Advancing the situation is a separate step.
+ * Resolves the chair's option for the current card under the pitstop-3
+ * pipeline. The state is never mutated. Advancing the situation is separate.
  */
 export function resolveCardOption(
   state: GameState,
@@ -237,18 +242,65 @@ export function resolveCardOption(
     return addon;
   });
 
-  checkRequirement(option.requires, context, `Option ${option.id}`);
+  checkRequirement(option.requires, state, context, `Option ${option.id}`);
   for (const addon of addons) {
-    checkRequirement(addon.requires, context, `Add-on ${addon.id}`);
+    checkRequirement(addon.requires, state, context, `Add-on ${addon.id}`);
   }
 
-  const cost =
-    option.bandwidthCost + addons.reduce((sum, addon) => sum + addon.cost, 0);
+  let freeAddons = option.freeAddons ?? 0;
+  let addonCost = 0;
+  for (const addon of addons) {
+    if (freeAddons > 0) freeAddons -= 1;
+    else addonCost += addon.cost;
+  }
+  const cost = option.bandwidthCost + addonCost;
+  const cap = chairSituationCap(state, context.config);
+  if (cost > cap) {
+    throw new Error(
+      `Option ${option.id} plus add-ons costs ${cost} bandwidth in ${state.situation}, above the ${cap}-bandwidth cap`,
+    );
+  }
+
   let nextState = state;
   const events: NewEngineEvent[] = [];
+  const logTags = {
+    ...(card.logTags?.[option.id] ?? {}),
+    ...(option.logTags ?? {}),
+    ...Object.assign({}, ...addons.map((addon) => addon.logTags ?? {})),
+  };
+
+  events.push({
+    type: "option_selected",
+    actor: state.chair,
+    payload: {
+      cardId: card.id,
+      optionId: option.id,
+      addonIds: [...addonIds],
+      bandwidthCost: cost,
+      freeAddons: (option.freeAddons ?? 0) > 0,
+      route: option.route ?? null,
+      logTags,
+    },
+  });
+
+  events.push({
+    type: "goal_tagged",
+    actor: state.chair,
+    payload: {
+      cardId: card.id,
+      optionId: option.id,
+      tag: goalTagFor(option, card, state.chair),
+      serves: option.serves ?? [],
+    },
+  });
 
   if (cost > 0) {
-    const paid = spendBandwidth(state, state.chair, cost, `option:${card.id}/${option.id}`);
+    const paid = spendBandwidth(
+      state,
+      state.chair,
+      cost,
+      `option:${card.id}/${option.id}`,
+    );
     nextState = paid.state;
     events.push(paid.event);
   }
@@ -261,41 +313,251 @@ export function resolveCardOption(
     events,
   };
 
-  applyMeterBlock(working, option.effects, context.config, `${card.id}/${option.id}`);
-  for (const addon of addons) {
-    applyMeterBlock(working, addon.effects, context.config, `${card.id}/${addon.id}`);
+  // One-off spend setup at S1. It is applied as printed, before the option
+  // bundle and outside the dial and spiral.
+  let spend = nextState.spend;
+  let spendApplied = nextState.spendApplied;
+  if (option.spend) {
+    spend = option.spend;
+    if (!spendApplied) {
+      const setup = applySetupDelta(
+        working.meters,
+        "team_strength",
+        context.config.spend[spend].startingStrength,
+        context.config,
+      );
+      working.meters = setup.meters;
+      if (setup.change) {
+        working.changes.push(setup.change);
+        working.events.push({
+          type: "meter_changed",
+          actor: "system",
+          payload: {
+            meter: setup.change.meter,
+            before: setup.change.before,
+            delta: setup.change.delta,
+            after: setup.change.after,
+            source: "setup:spend_tier",
+          },
+        });
+        working.events.push({
+          type: "spend_tier_applied",
+          actor: "system",
+          payload: { spend, strength: setup.change.delta },
+        });
+      } else {
+        working.events.push({
+          type: "spend_tier_applied",
+          actor: "system",
+          payload: { spend, strength: 0 },
+        });
+      }
+      spendApplied = true;
+    }
   }
 
-  applyTrustBlock(working, option.trust, state.chair, context.config, `${card.id}/${option.id}`);
-  for (const addon of addons) {
-    applyTrustBlock(
-      working,
-      addon.trust,
-      state.chair,
-      context.config,
-      `${card.id}/${addon.id}`,
+  let blocks: Partial<GameState["meters"]>[] = [
+    option.effects,
+    ...addons.map((addon) => addon.effects),
+  ];
+  let starLoad = nextState.starLoad;
+  if (option.load) {
+    starLoad =
+      option.load === "auto"
+        ? loadForFitness(working.meters.star_fitness)
+        : option.load;
+  }
+  if (option.loadFlip) {
+    starLoad = nextState.starLoad === "full" ? "managed" : "full";
+  }
+  const face = option.face ?? nextState.face;
+  let trustDeltas: CardTrustDelta[] = [
+    ...(option.trust ?? []),
+    ...addons.flatMap((addon) => addon.trust ?? []),
+  ].filter((delta) => trustApplies(delta, starLoad, face));
+
+  let purse = nextState.purse;
+  let oneOffCosts = nextState.oneOffCosts + (option.oneOffCost ?? 0);
+  let flags = { ...nextState.flags };
+  let scheduled = true;
+
+  if (option.auction?.kind === "cap") {
+    const rivalCap = Number(
+      (context.batch.scenario as Record<string, unknown>).rivalAuctionCap,
     );
+    if (!Number.isFinite(rivalCap)) {
+      throw new Error("Batch scenario has no numeric rivalAuctionCap");
+    }
+    const won = option.auction.cap > rivalCap;
+    const price = won ? rivalCap + 1 : 0;
+    scheduled = won;
+
+    if (!won) {
+      blocks = [...addons.map((addon) => addon.effects), option.auction.loseEffects];
+      trustDeltas = [
+        ...addons.flatMap((addon) => addon.trust ?? []),
+        ...(option.auction.loseTrust ?? []),
+      ].filter((delta) => trustApplies(delta, starLoad, face));
+    }
+
+    if (won) {
+      if (price > purse) {
+        throw new Error(
+          `Option ${option.id} needs ${price} from a purse of ${purse}`,
+        );
+      }
+      purse -= price;
+
+      const base = nextState.topUpBasePurse;
+      const unitsUsed =
+        nextState.topUpGranted && base !== null
+          ? Math.max(
+              0,
+              Math.min(price - base, context.config.auction.topUpAmount),
+            )
+          : 0;
+      if (unitsUsed > 0) {
+        oneOffCosts += topUpProfitCost(
+          unitsUsed,
+          context.config,
+          nextState.topUpProfitRate,
+        );
+      }
+      flags = {
+        ...flags,
+        auction_won: true,
+        auction_price: price,
+        top_up_units_used: unitsUsed,
+      };
+
+      if (
+        price > context.config.auction.overpayAbove &&
+        flags.overpay_trust_applied !== true
+      ) {
+        trustDeltas = [
+          ...trustDeltas,
+          ...(option.auction.overpayTrust ?? []).filter((delta) =>
+            trustApplies(delta, starLoad, face),
+          ),
+        ];
+        flags.overpay_trust_applied = true;
+      }
+    } else {
+      flags = { ...flags, auction_won: false, auction_price: 0 };
+    }
+
+    working.events.push({
+      type: "auction_resolved",
+      actor: state.chair,
+      payload: {
+        cardId: card.id,
+        optionId: option.id,
+        rivalCap,
+        won,
+        price,
+        purse,
+      },
+    });
+  } else if (option.auction?.kind === "walk_away") {
+    const depth = walkAwayStrength(purse, context.config);
+    const setup = applySetupDelta(
+      working.meters,
+      "team_strength",
+      depth,
+      context.config,
+    );
+    working.meters = setup.meters;
+    if (setup.change) {
+      working.changes.push(setup.change);
+      working.events.push({
+        type: "meter_changed",
+        actor: "system",
+        payload: {
+          meter: setup.change.meter,
+          before: setup.change.before,
+          delta: setup.change.delta,
+          after: setup.change.after,
+          source: "auction:depth",
+        },
+      });
+    }
+    working.events.push({
+      type: "auction_walked_away",
+      actor: state.chair,
+      payload: { cardId: card.id, purse, depth },
+    });
+    flags = { ...flags, auction_won: false, auction_price: 0 };
+  }
+
+  const bundle = applyMeterBundle(working.meters, blocks, context.config, {
+    dial: nextState.dial,
+    situation: card.id,
+    focusSituation: nextState.focusSituation,
+  });
+  working.meters = bundle.meters;
+  working.changes.push(...bundle.changes);
+  for (const change of bundle.changes) {
+    working.events.push({
+      type: "meter_changed",
+      actor: "system",
+      payload: {
+        meter: change.meter,
+        before: change.before,
+        delta: change.delta,
+        after: change.after,
+        source: `${card.id}/${option.id}`,
+      },
+    });
+  }
+
+  const trustBundle = applyTrustBundle(
+    working.trust,
+    trustDeltas,
+    state.chair,
+    context.config,
+    `${card.id}/${option.id}`,
+  );
+  working.trust = trustBundle.trust;
+  working.trustChanges.push(...trustBundle.changes);
+  for (const change of trustBundle.changes) {
+    working.events.push({
+      type: "trust_changed",
+      actor: state.chair,
+      payload: {
+        from: change.from,
+        to: change.to,
+        requested: change.requested,
+        applied: change.applied,
+        value: change.value,
+        source: `${card.id}/${option.id}`,
+      },
+    });
   }
 
   const pendingEffects = [...nextState.pendingEffects];
-  scheduleDelayed(option, card, state.chair, pendingEffects, working.events);
+  scheduleDelayed(
+    option,
+    card,
+    state.chair,
+    starLoad,
+    face,
+    context.batch,
+    pendingEffects,
+    working.events,
+    scheduled,
+  );
 
-  const logTags = card.logTags?.[option.id] ?? {};
-  working.events.unshift({
-    type: "option_selected",
-    actor: state.chair,
-    payload: {
-      cardId: card.id,
-      optionId: option.id,
-      addonIds: [...addonIds],
-      bandwidthCost: cost,
-      route: option.route ?? null,
-      logTags,
-    },
-  });
+  if (option.purse !== undefined) purse = option.purse;
 
   const afterEffects: GameState = {
     ...nextState,
+    spend,
+    spendApplied,
+    starLoad,
+    face,
+    purse,
+    oneOffCosts,
+    flags,
     meters: working.meters,
     trust: working.trust,
     pendingEffects,
@@ -306,12 +568,71 @@ export function resolveCardOption(
     ],
   };
 
+  let effectsState = afterEffects;
+  const effectEvents: NewEngineEvent[] = [];
+
+  const promises = [
+    ...(option.promise ? [{ promise: option.promise, source: "option" }] : []),
+    ...addons.flatMap((addon) =>
+      addon.promise ? [{ promise: addon.promise, source: `addon:${addon.id}` }] : [],
+    ),
+  ];
+  for (const { promise: promiseTag } of promises) {
+    const promise = createCommitment(effectsState, {
+      from:
+        promiseTag.from === undefined || promiseTag.from === "chair"
+          ? state.chair
+          : promiseTag.from,
+      to: promiseTag.to === "chair" ? state.chair : promiseTag.to,
+      contentId: promiseTag.contentId,
+      dueSituation: promiseTag.dueSituation,
+      optionId: option.id,
+      code: promiseTag.contentId,
+      ...(promiseTag.breakOnTags ? { breakOnTags: promiseTag.breakOnTags } : {}),
+      ...(promiseTag.brokenTrust ? { brokenTrust: promiseTag.brokenTrust } : {}),
+    });
+    effectsState = promise.state;
+    effectEvents.push(promise.event);
+  }
+
+  const brokenPromiseTags = checkPromiseTagBreaks(
+    effectsState,
+    state.chair,
+    logTags,
+    context.config,
+  );
+  for (const resolution of brokenPromiseTags) {
+    effectsState = resolution.state;
+    effectEvents.push(...resolution.events);
+  }
+
+  const samples = [
+    ...(option.sampling ?? []).map((tag) => ({
+      player: state.chair,
+      cardId: card.id,
+      situation: card.id,
+      tag,
+      source: "primary" as const,
+    })),
+    ...addons.flatMap((addon) =>
+      (addon.sampling ?? []).map((tag) => ({
+        player: state.chair,
+        cardId: card.id,
+        situation: card.id,
+        tag,
+        source: "secondary" as const,
+      })),
+    ),
+  ];
+  const sampled = recordSamples(effectsState.samples, samples);
+  effectsState = { ...effectsState, samples: sampled.samples };
+
   const satisfies = [
     ...(option.satisfies ?? []),
     ...addons.flatMap((addon) => addon.satisfies ?? []),
   ];
   const triggerResult = recordTriggerSatisfactions(
-    afterEffects,
+    effectsState,
     state.chair,
     satisfies,
     context.batch,
@@ -331,7 +652,6 @@ export function resolveCardOption(
       band,
       ...(text ? { text } : {}),
     };
-    // The event is appended after trigger events so the order stays stable.
     triggerResult.events.push({
       type: "outcome_resolved",
       actor: "system",
@@ -345,9 +665,22 @@ export function resolveCardOption(
     });
   }
 
+  const finalEvents = [...working.events, ...effectEvents, ...triggerResult.events];
+  if (sampled.added.length > 0) {
+    finalEvents.push({
+      type: "samples_recorded",
+      actor: state.chair,
+      payload: {
+        cardId: card.id,
+        count: sampled.added.length,
+        spectra: sampled.added.map((sample) => sample.spectrum),
+      },
+    });
+  }
+
   return {
     state: triggerResult.state,
-    events: [...working.events, ...triggerResult.events],
+    events: finalEvents,
     changes: working.changes,
     trustChanges: working.trustChanges,
     ...(outcome ? { outcome } : {}),
@@ -366,7 +699,9 @@ export interface ResolveReplyResult {
 
 /**
  * Applies one role's reply to an option that has already been resolved.
- * Reply effects use the same meter and trust pipeline as option effects.
+ * Replies use their own bundle: no chair dial, but the same spiral and
+ * one-rounding rule. They are recorded in the fixed role order by the
+ * session, not by the engine.
  */
 export function resolveCardReply(
   state: GameState,
@@ -405,54 +740,237 @@ export function resolveCardReply(
   if (!reply) {
     throw new Error(`Card ${card.id} has no ${role} reply to option ${optionId}`);
   }
+  if (
+    reply.requiresTag &&
+    !state.replyChoices.some(
+      (record) => record.cardId === card.id && record.tag === reply.requiresTag,
+    )
+  ) {
+    throw new Error(
+      `The ${role} reply opens only after a reply tagged ${reply.requiresTag}`,
+    );
+  }
 
   const choice = reply.choices.find((candidate) => candidate.id === choiceId);
   if (!choice) {
     throw new Error(`Reply ${reply.role} has no choice ${choiceId}`);
   }
 
-  const working: Working = {
-    meters: state.meters,
-    trust: state.trust,
-    changes: [],
-    trustChanges: [],
-    events: [],
-  };
-
-  applyMeterBlock(working, choice.effects, config, `${card.id}/${optionId}/reply:${role}/${choiceId}`);
-  applyTrustBlock(
-    working,
-    choice.trust,
+  const bundle = applyMeterBundle(state.meters, [choice.effects], config);
+  const trustBundle = applyTrustBundle(
+    state.trust,
+    choice.trust ?? [],
     state.chair,
     config,
     `${card.id}/${optionId}/reply:${role}/${choiceId}`,
   );
 
-  working.events.unshift({
-    type: "reply_chosen",
-    actor: role,
-    payload: {
-      cardId: card.id,
-      optionId,
-      role,
-      choiceId,
-      tag: choice.tag ?? null,
+  const events: NewEngineEvent[] = [
+    {
+      type: "reply_chosen",
+      actor: role,
+      payload: {
+        cardId: card.id,
+        optionId,
+        role,
+        choiceId,
+        tag: choice.tag ?? null,
+        logTags: choice.logTags ?? {},
+      },
     },
-  });
+  ];
+
+  for (const change of bundle.changes) {
+    events.push({
+      type: "meter_changed",
+      actor: role,
+      payload: {
+        meter: change.meter,
+        before: change.before,
+        delta: change.delta,
+        after: change.after,
+        source: `${card.id}/reply:${role}/${choiceId}`,
+      },
+    });
+  }
+  for (const change of trustBundle.changes) {
+    events.push({
+      type: "trust_changed",
+      actor: role,
+      payload: {
+        from: change.from,
+        to: change.to,
+        requested: change.requested,
+        applied: change.applied,
+        value: change.value,
+        source: `${card.id}/reply:${role}/${choiceId}`,
+      },
+    });
+  }
+
+  const sampled = recordSamples(
+    state.samples,
+    (choice.sampling ?? []).map((tag) => ({
+      player: role,
+      cardId: card.id,
+      situation: card.id,
+      tag,
+      source: "secondary" as const,
+    })),
+  );
+
+  if (sampled.added.length > 0) {
+    events.push({
+      type: "samples_recorded",
+      actor: role,
+      payload: {
+        cardId: card.id,
+        count: sampled.added.length,
+        spectra: sampled.added.map((sample) => sample.spectrum),
+      },
+    });
+  }
+
+  let repliedState: GameState = {
+    ...state,
+    meters: bundle.meters,
+    trust: trustBundle.trust,
+    samples: sampled.samples,
+    replyChoices: [
+      ...state.replyChoices,
+      {
+        cardId: card.id,
+        role,
+        choiceId,
+        ...(choice.tag ? { tag: choice.tag } : {}),
+        ...(choice.logTags ? { logTags: choice.logTags } : {}),
+      },
+    ],
+  };
+
+  const broken = checkPublicOpposition(repliedState, role, choice.tag, config);
+  for (const resolution of broken) {
+    repliedState = resolution.state;
+    events.push(...resolution.events);
+  }
+
+  if (choice.promise) {
+    const promise = createCommitment(repliedState, {
+      from:
+        choice.promise.from === undefined || choice.promise.from === "chair"
+          ? role
+          : choice.promise.from,
+      to:
+        choice.promise.to === "chair" ? state.chair : choice.promise.to,
+      contentId: choice.promise.contentId,
+      dueSituation: choice.promise.dueSituation,
+      optionId,
+      code: choice.promise.contentId,
+      ...(choice.promise.breakOnTags
+        ? { breakOnTags: choice.promise.breakOnTags }
+        : {}),
+      ...(choice.promise.brokenTrust
+        ? { brokenTrust: choice.promise.brokenTrust }
+        : {}),
+    });
+    repliedState = promise.state;
+    events.push(promise.event);
+  }
+
+  const brokenTags = checkPromiseTagBreaks(
+    repliedState,
+    role,
+    choice.logTags,
+    config,
+  );
+  for (const resolution of brokenTags) {
+    repliedState = resolution.state;
+    events.push(...resolution.events);
+  }
+
+  const comboChanges: MeterChange[] = [];
+  const comboTrustChanges: TrustChange[] = [];
+
+  for (const [index, combo] of (card.replyCombos ?? []).entries()) {
+    const flagKey = `reply_combo:${card.id}:${index}`;
+    if (repliedState.flags[flagKey] === true) continue;
+    const satisfied = combo.when.every((condition) =>
+      repliedState.replyChoices.some(
+        (record) =>
+          record.cardId === card.id &&
+          record.role === condition.role &&
+          record.tag === condition.tag,
+      ),
+    );
+    if (!satisfied) continue;
+
+    const comboBundle = applyMeterBundle(
+      repliedState.meters,
+      [combo.effects],
+      config,
+    );
+    const comboTrust = applyTrustBundle(
+      repliedState.trust,
+      combo.trust ?? [],
+      state.chair,
+      config,
+      `${card.id}/combo:${index + 1}`,
+    );
+    repliedState = {
+      ...repliedState,
+      meters: comboBundle.meters,
+      trust: comboTrust.trust,
+      flags: { ...repliedState.flags, [flagKey]: true },
+    };
+    comboChanges.push(...comboBundle.changes);
+    comboTrustChanges.push(...comboTrust.changes);
+
+    events.push({
+      type: "reply_combo_resolved",
+      actor: "system",
+      payload: {
+        cardId: card.id,
+        combo: index + 1,
+        when: combo.when,
+      },
+    });
+    for (const change of comboBundle.changes) {
+      events.push({
+        type: "meter_changed",
+        actor: "system",
+        payload: {
+          meter: change.meter,
+          before: change.before,
+          delta: change.delta,
+          after: change.after,
+          source: `${card.id}/combo:${index + 1}`,
+        },
+      });
+    }
+    for (const change of comboTrust.changes) {
+      events.push({
+        type: "trust_changed",
+        actor: "system",
+        payload: {
+          from: change.from,
+          to: change.to,
+          requested: change.requested,
+          applied: change.applied,
+          value: change.value,
+          source: `${card.id}/combo:${index + 1}`,
+        },
+      });
+    }
+  }
 
   return {
-    state: {
-      ...state,
-      meters: working.meters,
-      trust: working.trust,
-      replyChoices: [
-        ...state.replyChoices,
-        { cardId: card.id, role, choiceId },
-      ],
-    },
-    events: working.events,
-    changes: working.changes,
-    trustChanges: working.trustChanges,
+    state: repliedState,
+    events,
+    changes: [...bundle.changes, ...comboChanges],
+    trustChanges: [
+      ...trustBundle.changes,
+      ...comboTrustChanges,
+    ],
     ...(choice.tag ? { tag: choice.tag } : {}),
   };
 }

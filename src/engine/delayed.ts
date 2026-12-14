@@ -32,8 +32,9 @@ function roleRef(ref: RoleId | "chair", chair: RoleId): RoleId {
 
 /**
  * Lands pending effects due at or before the given situation. Landing happens
- * at the start of a situation, in the order effects were scheduled. Meter
- * effects re-run the spiral check when they land (pending Q6).
+ * at the end of a situation, in the order effects were scheduled. Meter
+ * effects re-run the spiral check when they land; delayed landings never use
+ * the chair's dial.
  */
 export function landDelayedEffects(
   state: GameState,

@@ -142,21 +142,29 @@ test("a neutral phase-2 block resolves to the expected wins and no fan swing", (
 });
 
 test("scripted luck can move the block and Fan Sentiment", () => {
-  const result = closePhase(atPhase(2), batchWithLeagueLuck([1, 0, 0]), system);
+  const result = closePhase(
+    atPhase(2),
+    batchWithLeagueLuck([2, 2, 0, 0, 0, 0]),
+    system,
+  );
 
-  assert.equal(result.block?.wins, 3);
+  assert.equal(result.block?.wins, 4);
   assert.equal(result.block?.fanSentimentDelta, 3);
   assert.equal(result.state.meters.fan_sentiment, 73);
-  assert.equal(result.state.leagueWins, 3);
+  assert.equal(result.state.leagueWins, 4);
 });
 
 test("results below expectation drop Fan Sentiment", () => {
   const weak = atPhase(2, {
     meters: { ...state.meters, team_strength: 0 },
   });
-  const result = closePhase(weak, batchWithLeagueLuck([-1, 0, 0]), system);
+  const result = closePhase(
+    weak,
+    batchWithLeagueLuck([-1, -1, 0, 0, 0, 0]),
+    system,
+  );
 
-  assert.equal(result.block?.expectedWins, 1);
+  assert.equal(result.block?.expectedWins, 2);
   assert.equal(result.block?.wins, 0);
   assert.equal(result.block?.fanSentimentDelta, -3);
   // 70 is High, so the -3 drop is dampened to -2.
@@ -223,7 +231,7 @@ test("the qualification path is set after phase 4", () => {
   );
   assert.equal(bubble.state.leagueWins, 9);
   assert.equal(bubble.path, "bubble");
-  assert.equal(bubble.state.trophyToDate, 0);
+  assert.equal(bubble.state.trophyToDate, 64);
 
   const contender = closePhase(
     atPhase(4, { leagueWins: 10 }),
@@ -232,7 +240,7 @@ test("the qualification path is set after phase 4", () => {
   );
   assert.equal(contender.state.leagueWins, 13);
   assert.equal(contender.path, "contender");
-  assert.equal(contender.state.trophyToDate, 0);
+  assert.equal(contender.state.trophyToDate, 93);
 });
 
 test("closing phase 6 and advancing completes the game", () => {

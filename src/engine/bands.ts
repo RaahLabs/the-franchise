@@ -51,9 +51,37 @@ export function applyMeterDelta(
     meter,
     before,
     delta: applied,
+    baseDelta: delta,
     multiplier,
     after,
     bandBefore,
+    bandAfter: bandOf(after, config.bands),
+  };
+}
+
+/**
+ * Setup effects (the S1 spend tier and the S2 walk-away depth) are applied
+ * as printed: no dial, no spiral. They still round half away from zero and
+ * clamp to the meter range.
+ */
+export function applyRawMeterDelta(
+  meter: MeterId,
+  current: number,
+  delta: number,
+  config: SystemConfig,
+): MeterChange {
+  const before = clamp(current);
+  const applied = roundHalfAwayFromZero(delta);
+  const after = clamp(before + applied);
+
+  return {
+    meter,
+    before,
+    delta: applied,
+    baseDelta: delta,
+    multiplier: 1,
+    after,
+    bandBefore: bandOf(before, config.bands),
     bandAfter: bandOf(after, config.bands),
   };
 }

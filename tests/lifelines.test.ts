@@ -129,6 +129,7 @@ test("an agenda reveal returns the owner's true agenda", () => {
     "agenda",
     roles,
     batch,
+    system,
   );
 
   const owner = roles.find((role) => role.id === "owner")!;
@@ -152,6 +153,7 @@ test("a private-fact reveal returns the owner's private fact", () => {
     "private_fact",
     roles,
     batch,
+    system,
   );
 
   assert.equal(result.reveal.text, owner.private.fact);
@@ -166,17 +168,12 @@ test("a trust-order reveal ranks the owner's outgoing trust without numbers", ()
     "trust_order",
     roles,
     batch,
+    system,
   );
 
   // Owner trusts Sponsor at 60; every other cell starts at 50 and ties break
-  // in ROLE_IDS order.
-  assert.deepEqual(result.reveal.trustOrder, [
-    "sponsor",
-    "gm",
-    "coach",
-    "star",
-    "young",
-  ]);
+  // in ROLE_IDS order. Only the first three are shown.
+  assert.deepEqual(result.reveal.trustOrder, ["sponsor", "gm", "coach"]);
   assert.equal(result.reveal.text.includes("60"), false);
   assert.ok(result.event.payload.trustOrder);
 });
@@ -191,6 +188,7 @@ test("only the earner can choose a lifeline reveal, and only once", () => {
         "agenda",
         roles,
         batch,
+        system,
       ),
     /did not earn/,
   );
@@ -202,6 +200,7 @@ test("only the earner can choose a lifeline reveal, and only once", () => {
     "agenda",
     roles,
     batch,
+    system,
   );
   assert.throws(
     () =>
@@ -212,24 +211,24 @@ test("only the earner can choose a lifeline reveal, and only once", () => {
         "private_fact",
         roles,
         batch,
+        system,
       ),
     /already revealed/,
   );
 });
 
-test("the back-the-other-side reveal waits for Q8", () => {
-  assert.throws(
-    () =>
-      chooseLifelineReveal(
-        withGmOwnerLifeline(),
-        "L1",
-        "gm",
-        "back_other_side",
-        roles,
-        batch,
-      ),
-    /pending Q8/,
+test("the back-the-other-side reveal names the first active trigger", () => {
+  const result = chooseLifelineReveal(
+    withGmOwnerLifeline(),
+    "L1",
+    "gm",
+    "back_other_side",
+    roles,
+    batch,
+    system,
   );
+  assert.equal(result.reveal.triggerId, "revenue_linked_proposals");
+  assert.ok(result.reveal.text.length > 0);
 });
 
 test("an unknown lifeline fails fast", () => {
@@ -242,6 +241,7 @@ test("an unknown lifeline fails fast", () => {
         "agenda",
         roles,
         batch,
+        system,
       ),
     /Unknown lifeline/,
   );

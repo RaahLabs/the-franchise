@@ -2,6 +2,8 @@
 
 Decisions made while building. Anything marked **Provisional** is implemented but waiting on an answer in [`open-questions.md`](open-questions.md).
 
+> **Superseded:** the pitstop-3 rulings in **D36** replace the conflicting parts of D7, D9, D10, D15–D22, D24, D25 and D27. Those sections remain as history; D36 is the binding version.
+
 ## D1. Repo and product names
 
 Folder/repo: `Simulation`. Product name in copy and content: **The Franchise**. The design brief lives at `docs/design-brief-v0.2.md` and is the single source of truth.
@@ -279,4 +281,175 @@ The parts of D34 that do not depend on the pending numbers are now in the engine
 - **Q6 automatic heat.** The unused `mediaHeatPerPublicClash` setting is removed from the system config; cards carry explicit Media Heat effects instead.
 - `npm run check` passes with 198 tests.
 
+## D36. Pitstop 3 rulings (11 Dec 2026)
 
+This section is the binding detailed pass for Q1–Q8, L3–L9. Where it conflicts with D7–D35, **this section wins**. The earlier sections stay as the history of what was provisional.
+
+### D36.1 Restate
+
+- Restate is a closed flow using four stance lines. Each non-chair player privately picks one line within 60 seconds; no pick becomes `no_stance`.
+- The chair submits a read guess for every non-chair player before deciding. The guesses stay hidden until the reveal.
+- Stances then reveal. Each non-chair player taps `Understood: Yes / Partly / No`.
+- Scores are chair accuracy out of five and the felt-understood tap distribution. They are reported without grades, decimals or rankings.
+
+### D36.2 Commitments
+
+- A commitment can only be created by a promise-tagged card option or one of four templates. There is no free-text promise.
+- Each player may make at most two commitments per phase.
+- Templates:
+  - **T1:** consult the role before the next selection, money or announcement decision.
+  - **T2:** no public opposition while that role chairs. A `public_oppose` reply tag breaks it immediately.
+  - **T3:** pass intel to the role in a whisper after buying it. The engine never reads the whisper text; the action carries an intel reference.
+  - **T4:** no captaincy or selection announcement before telling the role.
+- Withdrawing and replacing a commitment before the due card starts carries no penalty.
+
+### D36.3 Sampling
+
+- One sample per player, card and spectrum. Repeats are ignored.
+- Primary sample: the chair's decision on a card tagged for that spectrum.
+- Secondary samples: a non-chair tagged reply, add-on, idea pick, consult, intel purchase, whisper initiation or restate read.
+- An individual marker is shown only when that person has at least three samples; below three the report says "not enough data". The team view uses every sample.
+- These samples never produce a decimal, a ranking or a good/bad label.
+
+### D36.4 S1 numbers
+
+| Option | Spend | Purse | Immediate effects | Trust |
+|---|---|---|---|---|
+| A, Star-heavy | Mid | 30 | Strength +6, Star Brand +3, New-Era −3, Young Selection Odds −3 | Star→chair +3, Young→chair −3 |
+| B, Back the youngster | Mid | 42 | Strength −2, New-Era +4, Star Brand −3 | Young→chair +4, Star→chair −4 |
+| C, Build depth | High | 26 | Cohesion +4, Strength +0 | Coach→chair +3, Owner→chair −3 |
+| D, Split | Mid | 36 | Strength +2, New-Era +2, Cohesion −2 | Star→chair −1, Young→chair −1 |
+| E, Low spend | Low | 20 | Strength +0, Cohesion −2 | Owner→chair +4, Coach→chair −4 |
+
+- The spend tier is a one-off setup effect at S1 resolution: Low −6 Strength, Mid 0, High +6. It is applied before the option bundle, outside the dial and spiral, and guarded by `spendApplied`.
+- Option Strength stacks with the spend tier. C is Strength +0 on the option so High spend takes it to +6, not +10.
+- B's delayed payoff is after three situations (end of S4). High Young Potential gives Strength +8 and New-Era +6; Medium gives +1 and +1.
+- B's delayed payoff does **not** depend on the S2 auction result.
+
+### D36.5 S2 top-up and purse
+
+- The top-up is a chair action costing one bandwidth, available only while the purse is below 32 and once per game.
+- The Owner grants +6 purse or refuses. A refusal is final; options whose purse requirement is not met stay locked.
+- Profit Index = Revenue Index − 0.5 × Spend Index − `OneOffCosts`.
+- Each top-up unit actually used adds 0.5 to `OneOffCosts`. Unused units cost nothing.
+- Chair→Owner trust is +3 when granted and −3 when refused.
+- Paying above the analyst value (26) gives Owner→chair −3 once per game.
+- Depth bonus on a walk-away is `round_half_away_from_zero(0.15 × unspent purse)` Strength, applied outside the dial and spiral. Unspent is the purse after any top-up minus the price paid; it is 0 if the bid lost or the chair walked.
+- Walking away also gives New-Era −2 and Young→chair −2.
+
+### D36.6 S2 auction and S3 replies
+
+- Auction option A caps at 26: it wins only against the 25 rival cap, paying 26.
+- Auction option B caps at 32: it always wins, paying 26 against the 25 rival cap or 32 against the 31 rival cap. It is locked while the purse is below 32.
+- A win gives New-Era +6, Young Selection Odds +4 and Strength +3. A loss gives New-Era −3, Fan Sentiment −2 and Young→chair −3.
+- S3 Young replies:
+  - On A, B and D: `accept` gives Young→chair +2. `decline` keeps the Star as captain, creates no promise, and gives Star Brand +2, Fan Sentiment +2, New-Era −2, Young Selection Odds −2, Star→Young +4 and chair→Young −2.
+  - After an accept, the Owner and the Coach may each tap visible backing `back` or `quiet`. Back gives Young→that role +3; quiet gives Young→that role −3. Cohesion +1 if both back.
+  - On C: `accept_wait`; `written_timeline` logs `dialogue_initiation` and sets a promise due S18; `go_public` gives Media Heat +6 and Young→chair −6.
+- B's free add-on counts as one of the two add-ons, costs 0 and still satisfies trust triggers.
+- The Star's refusal belongs to S11/S16, not S3.
+
+### D36.7 Effect pipeline
+
+1. Resolve the chair's option and add-ons first, then replies in Owner, GM, Coach, Star, Young, Sponsor order.
+2. Collect base effects. Apply the chair's dial: Focus priority positive ×1.25, Focus non-priority negative ×1.25, Spread ×1.
+3. Spiral each negative base delta using the band before the bundle.
+4. Sum per meter, round half away from zero once, apply and clamp.
+5. Trust deltas are integers, bypass the dial and spiral, apply the per-phase ±20 cap per cell, and discard excess.
+6. Schedule delayed items as base values. Landing re-runs the spiral and trust cap but never the dial.
+7. Delayed `after: n` applies at the end of situation `current index + n`, capped at the end of S18. Items due together land in scheduling order.
+8. S1 B is after 3 (end of S4). S8 delayed items are after 2.
+
+### D36.8 Phase end
+
+Order at phase end:
+
+1. Land delayed effects due at the last situation.
+2. Cohesion coupling: High +4 Strength, Low −4 Strength.
+3. Star Fitness below 40: Strength −6.
+4. League block / knockout results.
+5. Fan Sentiment: +3 if wins exceed `matches × 0.5` by more than 1, −3 if below by more than 1, otherwise 0.
+6. Media Heat −4.
+7. Role KPIs.
+8. Polls at the ends of phases 1, 3 and 5.
+
+The Star loses 3 Fitness in every league block in which the Star plays. The final workload rule is set with the S4 card.
+
+### D36.9 Knockouts, trophy and trophy-to-date
+
+- Opponents: Eliminator 62, Qualifier 1 and Qualifier 2 68, Final 72.
+- A knockout is won when Strength at resolution plus stage luck (−5 to +5) is at least the opponent.
+- Contender path: Qualifier 1, then Qualifier 2 after a loss, then the Final.
+- Bubble path: Eliminator, then Qualifier 2, then the Final.
+- Any loss ends the run. The pre-final matches resolve after S15 using the Strength after the phase-5 couplings; the Final resolves after S16 using the Strength at that moment.
+- Scores: Champion 100, Runner-up 80, Contender out in Qualifier 2 65, Bubble out in Qualifier 2 60, Bubble out in Eliminator 55.
+- A missed playoff scores `max(20, 40 − 4 × (7 − wins))`.
+- GM/Coach Trophy-to-date before the season is decided is `round(100 × wins / matches played)`, and 50 before any match.
+
+### D36.10 Lifeline rewards and reveals
+
+- Owner: the beneficiary's next top-up is granted at half Profit cost and expires at game end; Owner→beneficiary +5.
+- GM: +2 bandwidth in the next phase.
+- Coach: two free intel purchases within the next three situations.
+- Star: if the beneficiary is Young, Young Selection Odds +4 and Star→Young +4; otherwise Cohesion +3 and Star→beneficiary +5.
+- Young: Cohesion +2 and Young→beneficiary +4.
+- Sponsor: Sponsor Relationship +4 and Sponsor→beneficiary +4.
+- Reveals: agenda (18 texts), private fact (6), "what would make me back the other side" (24 role × trigger, first active trigger in pool order), trust order (6 templates, the three highest-trust cells, ties in role order Owner, GM, Coach, Star, Young, Sponsor).
+
+### D36.11 Whispers, derived values, actions, conflict and auth
+
+- The engine never reads whisper content. The event log stores metadata and a reference id; the content store keeps the text for 30 days after the session and then tombstones it. The facilitator can delete it earlier. Replay uses metadata only.
+- Owner Patience is the Owner→GM trust cell exactly. Coach Authority is the mean of the five incoming Coach cells, rounded half away from zero.
+- Action costs: consult 1, intel 2, whisper 1 (max 4 per phase), add-on as listed, idea pitch 0 once per phase, commitment 0 (max 2 per phase).
+- Meetings and public statements exist only as card reply options with typed tags (`dialogue_initiation`, `public_*`).
+- Situation order: scene/inserts 90s; stance 60s; open window 2–3 minutes; chair decision 60s; simultaneous replies 60s (no pick = no reply); resolution/outcome; silent window 60–90s; phase end. The facilitator can pause, extend or skip, and the intervention is logged.
+- Conflict tag: `clash_matrix` pairs `(role, agenda)` with weight 0, 1 or 2. The score is the sum over the 15 role pairs. Standard is 6 or less, Hot is 10 or more, anything between is Standard. The matrix content and final thresholds are still open.
+- Facilitator auth: room passphrase hashed; six-character room code; free-seat join with a four-digit PIN shown once; returning devices use a cookie; a PIN restores a seat; the facilitator can reset a PIN or move a seat.
+
+
+
+## D37. Phase 2 card pack and league-halves ruling (12 Dec 2026)
+
+Source: *The Franchise: Phase 2 Cards (S4 to S6), v0.3*. It wins over the design brief for S4–S6 and replaces the earlier interim rules named below.
+
+### D37.1 League blocks resolve in halves
+
+- Every league block resolves in two halves. The first half lands right after the first situation of the phase (S4, S7, S10); the second lands at phase end.
+- Matches per half: phases 2 and 3 are 2 + 2; phase 4 is 3 + 3.
+- Expected wins accumulate across the season:
+  - `expected_half = matches × (0.25 + 0.5 × Strength / 100) + luck`
+  - `expected_cum = previous expected_cum + expected_half`
+  - `wins_cum = round_half_away_from_zero(expected_cum)`
+  - `wins_half = clamp(wins_cum − previous wins_cum, 0, matches)`
+- Strength is read when each half resolves. Scripted luck is −1, 0 or +1 per half, so the batch carries six luck entries.
+- The first-half record (`wins-losses`) picks the S5, S8 and S11 variants. Phase-end couplings and KPIs use block totals as before.
+- This replaces the per-block formula in the brief's section 5.4 and the old `blockWins` engine path.
+
+### D37.2 Star Fitness load, final
+
+- The state carries a Star Load: Full, Managed or Rested. The default is Full.
+- S4 sets the load: A Full, B Managed, C Rested, D derives it from current Star Fitness (60 or more Full, 40–59 Managed, below 40 Rested). Later cards may change it; S5 option C flips Full→Managed and any other load→Full.
+- At the end of each league block (phases 2, 3 and 4), Star Fitness changes by Full −4, Managed −2, Rested +1.
+- Star Fitness below 40 at phase end still gives Strength −6. Star Fitness below 45 at S10 still means the injury hits the Star.
+- This replaces the interim −3-per-block rule in D36.8.
+
+### D37.3 Bench Quality and scenario intel
+
+- Bench Quality is a hidden batch parameter: High or Medium, fixed per batch.
+- Intel (cost 2) returns its true band, using the same path as Young Potential.
+- The batch schema gains `benchQuality`; intel answers name the parameter so the buyer knows what they bought.
+
+### D37.4 Promise tags and goal tags
+
+- A promise tag on an option, add-on or reply creates a commitment automatically. The maker is the acting role; the tag names the promisee and the code.
+- Promise codes in this pack: `face_star_season` (checked at S9, S12 and S18) and `young_face_next` (due S18).
+- A promise is checked against the maker's own later actions only. `face_star_season` is broken when the maker picks any option or reply tagged `change_face`; the penalty is Sponsor→maker trust −12.
+- Each option lists who it serves. The engine logs the chair's pick as `role_first` when the option serves the chair's own role and another option has a higher team net score (gains minus costs across the four corners); otherwise it logs `team_first`. This is a log tag only and never changes a meter.
+- Every Phase 2 card carries a stance menu. The generic consult action (cost 1) returns that menu to the chair and records the consulted role's pick.
+
+### D37.5 Card fields added for S4–S6
+
+- Options: `load`, `loadFlip`, `face`, `oneOffCost`, `serves`, `trustByLoad`, `promise` (already present).
+- Add-ons: `promise`.
+- Cards: `variants` keyed by first-half record (`0-2`, `1-1`, `2-0`; phase 4 uses its own records) with scene, option and add-on overrides. S5 uses the three variants; S8 and S11 will use the same mechanism when written.
+- OneOffCosts now includes re-shoot costs from S6 option B.

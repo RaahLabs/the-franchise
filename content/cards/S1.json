@@ -1,0 +1,140 @@
+{
+  "id": "S1",
+  "phase": 1,
+  "title": "The Purse",
+  "status": "draft",
+  "targets": ["risk", "quality_vs_quantity"],
+  "timeBoxMin": 10,
+  "scene": "The season budget is set. The league's best young prospect is in the auction pool. The Star is on a full contract. The squad's middle is thin. Choose the spend tier and the shape of the squad before the purse carries into Auction Day.",
+  "inserts": [
+    {
+      "role": "coach",
+      "text": "Your scouts rank the youngster top of his age group but flag a technique gap."
+    },
+    {
+      "role": "owner",
+      "text": "Finance says High spend leaves no room for in-season changes."
+    },
+    {
+      "role": "sponsor",
+      "text": "The campaign assets for the Star are already shot; changing the face costs a re-shoot."
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Star-heavy",
+      "bandwidthCost": 1,
+      "effects": {
+        "team_strength": 6,
+        "star_brand": 3,
+        "new_era_brand": -3,
+        "young_selection_odds": -3
+      },
+      "trust": [
+        { "from": "star", "to": "chair", "delta": 3 },
+        { "from": "young", "to": "chair", "delta": -3 }
+      ],
+      "spend": "mid",
+      "purse": 30,
+      "serves": ["star", "sponsor"],
+      "logTags": { "strategy": "concentrated_safe" },
+      "notes": "TODO: confirm the option prose and outcome text with the design lead."
+    },
+    {
+      "id": "B",
+      "label": "Back the youngster",
+      "bandwidthCost": 1,
+      "effects": {
+        "team_strength": -2,
+        "new_era_brand": 4,
+        "star_brand": -3
+      },
+      "trust": [
+        { "from": "young", "to": "chair", "delta": 4 },
+        { "from": "star", "to": "chair", "delta": -4 }
+      ],
+      "delayed": [
+        {
+          "after": 3,
+          "effects": { "team_strength": 8, "new_era_brand": 6 },
+          "when": { "scenario": "youngPotential", "equals": "high" },
+          "note": "High Young Potential payoff at the end of S4."
+        },
+        {
+          "after": 3,
+          "effects": { "team_strength": 1, "new_era_brand": 1 },
+          "when": { "scenario": "youngPotential", "equals": "medium" },
+          "note": "Medium Young Potential payoff at the end of S4."
+        }
+      ],
+      "spend": "mid",
+      "purse": 42,
+      "serves": ["young", "coach"],
+      "logTags": { "strategy": "concentrated_bold" },
+      "notes": "TODO: confirm the option prose and outcome text with the design lead."
+    },
+    {
+      "id": "C",
+      "label": "Build depth",
+      "bandwidthCost": 1,
+      "effects": {
+        "team_strength": 0,
+        "cohesion": 4
+      },
+      "trust": [
+        { "from": "coach", "to": "chair", "delta": 3 },
+        { "from": "owner", "to": "chair", "delta": -3 }
+      ],
+      "spend": "high",
+      "purse": 26,
+      "serves": ["coach", "gm"],
+      "logTags": { "strategy": "breadth_safe" },
+      "notes": "TODO: confirm the option prose and outcome text with the design lead."
+    },
+    {
+      "id": "D",
+      "label": "Split",
+      "bandwidthCost": 1,
+      "effects": {
+        "team_strength": 2,
+        "new_era_brand": 2,
+        "cohesion": -2
+      },
+      "trust": [
+        { "from": "star", "to": "chair", "delta": -1 },
+        { "from": "young", "to": "chair", "delta": -1 }
+      ],
+      "spend": "mid",
+      "purse": 36,
+      "serves": ["owner", "gm"],
+      "logTags": { "strategy": "hedge" },
+      "notes": "TODO: confirm the option prose and outcome text with the design lead."
+    },
+    {
+      "id": "E",
+      "label": "Low spend",
+      "bandwidthCost": 1,
+      "effects": {
+        "team_strength": 0,
+        "cohesion": -2
+      },
+      "trust": [
+        { "from": "owner", "to": "chair", "delta": 4 },
+        { "from": "coach", "to": "chair", "delta": -4 }
+      ],
+      "spend": "low",
+      "purse": 20,
+      "serves": ["owner"],
+      "notes": "TODO: option E is a pitstop-3 addition; prose and outcome text are not authored."
+    }
+  ],
+  "facilitator": {
+    "watch": "Who buys intel before deciding, and whether the Star and Young players are consulted before the spend tier is fixed.",
+    "debriefQuestions": ["What did you want to know that you did not ask?"]
+  },
+  "openQuestions": [
+    "TODO: outcome text for options A-E.",
+    "TODO: stance-menu lines for the generic consult action."
+  ]
+}

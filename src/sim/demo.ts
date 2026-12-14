@@ -82,7 +82,7 @@ async function main(): Promise<void> {
   console.log(`  ${pad("People", 32)} ${num(corners.people, 2)}`);
 
   console.log(
-    `\nAt phase ${state.phase}: Revenue Index ${num(revenueIndex(state.meters, state.phase, system.value), 2)}, Profit Index ${num(profitIndex(state.meters, state.phase, state.spend, system.value), 2)} (${state.spend} spend)`,
+    `\nAt phase ${state.phase}: Revenue Index ${num(revenueIndex(state.meters, state.phase, system.value), 2)}, Profit Index ${num(profitIndex(state.meters, state.phase, state.spend, system.value, state.oneOffCosts), 2)} (${state.spend} spend)`,
   );
 
   const wins = leagueWinsFromBlocks(

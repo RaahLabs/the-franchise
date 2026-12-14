@@ -36,6 +36,11 @@ export function profitIndex(
   phase: number,
   spend: SpendLevel,
   config: SystemConfig,
+  oneOffCosts = 0,
 ): number {
-  return revenueIndex(meters, phase, config) - 0.5 * config.spend[spend].spendIndex;
+  return (
+    revenueIndex(meters, phase, config) -
+    0.5 * config.spend[spend].spendIndex -
+    oneOffCosts
+  );
 }

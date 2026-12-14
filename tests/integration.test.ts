@@ -61,6 +61,7 @@ function play(optionId: "A" | "B" = "A"): {
   const intel = buyScenarioIntel(
     state,
     "gm",
+    "youngPotential",
     batch,
     system,
   );
@@ -87,7 +88,7 @@ function play(optionId: "A" | "B" = "A"): {
   state = s1Result.state;
   log = appendEvents(log, s1Result.events);
 
-  const toS2 = advanceSituation(state, system);
+  const toS2 = advanceSituation(state, batch, system);
   state = toS2.state;
   log = appendEvents(log, toS2.events);
 
@@ -98,7 +99,7 @@ function play(optionId: "A" | "B" = "A"): {
   state = s2Result.state;
   log = appendEvents(log, s2Result.events);
 
-  const toS3 = advanceSituation(state, system);
+  const toS3 = advanceSituation(state, batch, system);
   state = toS3.state;
   log = appendEvents(log, toS3.events);
 

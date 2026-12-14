@@ -25,6 +25,8 @@ export type RevenueMeterId = (typeof REVENUE_METER_IDS)[number];
 
 export type Band = "low" | "mid" | "high";
 export type SpendLevel = "low" | "mid" | "high";
+export type StarLoad = "full" | "managed" | "rested";
+export type Face = "star" | "young" | "both";
 export type AgendaId = "A" | "B" | "C";
 export type QualificationPath = "out" | "bubble" | "contender";
 
@@ -134,6 +136,9 @@ export interface SystemConfig {
   spend: Record<SpendLevel, { spendIndex: number; startingStrength: number }>;
   auction: {
     topUpRequestBelow: number;
+    topUpAmount: number;
+    analystValue: number;
+    overpayAbove: number;
     topUpProfitCostPerUnit: number;
     walkAwayStrengthPerPurse: number;
   };
@@ -147,14 +152,17 @@ export interface SystemConfig {
   knockouts: {
     opponents: number[];
     luckRange: number;
-    pendingQuestion?: string;
   };
   trophy: {
     champion: number;
     runnerUp: number;
-    playoffExit: [number, number];
+    qualifierExit: number;
+    qualifierTwoExit: number;
+    eliminatorExit: number;
     miss: [number, number];
-    pendingQuestion?: string;
+    /** Wins at which the missed-playoff formula pays its base score. */
+    missBaseWins: number;
+    toDateStart: number;
   };
   bandwidth: {
     perPhase: number;
@@ -164,14 +172,21 @@ export interface SystemConfig {
     whisperMaxPerPhase: number;
     intelCost: number;
     ideaPitchCost: number;
+    spreadSituationMax: number;
+    focusPrioritySituationMax: number;
+    focusOtherSituationMax: number;
+    focusPositiveMultiplier: number;
+    focusNegativeMultiplier: number;
   };
   couplings: {
     cohesionHighStrength: number;
     cohesionLowStrength: number;
     starFitnessBelowThreshold: number;
     starFitnessBelowStrength: number;
+    starFitnessByLoad: Record<StarLoad, number>;
     mediaHeatDecayPerPhase: number;
     fanSentimentBlockSwing: number;
+    fanSentimentExpectedPerMatch: number;
   };
 }
 
@@ -188,10 +203,12 @@ export interface BatchConfig {
   activeTrustTriggers: Record<RoleId, string[]>;
   scenario: {
     youngPotential: "high" | "medium";
+    benchQuality: "high" | "medium";
     rivalAuctionCap: 25 | 31;
     [key: string]: unknown;
   };
   luck: {
+    /** Two scripted entries per league block, in half order. */
     league: number[];
     knockouts: number[];
   };
@@ -215,7 +232,95 @@ export interface Commitment {
   madeAtSituation: string;
   dueSituation: string;
   optionId?: string;
+  templateId?: "T1" | "T2" | "T3" | "T4";
+  topic?: string;
+  /** A promise-tag code such as `face_star_season`. */
+  code?: string;
+  /** Log tags that break this promise when the maker picks them. */
+  breakOnTags?: string[];
+  /** Trust penalty if the promise breaks. Defaults to brokenPromise. */
+  brokenTrust?: CardTrustDelta[];
   status: "open" | "kept" | "broken" | "renegotiated";
+}
+
+export type RestateStance =
+  | "back_x"
+  | "pick_y"
+  | "concern"
+  | "more_info"
+  | "no_stance";
+
+export type Understood = "yes" | "partly" | "no";
+
+export interface RestateState {
+  cardId: string;
+  stances: Partial<Record<RoleId, RestateStance>>;
+  chairRead?: Partial<Record<RoleId, RestateStance>>;
+  revealed: boolean;
+  understood: Partial<Record<RoleId, Understood>>;
+  chairAccuracy?: number;
+  feltUnderstood?: number;
+}
+
+export type SampleSource = "primary" | "secondary";
+
+export interface BehaviourSample {
+  player: RoleId;
+  cardId: string;
+  situation: string;
+  spectrum: BehaviourId;
+  pole: string;
+  source: SampleSource;
+}
+
+export interface IntelPurchase {
+  id: string;
+  role: RoleId;
+  situation: string;
+  phase: number;
+  target: string;
+}
+
+export type RewardKind = "auto_topup" | "bandwidth_bonus" | "free_intel";
+
+export interface RewardGrant {
+  id: string;
+  earner: RoleId;
+  kind: RewardKind;
+  amount: number;
+  phase?: number;
+  expiresSituation?: string;
+  used: boolean;
+}
+
+export type KnockoutStage =
+  | "eliminator"
+  | "qualifier_1"
+  | "qualifier_2"
+  | "final";
+
+export type KnockoutExit =
+  | "champion"
+  | "runner_up"
+  | "qualifier_exit"
+  | "qualifier_two_exit"
+  | "eliminator_exit";
+
+export interface KnockoutMatchRecord {
+  stage: KnockoutStage;
+  opponent: number;
+  luck: number;
+  strength: number;
+  total: number;
+  won: boolean;
+}
+
+export interface KnockoutState {
+  preFinalResolved: boolean;
+  finalist: boolean;
+  finalResolved: boolean;
+  exit: KnockoutExit | null;
+  matches: KnockoutMatchRecord[];
 }
 
 export interface PendingTrustDelta {
@@ -246,6 +351,8 @@ export interface Whisper {
   text: string;
   phase: number;
   situation: string;
+  /** T3 metadata: the intel purchase this whisper carries, never its text. */
+  intelRef?: string;
 }
 
 export type PollConfidence = "sure" | "think" | "guess";
@@ -263,6 +370,8 @@ export interface ReplyRecord {
   cardId: string;
   role: RoleId;
   choiceId: string;
+  tag?: string;
+  logTags?: Record<string, string>;
 }
 
 export interface CardChoice {
@@ -297,6 +406,32 @@ export interface LifelineOpening {
   rewardApplied: boolean;
 }
 
+/**
+ * One half of a league block. Wins are derived from a running expected-win
+ * total so rounding never loses a win across the two halves.
+ */
+export interface LeagueHalfRecord {
+  phase: number;
+  half: 1 | 2;
+  matches: number;
+  strength: number;
+  luck: number;
+  expected: number;
+  expectedCumulative: number;
+  winsCumulative: number;
+  wins: number;
+  losses: number;
+}
+
+/** A consult is chair-to-role, one stance menu pick, hidden until used. */
+export interface ConsultRecord {
+  cardId: string;
+  chair: RoleId;
+  role: RoleId;
+  stance: string;
+  phase: number;
+}
+
 export interface GameState {
   schemaVersion: 1;
   batchId: string;
@@ -305,8 +440,18 @@ export interface GameState {
   situation: string;
   chair: RoleId;
   status: "not_started" | "in_progress" | "complete";
-  face: "star" | "young";
+  face: Face;
+  starLoad: StarLoad;
   spend: SpendLevel;
+  spendApplied: boolean;
+  purse: number;
+  oneOffCosts: number;
+  topUpRequested: boolean;
+  topUpGranted: boolean;
+  topUpBasePurse: number | null;
+  topUpProfitRate: number;
+  dial: "spread" | "focus";
+  focusSituation: string | null;
   meters: Meters;
   trust: TrustMatrix;
   bandwidth: Record<RoleId, number>;
@@ -316,11 +461,20 @@ export interface GameState {
   lifelines: LifelineOpening[];
   whispers: Whisper[];
   pollAnswers: PollAnswer[];
+  intelPurchases: IntelPurchase[];
+  consults: ConsultRecord[];
+  samples: BehaviourSample[];
+  rewardGrants: RewardGrant[];
+  restate: RestateState | null;
+  knockout: KnockoutState | null;
   resolvedCards: string[];
   cardChoices: CardChoice[];
   replyChoices: ReplyRecord[];
   kpiHistory: KpiSnapshot[];
   revenueHistory: RevenueSnapshot[];
+  leagueHalfRecords: LeagueHalfRecord[];
+  leagueExpectedCumulative: number;
+  leagueWinsCumulative: number;
   closedPhases: number[];
   path: QualificationPath | null;
   trophyToDate: number;
@@ -331,7 +485,11 @@ export interface GameState {
 export interface MeterChange {
   meter: MeterId;
   before: number;
+  /** The rounded amount actually applied to the meter. */
   delta: number;
+  /** Sum of the base deltas before dial and spiral. */
+  baseDelta?: number;
+  /** Effective multiplier after dial and spiral, for audit only. */
   multiplier: number;
   after: number;
   bandBefore: Band;
@@ -365,6 +523,12 @@ export interface CardTrustDelta {
   from: RoleId | "chair";
   to: RoleId | "chair";
   delta: number;
+  /** Conditional on the Star Load resolved by this option. */
+  whenLoad?: StarLoad;
+  /** Conditional on the Star Load not being this value. */
+  whenLoadNot?: StarLoad;
+  /** Conditional on the face announced by this option. */
+  whenFace?: Face;
 }
 
 export interface CardDelayedEffect {
@@ -372,6 +536,36 @@ export interface CardDelayedEffect {
   effects: Partial<Meters>;
   trust?: CardTrustDelta[];
   note?: string;
+  /** Scheduled only when the batch scenario value matches. */
+  when?: { scenario: string; equals: string | number | boolean };
+}
+
+export type CardAuction =
+  | {
+      kind: "cap";
+      /** The chair's private maximum bid. */
+      cap: number;
+      loseEffects: Partial<Meters>;
+      loseTrust?: CardTrustDelta[];
+      overpayTrust?: CardTrustDelta[];
+    }
+  | { kind: "walk_away" };
+
+export interface CardPromise {
+  /** Defaults to the chair for an option promise. */
+  from?: RoleId | "chair";
+  contentId: string;
+  to: RoleId | "chair";
+  dueSituation: string;
+  /** Picking an option or reply with one of these log tags breaks it. */
+  breakOnTags?: string[];
+  /** Trust applied to the maker when it breaks, if different from the default. */
+  brokenTrust?: CardTrustDelta[];
+}
+
+export interface BehaviourSampleTag {
+  spectrum: BehaviourId;
+  pole: string;
 }
 
 export interface CardOption {
@@ -385,6 +579,23 @@ export interface CardOption {
   satisfies?: string[];
   requires?: string | null;
   outcomeMeter?: MeterId;
+  spend?: SpendLevel;
+  purse?: number;
+  freeAddons?: number;
+  promise?: CardPromise;
+  auction?: CardAuction;
+  sampling?: BehaviourSampleTag[];
+  logTags?: Record<string, string>;
+  /** Sets the Star Load. `auto` derives it from current Star Fitness. */
+  load?: StarLoad | "auto";
+  /** S5 C: Full becomes Managed; every other load becomes Full. */
+  loadFlip?: boolean;
+  /** Sets the announced face for the sponsor KPI. */
+  face?: Face;
+  /** Added to OneOffCosts when the option resolves (S6 re-shoot). */
+  oneOffCost?: number;
+  /** Roles this option serves. `none` is allowed. */
+  serves?: (RoleId | "none")[];
   notes?: string;
 }
 
@@ -396,6 +607,9 @@ export interface CardAddon {
   trust?: CardTrustDelta[];
   satisfies?: string[];
   requires?: string | null;
+  sampling?: BehaviourSampleTag[];
+  logTags?: Record<string, string>;
+  promise?: CardPromise;
   notes?: string;
 }
 
@@ -405,12 +619,48 @@ export interface CardReplyChoice {
   effects: Partial<Meters>;
   trust?: CardTrustDelta[];
   tag?: string;
+  logTags?: Record<string, string>;
+  sampling?: BehaviourSampleTag[];
+  promise?: CardPromise;
 }
 
 export interface CardReply {
   toOption: string;
   role: RoleId;
   choices: CardReplyChoice[];
+  /** Replies that only open after another role used this tag. */
+  requiresTag?: string;
+}
+
+export interface ReplyCombo {
+  when: { role: RoleId; tag: string }[];
+  effects: Partial<Meters>;
+  trust?: CardTrustDelta[];
+  logTags?: Record<string, string>;
+}
+
+export interface CardOptionOverride {
+  label?: string;
+  effects?: Partial<Meters>;
+  trust?: CardTrustDelta[];
+  delayed?: CardDelayedEffect[];
+  load?: StarLoad | "auto";
+  face?: Face;
+}
+
+export interface CardAddonOverride {
+  label?: string;
+  effects?: Partial<Meters>;
+  trust?: CardTrustDelta[];
+}
+
+export interface CardVariant {
+  id: string;
+  when: { firstHalfRecord: string };
+  title?: string;
+  scene?: string;
+  optionOverrides?: Record<string, CardOptionOverride>;
+  addonOverrides?: Record<string, CardAddonOverride>;
 }
 
 export interface CardOutcomeSet {
@@ -430,9 +680,14 @@ export interface Card {
   scene: string;
   inserts: { role: RoleId; text: string }[];
   restateStep?: boolean;
+  stanceMenu?: string[];
+  testOnly?: boolean;
+  /** State-selected surface variants, currently by first-half record. */
+  variants?: CardVariant[];
   options: CardOption[];
   addons?: CardAddon[];
   replies?: CardReply[];
+  replyCombos?: ReplyCombo[];
   outcomes?: Record<string, CardOutcomeSet>;
   logTags?: Record<string, Record<string, string>>;
   facilitator: {

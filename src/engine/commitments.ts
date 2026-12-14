@@ -1,8 +1,14 @@
 import type { TrustChange } from "./delayed";
 import type { NewEngineEvent } from "./events";
-import { compareSituations, situationId, situationNumber } from "./situations";
+import {
+  compareSituations,
+  phaseOfSituation,
+  situationId,
+  situationNumber,
+} from "./situations";
 import { adjustTrust } from "./trust";
 import type {
+  CardTrustDelta,
   Commitment,
   GameState,
   RoleId,
@@ -15,7 +21,14 @@ export interface CommitmentInput {
   contentId: string;
   dueSituation: string;
   optionId?: string;
+  templateId?: "T1" | "T2" | "T3" | "T4";
+  topic?: string;
+  code?: string;
+  breakOnTags?: string[];
+  brokenTrust?: CardTrustDelta[];
 }
+
+const MAX_COMMITMENTS_PER_PHASE = 2;
 
 export interface CommitmentResult {
   state: GameState;
@@ -51,6 +64,18 @@ export function createCommitment(
     throw new Error("A promise needs a content id");
   }
 
+  const madeThisPhase = state.commitments.filter(
+    (commitment) =>
+      commitment.from === input.from &&
+      commitment.status !== "renegotiated" &&
+      phaseOfSituation(commitment.madeAtSituation) === state.phase,
+  ).length;
+  if (madeThisPhase >= MAX_COMMITMENTS_PER_PHASE) {
+    throw new Error(
+      `${input.from} has already made ${MAX_COMMITMENTS_PER_PHASE} promises this phase`,
+    );
+  }
+
   situationId(situationNumber(input.dueSituation));
   if (compareSituations(input.dueSituation, state.situation) <= 0) {
     throw new Error(
@@ -66,6 +91,11 @@ export function createCommitment(
     madeAtSituation: state.situation,
     dueSituation: input.dueSituation,
     ...(input.optionId ? { optionId: input.optionId } : {}),
+    ...(input.templateId ? { templateId: input.templateId } : {}),
+    ...(input.topic ? { topic: input.topic } : {}),
+    ...(input.code ? { code: input.code } : {}),
+    ...(input.breakOnTags ? { breakOnTags: [...input.breakOnTags] } : {}),
+    ...(input.brokenTrust ? { brokenTrust: [...input.brokenTrust] } : {}),
     status: "open",
   };
 
@@ -99,6 +129,29 @@ export function resolveCommitment(
   outcome: "kept" | "broken" | "renegotiated",
   config: SystemConfig,
 ): CommitmentResolution {
+  return resolveCommitmentInternal(state, commitmentId, outcome, config, false);
+}
+
+/** Breaks a template promise as soon as its triggering action happens. */
+export function breakCommitment(
+  state: GameState,
+  commitmentId: string,
+  config: SystemConfig,
+): CommitmentResolution {
+  return resolveCommitmentInternal(state, commitmentId, "broken", config, true);
+}
+
+/**
+ * T2 is checked live: public opposition while the promised role chairs breaks
+ * the promise immediately, even before its nominal due situation.
+ */
+function resolveCommitmentInternal(
+  state: GameState,
+  commitmentId: string,
+  outcome: "kept" | "broken" | "renegotiated",
+  config: SystemConfig,
+  allowEarlyBreak: boolean,
+): CommitmentResolution {
   const index = state.commitments.findIndex(
     (commitment) => commitment.id === commitmentId,
   );
@@ -113,6 +166,7 @@ export function resolveCommitment(
 
   if (
     outcome !== "renegotiated" &&
+    !allowEarlyBreak &&
     compareSituations(state.situation, commitment.dueSituation) < 0
   ) {
     throw new Error(
@@ -187,4 +241,100 @@ export function resolveCommitment(
     events,
     ...(trustChange ? { trustChange } : {}),
   };
+}
+
+/**
+ * Checks a reply tag against an open T2 promise ("no public opposition while
+ * that role chairs"). `public_oppose` breaks the promise immediately.
+ */
+export function checkPublicOpposition(
+  state: GameState,
+  actor: RoleId,
+  tag: string | undefined,
+  config: SystemConfig,
+): CommitmentResolution[] {
+  if (tag !== "public_oppose" || actor === state.chair) return [];
+
+  const matches = state.commitments.filter(
+    (commitment) =>
+      commitment.from === actor &&
+      commitment.to === state.chair &&
+      commitment.templateId === "T2" &&
+      commitment.status === "open",
+  );
+
+  let current = state;
+  const resolutions: CommitmentResolution[] = [];
+  for (const commitment of matches) {
+    const result = resolveCommitmentInternal(
+      current,
+      commitment.id,
+      "broken",
+      config,
+      true,
+    );
+    current = result.state;
+    resolutions.push(result);
+  }
+  return resolutions;
+}
+
+/**
+ * Promise tags are checked against the maker's own later actions. If an
+ * option or reply carries a tag named by an open promise, the promise breaks
+ * immediately with the standard broken-promise trust penalty.
+ */
+export function checkPromiseTagBreaks(
+  state: GameState,
+  actor: RoleId,
+  logTags: Record<string, string> | undefined,
+  config: SystemConfig,
+): CommitmentResolution[] {
+  if (!logTags) return [];
+  const tags = new Set(Object.values(logTags));
+
+  const matches = state.commitments.filter(
+    (commitment) =>
+      commitment.from === actor &&
+      commitment.status === "open" &&
+      (commitment.breakOnTags ?? []).some((tag) => tags.has(tag)),
+  );
+
+  let current = state;
+  const resolutions: CommitmentResolution[] = [];
+  for (const commitment of matches) {
+    const result = resolveCommitmentInternal(
+      current,
+      commitment.id,
+      "broken",
+      config,
+      true,
+    );
+    current = result.state;
+    resolutions.push(result);
+  }
+  return resolutions;
+}
+
+/**
+ * T1/T4/T3 checks are content-driven checks of an action, not free text.
+ * `keptCommitment` marks a template promise kept when the action satisfies
+ * it, and returns the resulting trust event.
+ */
+export function keepTemplateCommitment(
+  state: GameState,
+  actor: RoleId,
+  templateId: Commitment["templateId"],
+  target: RoleId,
+  config: SystemConfig,
+): CommitmentResolution | null {
+  const commitment = state.commitments.find(
+    (candidate) =>
+      candidate.from === actor &&
+      candidate.to === target &&
+      candidate.templateId === templateId &&
+      candidate.status === "open",
+  );
+  if (!commitment) return null;
+  return resolveCommitmentInternal(state, commitment.id, "kept", config, true);
 }

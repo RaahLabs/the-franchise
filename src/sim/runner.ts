@@ -1,8 +1,18 @@
 import {
   cardForSituation,
+  cardForState,
   type Deck,
 } from "../content/deck";
+import {
+  consultRole,
+  makeTemplateCommitment,
+  pitchIdea,
+  replaceCommitment,
+  setDial,
+} from "../engine/actions";
+import { requestTopUp } from "../engine/auction";
 import { appendEvents, type NewEngineEvent } from "../engine/events";
+import { buyScenarioIntel } from "../engine/intel";
 import { advancePhase, advanceSituation, closePhase } from "../engine/phase";
 import { resolveCardOption, resolveCardReply } from "../engine/resolve";
 import { createRng } from "../engine/rng";
@@ -12,12 +22,14 @@ import {
 } from "../engine/situations";
 import type {
   BatchConfig,
+  Commitment,
   EngineEvent,
   GameState,
   Role,
   RoleId,
   SystemConfig,
 } from "../engine/types";
+import { sendWhisper } from "../engine/whispers";
 import { createBot, type BotStrategyId } from "./bots";
 
 export interface RunContext {
@@ -41,6 +53,47 @@ export type SimAction =
       role: RoleId;
       choiceId: string;
     }
+  | { type: "top_up"; grantedByOwner: boolean }
+  | {
+      type: "set_dial";
+      dial: GameState["dial"];
+      focusSituation: string | null;
+    }
+  | {
+      type: "consult";
+      role: RoleId;
+      stance: string;
+    }
+  | { type: "pitch_idea"; from: RoleId; ideaId: string }
+  | {
+      type: "make_commitment";
+      from: RoleId;
+      templateId: NonNullable<Commitment["templateId"]>;
+      to: RoleId;
+      dueSituation: string;
+    }
+  | {
+      type: "replace_commitment";
+      from: RoleId;
+      commitmentId: string;
+      replacement?: {
+        to: RoleId;
+        dueSituation: string;
+        templateId?: NonNullable<Commitment["templateId"]>;
+      };
+    }
+  | {
+      type: "buy_intel";
+      role: RoleId;
+      target: "youngPotential" | "benchQuality";
+    }
+  | {
+      type: "whisper";
+      from: RoleId;
+      to: RoleId;
+      text: string;
+      intelRef?: string;
+    }
   | { type: "advance_situation" }
   | { type: "close_phase" }
   | { type: "advance_phase" };
@@ -56,7 +109,10 @@ export function applyAction(
   context: RunContext,
 ): ActionOutcome {
   if (action.type === "select_option") {
-    const card = cardForSituation(context.deck, action.cardId);
+    const card =
+      action.cardId === state.situation
+        ? cardForState(context.deck, state)
+        : cardForSituation(context.deck, action.cardId);
     const result = resolveCardOption(
       state,
       card,
@@ -68,7 +124,10 @@ export function applyAction(
   }
 
   if (action.type === "reply") {
-    const card = cardForSituation(context.deck, action.cardId);
+    const card =
+      action.cardId === state.situation
+        ? cardForState(context.deck, state)
+        : cardForSituation(context.deck, action.cardId);
     const result = resolveCardReply(
       state,
       card,
@@ -80,8 +139,90 @@ export function applyAction(
     return { state: result.state, events: result.events };
   }
 
+  if (action.type === "set_dial") {
+    const result = setDial(state, state.chair, action.dial, action.focusSituation);
+    return { state: result.state, events: result.events };
+  }
+
+  if (action.type === "consult") {
+    const card = cardForState(context.deck, state);
+    const result = consultRole(
+      state,
+      state.chair,
+      action.role,
+      action.stance,
+      card,
+      context.batch,
+      context.roles,
+      context.config,
+    );
+    return { state: result.state, events: result.events };
+  }
+
+  if (action.type === "pitch_idea") {
+    const result = pitchIdea(state, action.from, action.ideaId, context.config);
+    return { state: result.state, events: result.events };
+  }
+
+  if (action.type === "make_commitment") {
+    const result = makeTemplateCommitment(
+      state,
+      action.from,
+      action.templateId,
+      action.to,
+      action.dueSituation,
+    );
+    return { state: result.state, events: result.events };
+  }
+
+  if (action.type === "replace_commitment") {
+    const result = replaceCommitment(
+      state,
+      action.from,
+      action.commitmentId,
+      context.config,
+      action.replacement,
+    );
+    return { state: result.state, events: result.events };
+  }
+
+  if (action.type === "buy_intel") {
+    const result = buyScenarioIntel(
+      state,
+      action.role,
+      action.target,
+      context.batch,
+      context.config,
+    );
+    return { state: result.state, events: result.events };
+  }
+
+  if (action.type === "whisper") {
+    const result = sendWhisper(
+      state,
+      {
+        from: action.from,
+        to: action.to,
+        text: action.text,
+        ...(action.intelRef ? { intelRef: action.intelRef } : {}),
+      },
+      context.config,
+    );
+    return { state: result.state, events: result.events };
+  }
+
+  if (action.type === "top_up") {
+    const result = requestTopUp(
+      state,
+      state.chair,
+      action.grantedByOwner,
+      context.config,
+    );
+    return { state: result.state, events: result.events };
+  }
+
   if (action.type === "advance_situation") {
-    const result = advanceSituation(state, context.config);
+    const result = advanceSituation(state, context.batch, context.config);
     return { state: result.state, events: result.events };
   }
 

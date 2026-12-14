@@ -65,6 +65,7 @@ test("resolving an option applies meters, trust, bandwidth and a log", () => {
     result.events.map((event) => event.type),
     [
       "option_selected",
+      "goal_tagged",
       "bandwidth_spent",
       "meter_changed",
       "meter_changed",
@@ -135,12 +136,12 @@ test("at most two add-ons may be taken", () => {
   assert.equal(resolve(state, card, "A", ["A1", "A2"]).state.bandwidth.coach, 7);
 });
 
-test("requirements fail loudly until the gating language is defined", () => {
+test("purse requirements lock an option until the purse is high enough", () => {
   const card = cardWith((candidate) => {
     candidate.options[0]!.requires = "purse>=32";
   });
 
-  assert.throws(() => resolve(state, card), /requirement gating is not resolved/);
+  assert.throws(() => resolve(state, card), /requirement "purse>=32" is not met/);
 
   const unavailable: ResolveContext = {
     ...context,
@@ -178,7 +179,7 @@ test("delayed effects are scheduled with concrete roles and an exact due situati
   assert.ok(result.events.some((event) => event.type === "effect_scheduled"));
 });
 
-test("delayed effects land once, at the start of their situation", () => {
+test("delayed effects land once, at their due situation", () => {
   const card = cardWith((candidate) => {
     candidate.options[0]!.delayed = [
       {
@@ -288,7 +289,7 @@ test("a role replies once after the option is resolved", () => {
     55,
   );
   assert.deepEqual(reply.state.replyChoices, [
-    { cardId: "S1", role: "star", choiceId: "R1" },
+    { cardId: "S1", role: "star", choiceId: "R1", tag: "public_support" },
   ]);
   assert.equal(reply.tag, "public_support");
   assert.equal(reply.events[0]?.type, "reply_chosen");

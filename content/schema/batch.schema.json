@@ -82,9 +82,10 @@
     "activeTrustTriggers": { "$ref": "#/definitions/triggerMap" },
     "scenario": {
       "type": "object",
-      "required": ["youngPotential", "rivalAuctionCap"],
+      "required": ["youngPotential", "benchQuality", "rivalAuctionCap"],
       "properties": {
         "youngPotential": { "enum": ["high", "medium"] },
+        "benchQuality": { "enum": ["high", "medium"] },
         "rivalAuctionCap": { "enum": [25, 31] }
       },
       "additionalProperties": true
@@ -96,8 +97,8 @@
       "properties": {
         "league": {
           "type": "array",
-          "minItems": 3,
-          "maxItems": 3,
+          "minItems": 6,
+          "maxItems": 6,
           "items": { "type": "number" }
         },
         "knockouts": {

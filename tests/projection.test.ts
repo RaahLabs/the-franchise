@@ -200,6 +200,7 @@ test("a lifeline is private to its earner until the reveal, then the holder is t
     "private_fact",
     roles,
     batch,
+    system,
   ).state;
 
   const gm = participantOf(revealed, "gm");

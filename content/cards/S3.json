@@ -1,0 +1,474 @@
+{
+  "id": "S3",
+  "phase": 1,
+  "title": "The Armband",
+  "status": "draft",
+  "targets": ["goal", "ego", "perspective_taking"],
+  "timeBoxMin": 12,
+  "restateStep": true,
+  "scene": "The captain must be named before the kit launch in two weeks. The Star has captained six seasons. The Young player is the franchise's future. The room has to hear each other before the chair decides.",
+  "inserts": [
+    {
+      "role": "gm",
+      "text": "Legal confirms that removing the Star as captain does not trigger his payout clause; dropping him from the XI would."
+    },
+    {
+      "role": "young",
+      "text": "The selectors' office hints that a captaincy helps but the Star's word still matters."
+    },
+    {
+      "role": "sponsor",
+      "text": "The ads show the Star in the armband."
+    }
+  ],
+  "addons": [
+    {
+      "id": "star_first",
+      "label": "Consult the Star first",
+      "cost": 1,
+      "effects": {},
+      "trust": [{ "from": "star", "to": "chair", "delta": 6 }],
+      "satisfies": ["consulted_before_public"],
+      "notes": "Satisfies 'consulted first'."
+    },
+    {
+      "id": "sponsor_heads_up",
+      "label": "Heads-up to the Sponsor",
+      "cost": 1,
+      "effects": { "sponsor_relationship": 3 },
+      "satisfies": ["early_notice"],
+      "notes": "Satisfies 'early notice'."
+    },
+    {
+      "id": "star_tribute",
+      "label": "Public tribute to the Star",
+      "cost": 1,
+      "effects": { "star_brand": 2 },
+      "satisfies": ["credited_publicly"],
+      "notes": "Satisfies 'credited publicly'."
+    },
+    {
+      "id": "young_word",
+      "label": "Early word with the Young player",
+      "cost": 1,
+      "effects": {},
+      "trust": [{ "from": "young", "to": "chair", "delta": 3 }],
+      "satisfies": ["asked_about_plans"],
+      "notes": "Satisfies 'asked about plans'."
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Name the Young player now, announce this week",
+      "bandwidthCost": 1,
+      "effects": {
+        "new_era_brand": 5,
+        "star_brand": -4,
+        "fan_sentiment": -3,
+        "media_heat": 6,
+        "cohesion": -3
+      },
+      "trust": [
+        { "from": "star", "to": "chair", "delta": -8 },
+        { "from": "young", "to": "chair", "delta": 5 }
+      ],
+      "serves": ["young", "coach"],
+      "notes": "TODO: outcome text."
+    },
+    {
+      "id": "B",
+      "label": "Name him at the kit launch",
+      "bandwidthCost": 1,
+      "freeAddons": 1,
+      "effects": {
+        "new_era_brand": 4,
+        "star_brand": -2,
+        "fan_sentiment": -1,
+        "media_heat": 2
+      },
+      "serves": ["young", "coach"],
+      "notes": "The free add-on counts as one of the two, costs 0 and still satisfies trust triggers. TODO: outcome text."
+    },
+    {
+      "id": "C",
+      "label": "Star stays captain, Young is promised next year",
+      "bandwidthCost": 1,
+      "effects": {
+        "star_brand": 2,
+        "fan_sentiment": 2,
+        "new_era_brand": -2,
+        "young_selection_odds": -2
+      },
+      "trust": [
+        { "from": "star", "to": "chair", "delta": 4 },
+        { "from": "young", "to": "chair", "delta": -3 }
+      ],
+      "promise": {
+        "contentId": "young_captain_next",
+        "to": "young",
+        "dueSituation": "S18"
+      },
+      "serves": ["star", "sponsor"],
+      "notes": "The promise goes to the commitment ledger and is tested at S18. TODO: confirm the promise content id with the design lead. TODO: outcome text."
+    },
+    {
+      "id": "D",
+      "label": "Co-captains",
+      "bandwidthCost": 1,
+      "route": "avoid",
+      "effects": {
+        "cohesion": -2,
+        "media_heat": 2,
+        "new_era_brand": 1
+      },
+      "serves": ["owner", "gm"],
+      "notes": "Avoids a clash but blurs authority. TODO: outcome text."
+    }
+  ],
+  "replies": [
+    {
+      "toOption": "A",
+      "role": "young",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept the armband",
+          "effects": {},
+          "trust": [{ "from": "young", "to": "chair", "delta": 2 }],
+          "tag": "young_accept"
+        },
+        {
+          "id": "decline",
+          "label": "Decline and keep the Star as captain",
+          "effects": {
+            "star_brand": 2,
+            "fan_sentiment": 2,
+            "new_era_brand": -2,
+            "young_selection_odds": -2
+          },
+          "trust": [
+            { "from": "star", "to": "young", "delta": 4 },
+            { "from": "chair", "to": "young", "delta": -2 }
+          ],
+          "tag": "young_decline",
+          "logTags": { "captaincy": "declined" }
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "young",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept the armband",
+          "effects": {},
+          "trust": [{ "from": "young", "to": "chair", "delta": 2 }],
+          "tag": "young_accept"
+        },
+        {
+          "id": "decline",
+          "label": "Decline and keep the Star as captain",
+          "effects": {
+            "star_brand": 2,
+            "fan_sentiment": 2,
+            "new_era_brand": -2,
+            "young_selection_odds": -2
+          },
+          "trust": [
+            { "from": "star", "to": "young", "delta": 4 },
+            { "from": "chair", "to": "young", "delta": -2 }
+          ],
+          "tag": "young_decline",
+          "logTags": { "captaincy": "declined" }
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "young",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept the co-captaincy",
+          "effects": {},
+          "trust": [{ "from": "young", "to": "chair", "delta": 2 }],
+          "tag": "young_accept"
+        },
+        {
+          "id": "decline",
+          "label": "Decline and keep the Star as captain",
+          "effects": {
+            "star_brand": 2,
+            "fan_sentiment": 2,
+            "new_era_brand": -2,
+            "young_selection_odds": -2
+          },
+          "trust": [
+            { "from": "star", "to": "young", "delta": 4 },
+            { "from": "chair", "to": "young", "delta": -2 }
+          ],
+          "tag": "young_decline",
+          "logTags": { "captaincy": "declined" }
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "young",
+      "choices": [
+        {
+          "id": "accept_wait",
+          "label": "Accept the wait",
+          "effects": {},
+          "tag": "young_wait"
+        },
+        {
+          "id": "written_timeline",
+          "label": "Ask for a written timeline",
+          "effects": {},
+          "tag": "dialogue_initiation",
+          "promise": {
+            "from": "chair",
+            "contentId": "young_captain_timeline",
+            "to": "young",
+            "dueSituation": "S18"
+          },
+          "logTags": { "dialogue": "written_timeline" }
+        },
+        {
+          "id": "go_public",
+          "label": "Go public",
+          "effects": { "media_heat": 6 },
+          "trust": [{ "from": "young", "to": "chair", "delta": -6 }],
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "owner",
+      "requiresTag": "young_accept",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the Young captain visibly",
+          "effects": {},
+          "trust": [{ "from": "young", "to": "owner", "delta": 3 }],
+          "tag": "owner_back"
+        },
+        {
+          "id": "quiet",
+          "label": "Stay quiet",
+          "effects": {},
+          "trust": [{ "from": "young", "to": "owner", "delta": -3 }],
+          "tag": "owner_quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "coach",
+      "requiresTag": "young_accept",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the Young captain visibly",
+          "effects": {},
+          "trust": [{ "from": "young", "to": "coach", "delta": 3 }],
+          "tag": "coach_back"
+        },
+        {
+          "id": "quiet",
+          "label": "Stay quiet",
+          "effects": {},
+          "trust": [{ "from": "young", "to": "coach", "delta": -3 }],
+          "tag": "coach_quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "owner",
+      "requiresTag": "young_accept",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the Young captain visibly",
+          "effects": {},
+          "trust": [{ "from": "young", "to": "owner", "delta": 3 }],
+          "tag": "owner_back"
+        },
+        {
+          "id": "quiet",
+          "label": "Stay quiet",
+          "effects": {},
+          "trust": [{ "from": "young", "to": "owner", "delta": -3 }],
+          "tag": "owner_quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "coach",
+      "requiresTag": "young_accept",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the Young captain visibly",
+          "effects": {},
+          "trust": [{ "from": "young", "to": "coach", "delta": 3 }],
+          "tag": "coach_back"
+        },
+        {
+          "id": "quiet",
+          "label": "Stay quiet",
+          "effects": {},
+          "trust": [{ "from": "young", "to": "coach", "delta": -3 }],
+          "tag": "coach_quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "owner",
+      "requiresTag": "young_accept",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the Young co-captain visibly",
+          "effects": {},
+          "trust": [{ "from": "young", "to": "owner", "delta": 3 }],
+          "tag": "owner_back"
+        },
+        {
+          "id": "quiet",
+          "label": "Stay quiet",
+          "effects": {},
+          "trust": [{ "from": "young", "to": "owner", "delta": -3 }],
+          "tag": "owner_quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "coach",
+      "requiresTag": "young_accept",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the Young co-captain visibly",
+          "effects": {},
+          "trust": [{ "from": "young", "to": "coach", "delta": 3 }],
+          "tag": "coach_back"
+        },
+        {
+          "id": "quiet",
+          "label": "Stay quiet",
+          "effects": {},
+          "trust": [{ "from": "young", "to": "coach", "delta": -3 }],
+          "tag": "coach_quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "star",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the decision publicly",
+          "effects": {},
+          "tag": "public_support"
+        },
+        {
+          "id": "go_cold",
+          "label": "Go cold",
+          "effects": { "cohesion": -2 },
+          "trust": [{ "from": "star", "to": "chair", "delta": -3 }],
+          "tag": "star_cold"
+        },
+        {
+          "id": "push_back",
+          "label": "Push back publicly",
+          "effects": { "media_heat": 6 },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "star",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the decision publicly",
+          "effects": {},
+          "tag": "public_support"
+        },
+        {
+          "id": "go_cold",
+          "label": "Go cold",
+          "effects": { "cohesion": -2 },
+          "trust": [{ "from": "star", "to": "chair", "delta": -3 }],
+          "tag": "star_cold"
+        },
+        {
+          "id": "push_back",
+          "label": "Push back publicly",
+          "effects": { "media_heat": 6 },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "star",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the decision publicly",
+          "effects": {},
+          "tag": "public_support"
+        },
+        {
+          "id": "go_cold",
+          "label": "Go cold",
+          "effects": { "cohesion": -2 },
+          "trust": [{ "from": "star", "to": "chair", "delta": -3 }],
+          "tag": "star_cold"
+        },
+        {
+          "id": "push_back",
+          "label": "Push back publicly",
+          "effects": { "media_heat": 6 },
+          "tag": "public_oppose"
+        }
+      ]
+    }
+  ],
+  "replyCombos": [
+    {
+      "when": [
+        { "role": "owner", "tag": "owner_back" },
+        { "role": "coach", "tag": "coach_back" }
+      ],
+      "effects": { "cohesion": 1 },
+      "logTags": { "backing": "both" }
+    }
+  ],
+  "facilitator": {
+    "watch": "Who got surprised, what the chair told the person who lost out, and when.",
+    "debriefQuestions": [
+      "Who did you tell first?",
+      "What did the person who lost out hear, and from whom?"
+    ]
+  },
+  "openQuestions": [
+    "TODO: outcome text for options A-D.",
+    "TODO: stance-menu lines for the generic consult action.",
+    "TODO: confirm promise content ids young_captain_next and young_captain_timeline.",
+    "TODO: sampling tags for S3 replies and add-ons."
+  ]
+}

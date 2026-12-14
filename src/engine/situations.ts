@@ -18,13 +18,15 @@ export function situationId(number: number): string {
 
 /**
  * Delayed effects are counted in situations, not phases. S1 plus 2 lands at
- * S3. The exact per-card delay is content; this is only the arithmetic.
+ * S3. A delay is capped at the end of S18, the last situation.
  */
 export function dueSituation(from: string, after: number): string {
   if (!Number.isInteger(after) || after < 1) {
     throw new Error(`A delay must be a positive integer, got ${after}`);
   }
-  return situationId(situationNumber(from) + after);
+  return situationId(
+    Math.min(situationNumber(from) + after, TOTAL_SITUATIONS),
+  );
 }
 
 export function compareSituations(a: string, b: string): number {

@@ -1,0 +1,145 @@
+{
+  "id": "S8",
+  "phase": 3,
+  "title": "The Press Conference (test fixture)",
+  "status": "draft",
+  "testOnly": true,
+  "targets": ["confrontation", "ego", "perspective_taking"],
+  "timeBoxMin": 11,
+  "restateStep": true,
+  "scene": "After a defeat the Star tells reporters the captain 'is still learning and the team is paying for it'. The clip is trending. Fan Sentiment is Mid. Sponsors want a statement by evening. This card is a test-only phase-advance fixture; production loading excludes it.",
+  "inserts": [
+    {
+      "role": "coach",
+      "text": "You saw the Star icing his knee after the game."
+    },
+    {
+      "role": "sponsor",
+      "text": "Your social tracker shows 62% of fan comments side with the Star."
+    },
+    {
+      "role": "owner",
+      "text": "Two sponsors called you privately."
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Call him privately first",
+      "bandwidthCost": 1,
+      "route": "direct_private",
+      "effects": { "cohesion": 2 },
+      "trust": [{ "from": "star", "to": "chair", "delta": 4 }],
+      "delayed": [{ "after": 2, "effects": { "new_era_brand": -2 } }],
+      "satisfies": ["consulted_before_public"],
+      "notes": "TODO: outcome text and Low-Cohesion variant."
+    },
+    {
+      "id": "B",
+      "label": "Public rebuke",
+      "bandwidthCost": 0,
+      "route": "direct_public",
+      "effects": {
+        "media_heat": 10,
+        "fan_sentiment": -4,
+        "cohesion": -6,
+        "young_selection_odds": -3,
+        "new_era_brand": 3
+      },
+      "trust": [{ "from": "star", "to": "chair", "delta": -10 }],
+      "notes": "TODO: outcome text."
+    },
+    {
+      "id": "C",
+      "label": "Ask the Owner to handle it",
+      "bandwidthCost": 1,
+      "route": "third_party",
+      "effects": { "media_heat": 2 },
+      "trust": [
+        { "from": "owner", "to": "chair", "delta": -3 },
+        { "from": "star", "to": "chair", "delta": -4 }
+      ],
+      "notes": "TODO: the Owner's forced micro-decision driven by their agenda."
+    },
+    {
+      "id": "D",
+      "label": "Say nothing, let results answer",
+      "bandwidthCost": 0,
+      "route": "avoid",
+      "effects": {
+        "media_heat": 4,
+        "cohesion": -3,
+        "fan_sentiment": -1
+      },
+      "trust": [{ "from": "star", "to": "chair", "delta": -3 }],
+      "notes": "If Cohesion is Low, the Star escalates in S9. TODO: outcome text."
+    }
+  ],
+  "replies": [
+    {
+      "toOption": "A",
+      "role": "star",
+      "choices": [
+        {
+          "id": "joint_line",
+          "label": "Agree a joint line",
+          "effects": { "media_heat": -2 },
+          "trust": [{ "from": "star", "to": "chair", "delta": 3 }],
+          "tag": "joint_line"
+        },
+        {
+          "id": "repeat_doubts",
+          "label": "Accept privately but repeat doubts publicly later",
+          "effects": {},
+          "tag": "repeat_doubts"
+        },
+        {
+          "id": "demand_apology",
+          "label": "Demand a public apology",
+          "effects": {},
+          "tag": "demand_apology"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "young",
+      "choices": [
+        {
+          "id": "grace",
+          "label": "Respond with grace",
+          "effects": {},
+          "tag": "captain_grace"
+        },
+        {
+          "id": "counter_jab",
+          "label": "Counter-jab",
+          "effects": {},
+          "tag": "captain_counter_jab"
+        },
+        {
+          "id": "silent",
+          "label": "Stay silent",
+          "effects": {},
+          "tag": "captain_silent"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "A": {
+      "low": "TODO: A with Cohesion Low — the call helps, but the squad still splits over the clip.",
+      "mid": "TODO: A outcome at Mid Cohesion.",
+      "high": "TODO: A outcome at High Cohesion."
+    }
+  },
+  "facilitator": {
+    "watch": "Who the chair asks before deciding, and whether the captain's player can separate the personal from the professional.",
+    "debriefQuestions": ["Who did you ask first?", "What were you protecting?"]
+  },
+  "openQuestions": [
+    "TODO: S8 replies for Sponsor, Owner, GM and Coach.",
+    "TODO: S8 outcomes for options B-D and all non-Low bands.",
+    "TODO: S8 variants for the first-half record once S8 is written properly."
+  ]
+}

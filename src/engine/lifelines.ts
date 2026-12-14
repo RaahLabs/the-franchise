@@ -3,12 +3,18 @@ import {
   type BatchConfig,
   type GameState,
   type LifelineOpening,
+  type MeterChange,
+  type RewardGrant,
   type Role,
   type RoleId,
+  type SystemConfig,
   type TriggerProgress,
 } from "./types";
 import type { NewEngineEvent } from "./events";
-import { getTrust } from "./trust";
+import { applyMeterEffects } from "./bands";
+import { dueSituation } from "./situations";
+import { adjustTrust, getTrust } from "./trust";
+import type { TrustChange } from "./delayed";
 
 export const LIFELINE_REVEALS = [
   "agenda",
@@ -23,6 +29,8 @@ export interface LifelineReveal {
   label: string;
   text: string;
   agendaId?: string;
+  triggerId?: string;
+  /** The three highest-trust roles, in order, for the trust-order reveal. */
   trustOrder?: RoleId[];
 }
 
@@ -43,13 +51,6 @@ function triggerOwner(roles: readonly Role[], triggerId: string): Role {
 /**
  * Records the trust triggers satisfied by one player's action and opens a
  * lifeline when that player has satisfied both active triggers for a role.
- *
- * Rules enforced here:
- * - only active triggers count (the holder is not told which are active);
- * - a role cannot satisfy its own triggers;
- * - each trigger counts once per (actor, target), not once per action;
- * - a lifeline fires for at most two earners per target role;
- * - the same earner cannot open the same role's lifeline twice.
  */
 export function recordTriggerSatisfactions(
   state: GameState,
@@ -132,29 +133,154 @@ export function recordTriggerSatisfactions(
   };
 }
 
-export interface LifelineRevealResult {
-  state: GameState;
-  reveal: LifelineReveal;
-  event: NewEngineEvent;
-}
-
 function roleById(roles: readonly Role[], id: RoleId): Role {
   const role = roles.find((candidate) => candidate.id === id);
   if (!role) throw new Error(`Unknown role ${id}`);
   return role;
 }
 
+interface RewardResult {
+  state: GameState;
+  events: NewEngineEvent[];
+  changes: MeterChange[];
+  trustChanges: TrustChange[];
+}
+
 /**
- * Marks the earner's chosen reveal on a lifeline and returns the truthful
- * text. Three reveals are implemented:
+ * Applies the target role's non-information lifeline reward to the earner.
+ * Deferred rewards are stored as grants and consumed by the matching action.
+ */
+function applyLifelineReward(
+  state: GameState,
+  target: RoleId,
+  earner: RoleId,
+  config: SystemConfig,
+): RewardResult {
+  let next = state;
+  const events: NewEngineEvent[] = [];
+  const changes: MeterChange[] = [];
+  const trustChanges: TrustChange[] = [];
+
+  const applyMeters = (effects: Partial<GameState["meters"]>, source: string) => {
+    const applied = applyMeterEffects(next.meters, effects, config);
+    next = { ...next, meters: applied.meters };
+    changes.push(...applied.changes);
+    for (const change of applied.changes) {
+      events.push({
+        type: "meter_changed",
+        actor: earner,
+        payload: {
+          meter: change.meter,
+          before: change.before,
+          delta: change.delta,
+          after: change.after,
+          source,
+        },
+      });
+    }
+  };
+
+  const applyTrust = (from: RoleId, to: RoleId, delta: number) => {
+    if (from === to) return;
+    const result = adjustTrust(next.trust, from, to, delta, config);
+    next = { ...next, trust: result.matrix };
+    trustChanges.push({
+      from,
+      to,
+      requested: delta,
+      applied: result.appliedDelta,
+      value: result.cell.value,
+    });
+    events.push({
+      type: "trust_changed",
+      actor: earner,
+      payload: {
+        from,
+        to,
+        requested: delta,
+        applied: result.appliedDelta,
+        value: result.cell.value,
+        source: `lifeline:${target}`,
+      },
+    });
+  };
+
+  const addGrant = (grant: Omit<RewardGrant, "id" | "earner" | "used">) => {
+    const full: RewardGrant = {
+      id: `R${next.rewardGrants.length + 1}`,
+      earner,
+      used: false,
+      ...grant,
+    };
+    next = { ...next, rewardGrants: [...next.rewardGrants, full] };
+    events.push({
+      type: "reward_granted",
+      actor: earner,
+      payload: {
+        rewardId: full.id,
+        kind: full.kind,
+        amount: full.amount,
+        ...(full.phase !== undefined ? { phase: full.phase } : {}),
+        ...(full.expiresSituation
+          ? { expiresSituation: full.expiresSituation }
+          : {}),
+      },
+    });
+  };
+
+  switch (target) {
+    case "owner":
+      addGrant({ kind: "auto_topup", amount: 1, expiresSituation: "S18" });
+      applyTrust("owner", earner, 5);
+      break;
+    case "gm":
+      addGrant({ kind: "bandwidth_bonus", amount: 2, phase: next.phase + 1 });
+      break;
+    case "coach":
+      addGrant({
+        kind: "free_intel",
+        amount: 2,
+        expiresSituation: dueSituation(next.situation, 3),
+      });
+      break;
+    case "star":
+      if (earner === "young") {
+        applyMeters({ young_selection_odds: 4 }, "lifeline:star");
+        applyTrust("star", "young", 4);
+      } else {
+        applyMeters({ cohesion: 3 }, "lifeline:star");
+        applyTrust("star", earner, 5);
+      }
+      break;
+    case "young":
+      applyMeters({ cohesion: 2 }, "lifeline:young");
+      applyTrust("young", earner, 4);
+      break;
+    case "sponsor":
+      applyMeters({ sponsor_relationship: 4 }, "lifeline:sponsor");
+      applyTrust("sponsor", earner, 4);
+      break;
+  }
+
+  return { state: next, events, changes, trustChanges };
+}
+
+export interface LifelineRevealResult {
+  state: GameState;
+  reveal: LifelineReveal;
+  event: NewEngineEvent;
+  events: NewEngineEvent[];
+  changes: MeterChange[];
+  trustChanges: TrustChange[];
+}
+
+/**
+ * Marks the earner's chosen reveal on a lifeline, applies the target role's
+ * reward, and returns the truthful text.
  *
- * - agenda: what the role really wants this season (its assigned agenda);
- * - private_fact: something it has not told anyone;
- * - trust_order: the role's outgoing trust order, names only, no numbers.
- *
- * The "what would make it back the other side" reveal names an active trust
- * trigger. The brief does not say whether it shows one trigger or all, or
- * which one, so the engine refuses it until Q8 is answered.
+ * Reveal 3 names the first active trigger in the role's own pool order.
+ * Reveal 4 shows the role's three highest-trust cells, names only; ties break
+ * in role order Owner, GM, Coach, Star, Young, Sponsor.
  */
 export function chooseLifelineReveal(
   state: GameState,
@@ -163,6 +289,7 @@ export function chooseLifelineReveal(
   revealType: LifelineRevealType,
   roles: readonly Role[],
   batch: BatchConfig,
+  config: SystemConfig,
 ): LifelineRevealResult {
   const index = state.lifelines.findIndex(
     (lifeline) => lifeline.id === lifelineId,
@@ -176,11 +303,6 @@ export function chooseLifelineReveal(
   if (lifeline.revealChoice) {
     throw new Error(
       `Lifeline ${lifelineId} already revealed ${lifeline.revealChoice}`,
-    );
-  }
-  if (revealType === "back_other_side") {
-    throw new Error(
-      "The back-the-other-side reveal is pending Q8: one trigger or all is not defined",
     );
   }
 
@@ -207,16 +329,32 @@ export function chooseLifelineReveal(
       label: `Something the ${target.name} has not told anyone`,
       text: target.private.fact,
     };
+  } else if (revealType === "back_other_side") {
+    const active = batch.activeTrustTriggers[target.id] ?? [];
+    const first = target.trustTriggers.find((trigger) =>
+      active.includes(trigger.id),
+    );
+    if (!first) {
+      throw new Error(`Role ${target.id} has no active trust trigger`);
+    }
+    reveal = {
+      type: revealType,
+      label: `What would make the ${target.name} back the other side`,
+      text: first.label,
+      triggerId: first.id,
+    };
   } else {
     const trustOrder = ROLE_IDS.filter(
       (roleId) => roleId !== target.id,
-    ).sort((a, b) => {
-      const difference =
-        getTrust(state.trust, target.id, b) -
-        getTrust(state.trust, target.id, a);
-      if (difference !== 0) return difference;
-      return ROLE_IDS.indexOf(a) - ROLE_IDS.indexOf(b);
-    });
+    )
+      .sort((a, b) => {
+        const difference =
+          getTrust(state.trust, target.id, b) -
+          getTrust(state.trust, target.id, a);
+        if (difference !== 0) return difference;
+        return ROLE_IDS.indexOf(a) - ROLE_IDS.indexOf(b);
+      })
+      .slice(0, 3);
 
     reveal = {
       type: revealType,
@@ -228,27 +366,41 @@ export function chooseLifelineReveal(
     };
   }
 
+  const reward = applyLifelineReward(
+    state,
+    lifeline.target,
+    actor,
+    config,
+  );
+
   const updated: LifelineOpening = {
     ...lifeline,
     revealChoice: revealType,
+    rewardApplied: true,
   };
-  const lifelines = state.lifelines.map((candidate, candidateIndex) =>
+  const lifelines = reward.state.lifelines.map((candidate, candidateIndex) =>
     candidateIndex === index ? updated : candidate,
   );
 
-  return {
-    state: { ...state, lifelines },
-    reveal,
-    event: {
-      type: "lifeline_reveal_chosen",
-      actor,
-      payload: {
-        lifelineId,
-        target: lifeline.target,
-        reveal: revealType,
-        ...(reveal.agendaId ? { agendaId: reveal.agendaId } : {}),
-        ...(reveal.trustOrder ? { trustOrder: reveal.trustOrder } : {}),
-      },
+  const revealEvent: NewEngineEvent = {
+    type: "lifeline_reveal_chosen",
+    actor,
+    payload: {
+      lifelineId,
+      target: lifeline.target,
+      reveal: revealType,
+      ...(reveal.agendaId ? { agendaId: reveal.agendaId } : {}),
+      ...(reveal.triggerId ? { triggerId: reveal.triggerId } : {}),
+      ...(reveal.trustOrder ? { trustOrder: reveal.trustOrder } : {}),
     },
+  };
+
+  return {
+    state: { ...reward.state, lifelines },
+    reveal,
+    event: revealEvent,
+    events: [revealEvent, ...reward.events],
+    changes: reward.changes,
+    trustChanges: reward.trustChanges,
   };
 }

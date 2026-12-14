@@ -31,14 +31,20 @@ export function peopleScore(state: GameState): number {
 
 export function teamScorecard(state: GameState, config: SystemConfig): FourCorners {
   return {
-    // A missed playoff is settled at the phase-4 close. The champion,
-    // runner-up and playoff-exit mapping is still pending Q7, so a team that
-    // reached the bracket reports null until the knockout run is scored.
+    // Trophy-to-date is 50 before the first match, the win ratio during the
+    // season, the missed-playoff score for an Out team, and the bracket exit
+    // score once the knockout run ends.
     trophy:
       state.path === "out"
         ? missedPlayoffScore(state.leagueWins, config)
-        : null,
-    revenue: profitIndex(state.meters, state.phase, state.spend, config),
+        : state.trophyToDate,
+    revenue: profitIndex(
+      state.meters,
+      state.phase,
+      state.spend,
+      config,
+      state.oneOffCosts,
+    ),
     runway: runwayScore(state),
     people: peopleScore(state),
   };
@@ -64,7 +70,13 @@ export function evaluateKpiTerm(
     case "derived":
       switch (term.derived) {
         case "profit_index":
-          return profitIndex(state.meters, state.phase, state.spend, config);
+          return profitIndex(
+            state.meters,
+            state.phase,
+            state.spend,
+            config,
+            state.oneOffCosts,
+          );
         case "trophy_to_date":
           return state.trophyToDate;
         case "coach_authority":
@@ -74,7 +86,9 @@ export function evaluateKpiTerm(
         case "face_brand":
           return state.face === "star"
             ? state.meters.star_brand
-            : state.meters.new_era_brand;
+            : state.face === "young"
+              ? state.meters.new_era_brand
+              : (state.meters.star_brand + state.meters.new_era_brand) / 2;
       }
   }
 }

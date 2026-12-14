@@ -75,6 +75,9 @@
   },
   "auction": {
     "topUpRequestBelow": 32,
+    "topUpAmount": 6,
+    "analystValue": 26,
+    "overpayAbove": 26,
     "topUpProfitCostPerUnit": 0.5,
     "walkAwayStrengthPerPurse": 0.15
   },
@@ -87,15 +90,17 @@
   },
   "knockouts": {
     "opponents": [62, 68, 72],
-    "luckRange": 5,
-    "pendingQuestion": "Q7"
+    "luckRange": 5
   },
   "trophy": {
     "champion": 100,
     "runnerUp": 80,
-    "playoffExit": [55, 65],
+    "qualifierExit": 65,
+    "qualifierTwoExit": 60,
+    "eliminatorExit": 55,
     "miss": [20, 40],
-    "pendingQuestion": "Q7"
+    "missBaseWins": 7,
+    "toDateStart": 50
   },
   "bandwidth": {
     "perPhase": 6,
@@ -104,14 +109,21 @@
     "whisperCost": 1,
     "whisperMaxPerPhase": 4,
     "intelCost": 2,
-    "ideaPitchCost": 0
+    "ideaPitchCost": 0,
+    "spreadSituationMax": 3,
+    "focusPrioritySituationMax": 5,
+    "focusOtherSituationMax": 1,
+    "focusPositiveMultiplier": 1.25,
+    "focusNegativeMultiplier": 1.25
   },
   "couplings": {
     "cohesionHighStrength": 4,
     "cohesionLowStrength": -4,
     "starFitnessBelowThreshold": 40,
     "starFitnessBelowStrength": -6,
+    "starFitnessByLoad": { "full": -4, "managed": -2, "rested": 1 },
     "mediaHeatDecayPerPhase": -4,
-    "fanSentimentBlockSwing": 3
+    "fanSentimentBlockSwing": 3,
+    "fanSentimentExpectedPerMatch": 0.5
   }
 }

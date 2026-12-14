@@ -159,6 +159,12 @@ export function validateSystemSemantics(system: SystemConfig, file: string): Val
   if (system.auction.topUpRequestBelow <= 0) {
     push("auction.topUpRequestBelow must be positive");
   }
+  if (system.auction.topUpAmount <= 0) {
+    push("auction.topUpAmount must be positive");
+  }
+  if (system.auction.analystValue < 0 || system.auction.overpayAbove < 0) {
+    push("auction analystValue and overpayAbove cannot be negative");
+  }
   if (system.auction.topUpProfitCostPerUnit < 0) {
     push("auction.topUpProfitCostPerUnit cannot be negative");
   }
@@ -235,7 +241,9 @@ export function validateBatchSemantics(
     }
   }
 
-  if (batch.luck.league.length !== 3) push("luck.league must have three blocks");
+  if (batch.luck.league.length !== 6) {
+    push("luck.league must have six half entries");
+  }
   if (batch.luck.knockouts.length !== 3) push("luck.knockouts must have three entries");
   for (const [index, value] of batch.luck.league.entries()) {
     if (Math.abs(value) > 1) {
@@ -294,6 +302,28 @@ export function validateCardSemantics(
   for (const option of card.options) {
     if (optionIds.has(option.id)) push(`duplicate option id ${option.id}`);
     optionIds.add(option.id);
+    if (card.id !== "S1" && (option.spend !== undefined || option.purse !== undefined)) {
+      push(`option ${option.id} sets spend/purse outside S1`);
+    }
+    if (card.id === "S1" && option.spend === undefined) {
+      push(`S1 option ${option.id} must set a spend level`);
+    }
+    if (card.id === "S1" && option.purse === undefined) {
+      push(`S1 option ${option.id} must set the S2 purse`);
+    }
+  }
+
+  const addonIds = new Set<string>();
+  for (const addon of card.addons ?? []) {
+    if (addonIds.has(addon.id)) push(`duplicate add-on id ${addon.id}`);
+    addonIds.add(addon.id);
+  }
+
+  const replyKeys = new Set<string>();
+  for (const reply of card.replies ?? []) {
+    const key = `${reply.toOption}/${reply.role}`;
+    if (replyKeys.has(key)) push(`duplicate reply for ${key}`);
+    replyKeys.add(key);
   }
 
   const triggerIds = new Set(
@@ -318,7 +348,9 @@ export function validateCardSemantics(
   return issues;
 }
 
-export async function loadCards(): Promise<LoadResult<Card[]>> {
+export async function loadCards(
+  options: { includeTestOnly?: boolean } = {},
+): Promise<LoadResult<Card[]>> {
   const dir = path.join(CONTENT_ROOT, "cards");
   const files = roleFiles(await readdir(dir));
   if (files.length === 0) return { value: [], issues: [] };
@@ -332,6 +364,9 @@ export async function loadCards(): Promise<LoadResult<Card[]>> {
   for (const file of files) {
     const relative = `content/cards/${file}`;
     const data = await readJson(path.join(dir, file));
+    const raw = data as { testOnly?: unknown };
+    if (raw.testOnly === true && options.includeTestOnly !== true) continue;
+
     const schemaIssues = ajvIssues(validate, data, relative);
     issues.push(...schemaIssues);
     if (schemaIssues.length > 0) continue;

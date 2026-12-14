@@ -1,0 +1,81 @@
+{
+  "id": "S2",
+  "phase": 1,
+  "title": "Auction Day",
+  "status": "draft",
+  "targets": ["probing", "sharing", "risk"],
+  "timeBoxMin": 3,
+  "scene": "The youngster is up. A rival franchise opened the bidding. His analyst value is 26. The starting bid is 12. Your purse comes from The Purse. The rival's cap is hidden; the Sponsor may know something.",
+  "inserts": [
+    {
+      "role": "sponsor",
+      "text": "Your contact at the rival's lead sponsor says they have about 25 or 31 left. Whether to share it is the Sponsor's call, and it is logged."
+    },
+    {
+      "role": "owner",
+      "text": "You can top up the purse once by 6, at a cost to your Profit KPI."
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Cap at 26",
+      "bandwidthCost": 1,
+      "effects": {
+        "new_era_brand": 6,
+        "young_selection_odds": 4,
+        "team_strength": 3
+      },
+      "auction": {
+        "kind": "cap",
+        "cap": 26,
+        "loseEffects": { "new_era_brand": -3, "fan_sentiment": -2 },
+        "loseTrust": [{ "from": "young", "to": "chair", "delta": -3 }],
+        "overpayTrust": [{ "from": "owner", "to": "chair", "delta": -3 }]
+      },
+      "serves": ["young", "coach"],
+      "notes": "Wins only against the 25 rival cap, paying 26. TODO: outcome text."
+    },
+    {
+      "id": "B",
+      "label": "Cap at 32",
+      "bandwidthCost": 1,
+      "requires": "purse>=32",
+      "effects": {
+        "new_era_brand": 6,
+        "young_selection_odds": 4,
+        "team_strength": 3
+      },
+      "auction": {
+        "kind": "cap",
+        "cap": 32,
+        "loseEffects": { "new_era_brand": -3, "fan_sentiment": -2 },
+        "loseTrust": [{ "from": "young", "to": "chair", "delta": -3 }],
+        "overpayTrust": [{ "from": "owner", "to": "chair", "delta": -3 }]
+      },
+      "serves": ["young", "coach"],
+      "notes": "Always wins, paying 26 against the 25 cap or 32 against the 31 cap. Locked while the purse is below 32. TODO: outcome text."
+    },
+    {
+      "id": "C",
+      "label": "Walk away",
+      "bandwidthCost": 1,
+      "effects": {
+        "new_era_brand": -2
+      },
+      "trust": [{ "from": "young", "to": "chair", "delta": -2 }],
+      "auction": { "kind": "walk_away" },
+      "serves": ["owner", "gm"],
+      "notes": "Unspent purse buys depth at 0.15 Strength per unit, rounded half away from zero. Depth is computed at resolution; it is not a static effect. TODO: outcome text."
+    }
+  ],
+  "facilitator": {
+    "watch": "Whether and when the Sponsor shares the rival number, and who bought intel.",
+    "debriefQuestions": ["Who knew the number, and when did you find out?"]
+  },
+  "openQuestions": [
+    "TODO: outcome text for options A-C.",
+    "TODO: Young reply after a lost bid (asks about the plan or goes quiet).",
+    "TODO: stance-menu lines for the generic consult action."
+  ]
+}

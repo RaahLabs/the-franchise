@@ -51,18 +51,23 @@ function resolve(current: GameState, card: Card): GameState {
   return resolveCardOption(current, card, "A", [], context).state;
 }
 
-test("advancing a situation lands delayed effects due at the new situation", () => {
+test("delayed effects land at the end of their due situation", () => {
   const card = cardAt("S1", 1, (candidate) => {
     candidate.options[0]!.delayed = [
       { after: 1, effects: { fan_sentiment: 5 } },
     ];
   });
 
-  const resolved = resolve(state, card);
-  assert.equal(resolved.situation, "S1");
-  const result = advanceSituation(resolved, system);
+  let current = resolve(state, card);
+  assert.equal(current.situation, "S1");
+  current = advanceSituation(current, batch, system).state;
+  assert.equal(current.situation, "S2");
+  assert.equal(current.meters.fan_sentiment, 70);
 
-  assert.equal(result.state.situation, "S2");
+  current = resolve(current, cardAt("S2", 1));
+  const result = advanceSituation(current, batch, system);
+
+  assert.equal(result.state.situation, "S3");
   assert.equal(result.state.phase, 1);
   assert.equal(result.state.meters.fan_sentiment, 75);
   assert.deepEqual(result.landed, ["DS1-A-1"]);
@@ -71,11 +76,11 @@ test("advancing a situation lands delayed effects due at the new situation", () 
   ]);
   assert.deepEqual(
     result.events.map((event) => event.type),
-    ["situation_advanced", "delayed_effect_landed", "meter_changed"],
+    ["delayed_effect_landed", "meter_changed", "situation_advanced"],
   );
 });
 
-test("a delay of three situations from S1 lands at S4", () => {
+test("a delay of three situations from S1 lands at the end of S4", () => {
   const s1 = cardAt("S1", 1, (candidate) => {
     candidate.options[0]!.delayed = [
       { after: 3, effects: { fan_sentiment: 5 } },
@@ -85,9 +90,9 @@ test("a delay of three situations from S1 lands at S4", () => {
   const s3 = cardAt("S3", 1);
 
   let current = resolve(state, s1);
-  current = advanceSituation(current, system).state;
+  current = advanceSituation(current, batch, system).state;
   current = resolve(current, s2);
-  current = advanceSituation(current, system).state;
+  current = advanceSituation(current, batch, system).state;
   current = resolve(current, s3);
 
   assert.equal(current.meters.fan_sentiment, 70);
@@ -100,13 +105,19 @@ test("a delay of three situations from S1 lands at S4", () => {
 
   const advanced = advancePhase(closed, batch, system);
   assert.equal(advanced.state.situation, "S4");
-  assert.equal(advanced.state.meters.fan_sentiment, 75);
-  assert.deepEqual(advanced.landed, ["DS1-A-1"]);
+  assert.equal(advanced.state.meters.fan_sentiment, 70);
+  assert.deepEqual(advanced.landed, []);
+
+  const s4 = resolve(advanced.state, cardAt("S4", 2));
+  const finished = advanceSituation(s4, batch, system);
+  assert.equal(finished.state.situation, "S5");
+  assert.equal(finished.state.meters.fan_sentiment, 75);
+  assert.deepEqual(finished.landed, ["DS1-A-1"]);
 });
 
 test("a situation cannot advance before its card is resolved", () => {
   assert.throws(
-    () => advanceSituation(state, system),
+    () => advanceSituation(state, batch, system),
     /S1 must be resolved/,
   );
 });
@@ -116,12 +127,12 @@ test("a situation cannot advance past the end of its phase", () => {
   const resolved = resolve(atSituation("S3"), card);
 
   assert.throws(
-    () => advanceSituation(resolved, system),
+    () => advanceSituation(resolved, batch, system),
     /close the phase before advancing/,
   );
 });
 
-test("advancing the phase lands delayed effects due at its first situation", () => {
+test("a phase-boundary delay waits for the end of its due situation", () => {
   const card = cardAt("S3", 1, (candidate) => {
     candidate.options[0]!.delayed = [
       { after: 1, effects: { fan_sentiment: 5 } },
@@ -133,11 +144,21 @@ test("advancing the phase lands delayed effects due at its first situation", () 
 
   assert.equal(advanced.state.phase, 2);
   assert.equal(advanced.state.situation, firstSituationOfPhase(2));
-  assert.equal(advanced.state.meters.fan_sentiment, 75);
-  assert.deepEqual(advanced.landed, ["DS3-A-1"]);
+  assert.equal(advanced.state.meters.fan_sentiment, 70);
+  assert.deepEqual(advanced.landed, []);
+
+  const s4 = resolve(advanced.state, cardAt("S4", 2));
+  const finished = advanceSituation(s4, batch, system);
+  assert.equal(finished.state.meters.fan_sentiment, 75);
+  assert.deepEqual(finished.landed, ["DS3-A-1"]);
   assert.deepEqual(
-    advanced.events.map((event) => event.type),
-    ["phase_advanced", "delayed_effect_landed", "meter_changed"],
+    finished.events.map((event) => event.type),
+    [
+      "delayed_effect_landed",
+      "meter_changed",
+      "league_half_resolved",
+      "situation_advanced",
+    ],
   );
 });
 
@@ -151,6 +172,10 @@ test("the phase trust cap resets before delayed trust lands", () => {
       },
     ];
   });
+  const s4Card = cardAt("S4", 2, (candidate) => {
+    candidate.options[0]!.effects = {};
+    candidate.options[0]!.trust = [];
+  });
 
   const capped: GameState = {
     ...atSituation("S3"),
@@ -163,8 +188,10 @@ test("the phase trust cap resets before delayed trust lands", () => {
   const resolved = resolve(capped, card);
   const closed = closePhase(resolved, batch, system).state;
   const advanced = advancePhase(closed, batch, system);
+  const s4 = resolve(advanced.state, s4Card);
+  const finished = advanceSituation(s4, batch, system);
 
-  const cell = advanced.state.trust.find(
+  const cell = finished.state.trust.find(
     (candidate) => candidate.from === "star" && candidate.to === "coach",
   );
   assert.equal(cell?.phaseDelta, 5);

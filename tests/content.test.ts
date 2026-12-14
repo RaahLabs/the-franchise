@@ -47,9 +47,22 @@ test("the sample batch validates and covers all six roles", () => {
   }
 });
 
-test("no card content is frozen yet, so the card folder is empty", () => {
+test("the production card folder holds S1-S3 and excludes the test-only S8 fixture", () => {
   assert.deepEqual(cardsResult.issues, []);
-  assert.equal(cardsResult.value.length, 0);
+  assert.deepEqual(
+    cardsResult.value.map((card) => card.id),
+    ["S1", "S2", "S3"],
+  );
+  assert.ok(cardsResult.value.every((card) => card.testOnly !== true));
+});
+
+test("the S8 fixture loads only when test-only cards are requested", async () => {
+  const withTestOnly = await loadCards({ includeTestOnly: true });
+  assert.deepEqual(withTestOnly.issues, []);
+  const s8 = withTestOnly.value.find((card) => card.id === "S8");
+  assert.ok(s8);
+  assert.equal(s8.testOnly, true);
+  assert.equal(s8.phase, 3);
 });
 
 test("semantic checks catch duplicate chairs and bad triggers", () => {

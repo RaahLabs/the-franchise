@@ -198,8 +198,8 @@ test("young-potential intel maps Medium to the mid band", () => {
     ...batch,
     scenario: { ...batch.scenario, youngPotential: "medium" as const },
   };
-  const high = buyScenarioIntel(state, "gm", highBatch, system);
-  const medium = buyScenarioIntel(state, "gm", mediumBatch, system);
+  const high = buyScenarioIntel(state, "gm", "youngPotential", highBatch, system);
+  const medium = buyScenarioIntel(state, "gm", "youngPotential", mediumBatch, system);
   assert.equal(high.answer.band, "high");
   assert.equal(medium.answer.band, "mid");
   assert.equal(medium.answer.detail, "Medium");

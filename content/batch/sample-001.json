@@ -32,10 +32,11 @@
   },
   "scenario": {
     "youngPotential": "high",
+    "benchQuality": "medium",
     "rivalAuctionCap": 31
   },
   "luck": {
-    "league": [0, 0, 0],
+    "league": [0, 0, 0, 0, 0, 0],
     "knockouts": [0, 0, 0]
   },
   "surfaces": {

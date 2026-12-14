@@ -5,12 +5,12 @@ import { missedPlayoffScore } from "../src/engine/trophy";
 
 const system = await loadSystemOrThrow();
 
-test("a missed playoff loses four points per win short of the cut", () => {
-  assert.equal(missedPlayoffScore(7, system), 36);
-  assert.equal(missedPlayoffScore(6, system), 32);
-  assert.equal(missedPlayoffScore(5, system), 28);
-  assert.equal(missedPlayoffScore(4, system), 24);
-  assert.equal(missedPlayoffScore(3, system), 20);
+test("a missed playoff loses four points per win short of seven", () => {
+  assert.equal(missedPlayoffScore(7, system), 40);
+  assert.equal(missedPlayoffScore(6, system), 36);
+  assert.equal(missedPlayoffScore(5, system), 32);
+  assert.equal(missedPlayoffScore(4, system), 28);
+  assert.equal(missedPlayoffScore(3, system), 24);
 });
 
 test("the missed-playoff score never falls below 20", () => {

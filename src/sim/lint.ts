@@ -1,10 +1,17 @@
-import { formatIssues, loadCards, loadRoles } from "../content/load";
+import { formatIssues, loadCards, loadRoles, loadSystem } from "../content/load";
 import { formatLintIssues, lintCards } from "../content/lint";
 
 async function main(): Promise<void> {
   const roles = await loadRoles();
   if (roles.issues.length > 0) {
     console.error(`Cannot lint cards until roles are valid:\n${formatIssues(roles.issues)}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  const system = await loadSystem();
+  if (system.issues.length > 0) {
+    console.error(`Cannot lint cards until system config is valid:\n${formatIssues(system.issues)}`);
     process.exitCode = 1;
     return;
   }
@@ -21,7 +28,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  const issues = lintCards(cards.value, roles.value);
+  const issues = lintCards(cards.value, roles.value, system.value);
   if (issues.length === 0) {
     console.log(`Linted ${cards.value.length} card(s): no issues.`);
     return;

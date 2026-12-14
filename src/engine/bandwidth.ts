@@ -47,6 +47,24 @@ export function spendBandwidth(
 }
 
 /**
+ * The chair's per-situation decision budget. Spread allows the same cap in
+ * every situation; Focus allows more in the named priority situation and much
+ * less in the other two. The cap applies to the chair's option plus add-ons.
+ */
+export function chairSituationCap(
+  state: GameState,
+  config: SystemConfig,
+): number {
+  if (state.dial === "spread") return config.bandwidth.spreadSituationMax;
+  if (state.focusSituation === null) {
+    throw new Error("Focus dial needs a priority situation");
+  }
+  return state.situation === state.focusSituation
+    ? config.bandwidth.focusPrioritySituationMax
+    : config.bandwidth.focusOtherSituationMax;
+}
+
+/**
  * Resets every player's bandwidth at the start of a phase. The chair receives
  * the chair allowance.
  */
