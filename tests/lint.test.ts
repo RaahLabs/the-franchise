@@ -118,6 +118,59 @@ test("orphan replies and outcomes are caught", () => {
   assert.ok(issues.some((issue) => issue.code === "orphan-outcome"));
 });
 
+test("conditional delayed branches are averaged with equal weights", () => {
+  const option = {
+    id: "B",
+    label: "Branch",
+    bandwidthCost: 0,
+    effects: { team_strength: 2, fan_sentiment: -1 },
+    delayed: [
+      {
+        after: 1,
+        when: { scenario: "benchQuality", equals: "high" },
+        effects: { team_strength: 8 },
+      },
+      {
+        after: 1,
+        when: { scenario: "benchQuality", equals: "medium" },
+        effects: { team_strength: -4 },
+      },
+    ],
+  };
+  const profile = cornerProfile(option);
+  assert.equal(profile.trophy, 2 + 2);
+  assert.equal(profile.revenue, -1);
+  assert.equal(profile.runway, 0);
+});
+
+test("OneOffCosts enter the Revenue corner, so cash in is a gain", () => {
+  const option = {
+    id: "C",
+    label: "Cash in",
+    bandwidthCost: 0,
+    effects: { fan_sentiment: 1, cohesion: -1 },
+    oneOffCost: -5,
+  };
+  assert.equal(cornerProfile(option).revenue, 1 + 5);
+});
+
+test("a capped auction averages its win and loss branches", () => {
+  const option = {
+    id: "D",
+    label: "Auction",
+    bandwidthCost: 1,
+    effects: { team_strength: 10 },
+    auction: {
+      kind: "cap" as const,
+      cap: 31,
+      loseEffects: { team_strength: 0, fan_sentiment: -2 },
+    },
+  };
+  const profile = cornerProfile(option);
+  assert.equal(profile.trophy, 5);
+  assert.equal(profile.revenue, -1);
+});
+
 test("formatLintIssues is readable", () => {
   const text = formatLintIssues(lintCard(noCost, roles));
   assert.match(text, /\[error\] S2\/A no-cost/);

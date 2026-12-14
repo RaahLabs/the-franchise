@@ -91,7 +91,7 @@ export function createInitialState(batch: BatchConfig, config: SystemConfig): Ga
   const ownerPromise = createCommitment(state, {
     from: "owner",
     to: "sponsor",
-    contentId: "promise:owner_face_season",
+    contentId: "owner_face_season",
     dueSituation: "S18",
     breakOnTags: ["change_face"],
     brokenTrust: [{ from: "sponsor", to: "owner", delta: -12 }],

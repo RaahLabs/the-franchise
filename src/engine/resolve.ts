@@ -81,6 +81,18 @@ function loadForFitness(fitness: number): StarLoad {
   return "rested";
 }
 
+/**
+ * The role that actually resolves the current card. S14 is the only recusal:
+ * when the Sponsor chairs phase 5, the GM decides that card.
+ */
+export function cardActor(state: GameState): RoleId {
+  if (state.situation === "S14" && state.flags.s14_decider) {
+    const decider = state.flags.s14_decider;
+    if (decider === "gm") return "gm";
+  }
+  return state.chair;
+}
+
 function trustCell(
   state: GameState,
   from: CardTrustDelta["from"],
@@ -203,11 +215,19 @@ function resolveOptionTrust(
   option: CardOption,
   chair: RoleId,
   target: RoleId | undefined,
+  config: SystemConfig,
 ): CardTrustDelta[] {
   const deltas: CardTrustDelta[] = [
     ...(option.trust ?? []),
     ...(option.target?.trust ?? []),
   ];
+  if (option.target?.blamePushed && target && target !== chair) {
+    deltas.push({
+      from: target,
+      to: chair,
+      delta: config.trust.deltas.blamePushed,
+    });
+  }
   if (option.target?.othersTrust && target) {
     for (const role of ROLE_IDS) {
       if (role === chair || role === target) continue;
@@ -338,7 +358,7 @@ function scheduleDelayed(
       id,
       dueSituation: due,
       sourceCard: card.id,
-      effects: { ...delayed.effects },
+      effects: variantBlock({ ...delayed.effects }, card),
       ...(trust.length > 0 ? { trust } : {}),
       ...(delayed.note ? { note: delayed.note } : {}),
       ...(delayed.whenState ? { whenState: delayed.whenState } : {}),
@@ -389,7 +409,7 @@ export function resolveCardOption(
 
   const option = card.options.find((candidate) => candidate.id === optionId);
   if (!option) throw new Error(`Card ${card.id} has no option ${optionId}`);
-  if (!optionAvailable(option, state, state.chair, targetRoleId)) {
+  if (!optionAvailable(option, state, cardActor(state), targetRoleId)) {
     throw new Error(`Option ${optionId} is not available to this chair`);
   }
 
@@ -404,7 +424,7 @@ export function resolveCardOption(
         `Option ${option.id} cannot name ${targetRoleId} as ${target.label}`,
       );
     }
-    if (target.excludeChair !== false && targetRoleId === state.chair) {
+    if (target.excludeChair !== false && targetRoleId === cardActor(state)) {
       throw new Error(`The chair cannot be the ${target.label}`);
     }
     pickedTarget = targetRoleId;
@@ -470,7 +490,7 @@ export function resolveCardOption(
 
   events.push({
     type: "option_selected",
-    actor: state.chair,
+    actor: cardActor(state),
     payload: {
       cardId: card.id,
       optionId: option.id,
@@ -485,11 +505,11 @@ export function resolveCardOption(
 
   events.push({
     type: "goal_tagged",
-    actor: state.chair,
+    actor: cardActor(state),
     payload: {
       cardId: card.id,
       optionId: option.id,
-      tag: goalTagFor(option, card, state.chair),
+      tag: goalTagFor(option, card, cardActor(state)),
       serves: option.serves ?? [],
     },
   });
@@ -497,7 +517,7 @@ export function resolveCardOption(
   if (cost > 0) {
     const paid = spendBandwidth(
       state,
-      state.chair,
+      cardActor(state),
       cost,
       `option:${card.id}/${option.id}`,
     );
@@ -576,7 +596,7 @@ export function resolveCardOption(
   }
   const face = option.face ?? nextState.face;
   let trustDeltas: CardTrustDelta[] = [
-    ...resolveOptionTrust(option, state.chair, pickedTarget),
+    ...resolveOptionTrust(option, cardActor(state), pickedTarget, context.config),
     ...addons.flatMap((addon) => addon.trust ?? []),
   ].filter((delta) => trustApplies(delta, starLoad, face));
 
@@ -654,7 +674,7 @@ export function resolveCardOption(
 
     working.events.push({
       type: "auction_resolved",
-      actor: state.chair,
+      actor: cardActor(state),
       payload: {
         cardId: card.id,
         optionId: option.id,
@@ -689,7 +709,7 @@ export function resolveCardOption(
     }
     working.events.push({
       type: "auction_walked_away",
-      actor: state.chair,
+      actor: cardActor(state),
       payload: { cardId: card.id, purse, depth },
     });
     flags = { ...flags, auction_won: false, auction_price: 0 };
@@ -719,7 +739,7 @@ export function resolveCardOption(
   const trustBundle = applyTrustBundle(
     working.trust,
     trustDeltas,
-    state.chair,
+    cardActor(state),
     context.config,
     `${card.id}/${option.id}`,
     pickedTarget,
@@ -729,7 +749,7 @@ export function resolveCardOption(
   for (const change of trustBundle.changes) {
     working.events.push({
       type: "trust_changed",
-      actor: state.chair,
+      actor: cardActor(state),
       payload: {
         from: change.from,
         to: change.to,
@@ -745,7 +765,7 @@ export function resolveCardOption(
   scheduleDelayed(
     option,
     card,
-    state.chair,
+    cardActor(state),
     starLoad,
     face,
     context.batch,
@@ -772,7 +792,12 @@ export function resolveCardOption(
     resolvedCards: [...nextState.resolvedCards, card.id],
     cardChoices: [
       ...nextState.cardChoices,
-      { cardId: card.id, optionId: option.id, addonIds: [...addonIds] },
+      {
+        cardId: card.id,
+        optionId: option.id,
+        addonIds: [...addonIds],
+        ...(Object.keys(logTags).length > 0 ? { logTags } : {}),
+      },
     ],
   };
 
@@ -781,7 +806,7 @@ export function resolveCardOption(
 
   for (const resolution of breakCommitmentsByContent(
     effectsState,
-    state.chair,
+    cardActor(state),
     option.breakCommitments ?? [],
     context.config,
   )) {
@@ -799,9 +824,9 @@ export function resolveCardOption(
     const promise = createCommitment(effectsState, {
       from:
         promiseTag.from === undefined || promiseTag.from === "chair"
-          ? state.chair
+          ? cardActor(state)
           : promiseTag.from,
-      to: promiseTag.to === "chair" ? state.chair : promiseTag.to,
+      to: promiseTag.to === "chair" ? cardActor(state) : promiseTag.to,
       contentId: promiseTag.contentId,
       dueSituation: promiseTag.dueSituation,
       optionId: option.id,
@@ -815,7 +840,7 @@ export function resolveCardOption(
 
   const brokenPromiseTags = checkPromiseTagBreaks(
     effectsState,
-    state.chair,
+    cardActor(state),
     logTags,
     context.config,
   );
@@ -826,7 +851,7 @@ export function resolveCardOption(
 
   const samples = [
     ...(option.sampling ?? []).map((tag) => ({
-      player: state.chair,
+      player: cardActor(state),
       cardId: card.id,
       situation: card.id,
       tag,
@@ -834,7 +859,7 @@ export function resolveCardOption(
     })),
     ...addons.flatMap((addon) =>
       (addon.sampling ?? []).map((tag) => ({
-        player: state.chair,
+        player: cardActor(state),
         cardId: card.id,
         situation: card.id,
         tag,
@@ -851,7 +876,7 @@ export function resolveCardOption(
   ];
   const triggerResult = recordTriggerSatisfactions(
     effectsState,
-    state.chair,
+    cardActor(state),
     satisfies,
     context.batch,
     context.roles,
@@ -887,7 +912,7 @@ export function resolveCardOption(
   if (sampled.added.length > 0) {
     finalEvents.push({
       type: "samples_recorded",
-      actor: state.chair,
+      actor: cardActor(state),
       payload: {
         cardId: card.id,
         count: sampled.added.length,
@@ -992,7 +1017,7 @@ export function resolveCardReply(
   if (!choice) {
     throw new Error(`Reply ${reply.role} has no choice ${choiceId}`);
   }
-  if (!replyChoiceAvailable(choice, state, state.chair)) {
+  if (!replyChoiceAvailable(choice, state, cardActor(state))) {
     throw new Error(`Reply choice ${choiceId} is not available to ${role}`);
   }
 
@@ -1004,7 +1029,7 @@ export function resolveCardReply(
   const trustBundle = applyTrustBundle(
     state.trust,
     choice.trust ?? [],
-    state.chair,
+    cardActor(state),
     config,
     `${card.id}/${optionId}/reply:${role}/${choiceId}`,
   );
@@ -1079,7 +1104,7 @@ export function resolveCardReply(
   const trustSetEvents: NewEngineEvent[] = [];
   for (const set of choice.trustSet ?? []) {
     const resolveRef = (ref: CardTrustSet["from"]): RoleId => {
-      if (ref === "chair") return state.chair;
+      if (ref === "chair") return cardActor(state);
       if (ref === "target") {
         throw new Error("A reply trustSet cannot use a target ref");
       }
@@ -1106,10 +1131,39 @@ export function resolveCardReply(
 
   let flags = { ...state.flags, ...(choice.setFlags ?? {}) };
   for (const flag of choice.clearFlags ?? []) delete flags[flag];
+  if (choice.tag === "star_exit") flags = { ...flags, star_exit: true };
+
+  // S18 Star exit: leaving halves the gains the chosen option paid out.
+  let replyMeters = bundle.meters;
+  const halveChanges: MeterChange[] = [];
+  if (choice.halveChosenOptionGains && choice.halveChosenOptionGains.length > 0) {
+    const chosenOption = card.options.find(
+      (candidate) => candidate.id === optionId,
+    );
+    for (const meter of choice.halveChosenOptionGains) {
+      const gain = chosenOption?.effects[meter] ?? 0;
+      if (gain <= 0) continue;
+      const halved = applySetupDelta(replyMeters, meter, -(gain / 2), config);
+      replyMeters = halved.meters;
+      if (!halved.change) continue;
+      halveChanges.push(halved.change);
+      events.push({
+        type: "meter_changed",
+        actor: role,
+        payload: {
+          meter: halved.change.meter,
+          before: halved.change.before,
+          delta: halved.change.delta,
+          after: halved.change.after,
+          source: `${card.id}/reply:${role}/${choiceId}/halve`,
+        },
+      });
+    }
+  }
 
   let repliedState: GameState = {
     ...state,
-    meters: bundle.meters,
+    meters: replyMeters,
     trust: replyTrust,
     flags,
     oneOffCosts: state.oneOffCosts + (choice.oneOffCost ?? 0),
@@ -1150,7 +1204,7 @@ export function resolveCardReply(
           ? role
           : choice.promise.from,
       to:
-        choice.promise.to === "chair" ? state.chair : choice.promise.to,
+        choice.promise.to === "chair" ? cardActor(state) : choice.promise.to,
       contentId: choice.promise.contentId,
       dueSituation: choice.promise.dueSituation,
       optionId,
@@ -1201,7 +1255,7 @@ export function resolveCardReply(
     const comboTrust = applyTrustBundle(
       repliedState.trust,
       combo.trust ?? [],
-      state.chair,
+      cardActor(state),
       config,
       `${card.id}/combo:${index + 1}`,
     );
@@ -1255,7 +1309,7 @@ export function resolveCardReply(
   return {
     state: repliedState,
     events,
-    changes: [...bundle.changes, ...comboChanges],
+    changes: [...bundle.changes, ...halveChanges, ...comboChanges],
     trustChanges: [
       ...trustBundle.changes,
       ...comboTrustChanges,

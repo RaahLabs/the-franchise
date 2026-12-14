@@ -45,6 +45,8 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `knockout.ts` — knockout result arithmetic and the Q7 bracket path.
 - `trophy.ts` — Q7 missed-playoff score; bracket exit scores still pending.
 - `scorecard.ts` — four corners, KPI term evaluation, role KPIs.
+- `report.ts` — post-completion report datasets: 12 spectra, scoreboard, turning points, reveal, polls, trust moves, routes, commitments, claims and ideas.
+- `conflict.ts` — Content Pack 1 agenda tilts, the 15-pair tilt score and the 729-combination Hot/Standard split.
 - `projection.ts` — per-role safe views and the facilitator view.
 - `card-projection.ts` — participant and facilitator card views with effects and private inserts stripped.
 - `lifelines.ts` — trust-trigger progress, lifeline openings and reveal choices.
@@ -63,7 +65,7 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `events.ts` — append-only event helpers.
 - `replay.ts` — state and log hashes.
 
-Still to add: the unified action reducer and per-situation turn order (L3), the idea slot and bandwidth dial (both proposed), the lifeline reward flow (Q8), the knockout-to-trophy exit mapping and phase-close wiring (Q7), card-variant selection and restate input (Q1/Q2), and the session/server layer.
+Still to add: S4–S18 authored content, the browser PPTX/PDF renderers and facilitator review, the findings library text, the facilitator guide, and the session/server layer.
 
 ### `src/session`
 

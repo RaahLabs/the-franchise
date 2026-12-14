@@ -466,10 +466,185 @@ export function breakCommitmentsByContent(
 }
 
 /**
- * Promise tags are checked against the maker's own later actions. If an
- * option or reply carries a tag named by an open promise, the promise breaks
- * immediately with the standard broken-promise trust penalty.
+ * S18 promise ledger. The chair is judged on the S18 option it picked; every
+ * other maker is judged on its own S18 reply. `face_*` promises expect
+ * `keep_star`, `young_*` expect `change_face`, and `sell_star` expects
+ * `sell_star`. A promisee's "oppose publicly" reply breaks the maker's
+ * promise when the chair picked the option that fulfils it. A breach costs
+ * the promisee's trust in the maker by 12.
  */
+export interface PromiseLedgerResult {
+  state: GameState;
+  events: NewEngineEvent[];
+}
+
+export function settlePromiseLedger(
+  state: GameState,
+  config: SystemConfig,
+): PromiseLedgerResult {
+  if (state.flags.promise_ledger_settled === true) return { state, events: [] };
+  const choice = state.cardChoices.find((record) => record.cardId === "S18");
+  const chairTags = new Set(Object.values(choice?.logTags ?? {}));
+  const expectation = (contentId: string): string | null => {
+    if (
+      contentId === "owner_face_season" ||
+      contentId.startsWith("face_star")
+    ) {
+      return "keep_star";
+    }
+    if (contentId.startsWith("young_")) return "change_face";
+    if (contentId === "sell_star") return "sell_star";
+    return null;
+  };
+  const familyTags = new Set(["keep_star", "change_face", "sell_star"]);
+
+  let current = state;
+  const resolutions: CommitmentResolution[] = [];
+  const open = state.commitments.filter(
+    (commitment) => commitment.status === "open",
+  );
+
+  for (const commitment of open) {
+    const expected = expectation(commitment.contentId);
+    if (!expected) continue;
+
+    const actionTags =
+      commitment.from === state.chair
+        ? chairTags
+        : new Set<string>([
+            ...Object.values(
+              state.replyChoices.find(
+                (record) =>
+                  record.cardId === "S18" && record.role === commitment.from,
+              )?.logTags ?? {},
+            ),
+            ...(() => {
+              const tag = state.replyChoices.find(
+                (record) =>
+                  record.cardId === "S18" && record.role === commitment.from,
+              )?.tag;
+              return tag ? [tag] : [];
+            })(),
+          ]);
+
+    let broken = false;
+    if (commitment.from === state.chair) {
+      broken = [...actionTags].some(
+        (tag) => familyTags.has(tag) && tag !== expected,
+      );
+    } else {
+      broken =
+        actionTags.has("public_oppose") && chairTags.has(expected);
+    }
+
+    if (broken) {
+      const staged: GameState = {
+        ...current,
+        commitments: current.commitments.map((candidate) =>
+          candidate.id === commitment.id
+            ? {
+                ...candidate,
+                brokenTrust: [
+                  { from: candidate.to, to: candidate.from, delta: -12 },
+                ],
+                brokenOneOffCost: 0,
+              }
+            : candidate,
+        ),
+      };
+      const result = resolveCommitmentInternal(
+        staged,
+        commitment.id,
+        "broken",
+        config,
+        true,
+      );
+      current = result.state;
+      resolutions.push(result);
+    } else if (
+      commitment.from !== state.chair &&
+      state.replyChoices.some(
+        (record) =>
+          record.cardId === "S18" && record.role === commitment.from,
+      ) &&
+      !actionTags.has("public_oppose")
+    ) {
+      // A reply that does not oppose the fulfilling option keeps the promise
+      // without the standard kept-promise trust nudge.
+      const resolved: Commitment = { ...commitment, status: "kept" };
+      current = {
+        ...current,
+        commitments: current.commitments.map((candidate) =>
+          candidate.id === commitment.id ? resolved : candidate,
+        ),
+      };
+      resolutions.push({
+        state: current,
+        commitment: resolved,
+        events: [
+          {
+            type: "commitment_kept",
+            actor: "system",
+            payload: {
+              commitmentId: commitment.id,
+              contentId: commitment.contentId,
+              source: "promise_ledger",
+            },
+          },
+        ],
+      });
+    } else if (
+      commitment.from === state.chair &&
+      !broken &&
+      choice !== undefined
+    ) {
+      const resolved: Commitment = { ...commitment, status: "kept" };
+      current = {
+        ...current,
+        commitments: current.commitments.map((candidate) =>
+          candidate.id === commitment.id ? resolved : candidate,
+        ),
+      };
+      resolutions.push({
+        state: current,
+        commitment: resolved,
+        events: [
+          {
+            type: "commitment_kept",
+            actor: "system",
+            payload: {
+              commitmentId: commitment.id,
+              contentId: commitment.contentId,
+              source: "promise_ledger",
+            },
+          },
+        ],
+      });
+    }
+  }
+
+  if (resolutions.length === 0) return { state, events: [] };
+  return {
+    state: {
+      ...current,
+      flags: { ...current.flags, promise_ledger_settled: true },
+    },
+    events: [
+      {
+        type: "promise_ledger_settled",
+        actor: "system",
+        payload: {
+          checked: resolutions.length,
+          broken: resolutions.filter(
+            (resolution) => resolution.commitment.status === "broken",
+          ).length,
+        },
+      },
+      ...resolutions.flatMap((resolution) => resolution.events),
+    ],
+  };
+}
+
 export function checkPromiseTagBreaks(
   state: GameState,
   actor: RoleId,

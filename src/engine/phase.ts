@@ -1,6 +1,6 @@
 import { applyMeterDelta, bandOf } from "./bands";
 import { resetBandwidth } from "./bandwidth";
-import { createCommitment } from "./commitments";
+import { createCommitment, settlePromiseLedger } from "./commitments";
 import { landDelayedEffects } from "./delayed";
 import type { NewEngineEvent } from "./events";
 import { qualificationPath, resolveLeagueHalf } from "./league";
@@ -266,13 +266,7 @@ export function prepareSituation(
         source: "config",
         bypassPhaseLimit: true,
       });
-      next = {
-        ...created.state,
-        flags: {
-          ...created.state.flags,
-          s14_decider: state.chair === "sponsor" ? "gm" : state.chair,
-        },
-      };
+      next = created.state;
       working.events.push(created.event);
       if (state.chair === "sponsor") {
         working.events.push({
@@ -282,6 +276,13 @@ export function prepareSituation(
         });
       }
     }
+    next = {
+      ...next,
+      flags: {
+        ...next.flags,
+        s14_decider: state.chair === "sponsor" ? "gm" : state.chair,
+      },
+    };
   }
 
   return {
@@ -324,6 +325,12 @@ export function finishSituation(
   const changes: MeterChange[] = [...landing.changes];
 
   let knockout = next.knockout ?? emptyKnockout();
+
+  if (next.situation === "S18") {
+    const ledger = settlePromiseLedger(next, config);
+    next = ledger.state;
+    events.push(...ledger.events);
+  }
 
   // The first half of a league block resolves right after the first
   // situation of the phase, using the Strength reached by that card.

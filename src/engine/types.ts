@@ -484,6 +484,8 @@ export interface CardChoice {
   cardId: string;
   optionId: string;
   addonIds: string[];
+  /** Tags written by the option, kept for the S18 promise ledger. */
+  logTags?: Record<string, string>;
 }
 
 export interface KpiSnapshot {
@@ -701,6 +703,8 @@ export interface CardOptionTarget {
   effects?: Partial<Meters>;
   /** Additional effects keyed by the chosen role. */
   effectsWhenTarget?: Partial<Record<RoleId, Partial<Meters>>>;
+  /** Apply the configured blame-pushed trust delta to the named role. */
+  blamePushed?: boolean;
   logTag?: string;
 }
 
@@ -791,6 +795,8 @@ export interface CardReplyChoice {
   };
   /** Hide the choice unless a state flag has the given value (Star exit). */
   requiresFlag?: { flag: string; equals?: string | number | boolean };
+  /** Halve the chosen option's gains on these meters (S18 Star exit). */
+  halveChosenOptionGains?: MeterId[];
   /** Flags written when the reply resolves. */
   setFlags?: Record<string, string | number | boolean>;
   /** Flags removed when the reply resolves. */
@@ -874,6 +880,8 @@ export interface CardVariant {
   sponsorRelationshipMultiplier?: number;
   /** S15 order variant: remove options before the card is shown. */
   removeOptions?: string[];
+  /** S9 exit notice: replace one option with its alternate wording and numbers. */
+  replaceOptions?: Record<string, CardOption>;
 }
 
 export interface CardClaim {

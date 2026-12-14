@@ -270,6 +270,7 @@
           "propertyNames": { "$ref": "#/definitions/roleId" },
           "additionalProperties": { "$ref": "#/definitions/effects" }
         },
+        "blamePushed": { "type": "boolean" },
         "logTag": { "type": "string", "minLength": 1 }
       }
     },
@@ -358,6 +359,10 @@
         "oneOffCost": { "type": "number" },
         "requiresTrust": { "$ref": "#/definitions/requiresTrust" },
         "requiresFlag": { "$ref": "#/definitions/requiresFlag" },
+        "halveChosenOptionGains": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/meterId" }
+        },
         "setFlags": { "$ref": "#/definitions/flagMap" },
         "clearFlags": { "type": "array", "items": { "type": "string", "minLength": 1 } }
       }
@@ -502,7 +507,11 @@
         "ignoreStrength": { "type": "boolean" },
         "cohesionNegativeMultiplier": { "type": "number", "exclusiveMinimum": 0 },
         "sponsorRelationshipMultiplier": { "type": "number", "exclusiveMinimum": 0 },
-        "removeOptions": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+        "removeOptions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "replaceOptions": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/definitions/option" }
+        }
       }
     },
     "outcomeSet": {

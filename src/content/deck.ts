@@ -199,7 +199,9 @@ export function applyCardVariant(card: Card, state: GameState): Card {
 
   const options = card.options
     .filter((option) => !(variant.removeOptions ?? []).includes(option.id))
-    .map((option) => mergeOption(option, variant));
+    .map((option) =>
+      variant.replaceOptions?.[option.id] ?? mergeOption(option, variant),
+    );
   const addonSource = variant.addons ?? card.addons;
   const addons = addonSource?.map((addon) => mergeAddon(addon, variant));
 

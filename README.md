@@ -6,9 +6,9 @@ The design brief is the single source of truth: [`docs/design-brief-v0.2.md`](do
 
 ## Status
 
-M0 core is in place. The current slice is the deterministic core: content schema and loader, role definitions, state model, meter/trust/revenue/scorecard maths, seeded RNG, append-only event log, replay hashes, a content linter and tests.
+M0 core is in place. The current slice is the deterministic core plus the Phase 3–6 engine scaffolding: content schema and loader, role definitions, state model, meter/trust/revenue/scorecard maths, seeded RNG, append-only event log, replay hashes, a content linter, idea menus, claims, card variants and report datasets.
 
-Card prose and card effects for S1–S3/S8 are intentionally **not frozen** until the remaining design details in [`docs/open-questions.md`](docs/open-questions.md) are agreed. The card folder is empty; only linter fixtures exist. Q1–Q8 are answered in principle (D34); the detailed numbers, menus and bracket mapping are still pending, so cards stay draft.
+Card prose and card effects for S1–S3/S8 are intentionally **not frozen** until the remaining design details in [`docs/open-questions.md`](docs/open-questions.md) are agreed. S1–S3 and the S8 test fixture are in `content/cards`; S4–S18 wait for their source packs and will not get placeholder cards.
 
 What already works:
 
@@ -24,13 +24,16 @@ What already works:
 - a situation advance moves S1→S2 inside a phase and lands delayed effects as the new situation starts; crossing a phase boundary requires close then advance;
 - a bot simulator plays all 18 situations with four scripted strategies, records its actions, and replays the run to identical state and event hashes; runs can be saved to a JSON action record and replayed later; `npm run sim` prints the four-corner scorecard once a complete deck exists;
 - a balance sweep plays each strategy over consecutive seeds and reports path counts plus the range and mean of league wins, the four corners, every meter and every role KPI; `--verify` replays each run before aggregating; `npm run balance -- --fixture` exercises it today;
-- the commitment ledger logs promises as content ids, resolves kept/broken/renegotiated with the trust rules, and shows each promise only to its two sides;
+- the commitment ledger logs promises as content ids, resolves kept/broken/renegotiated with the trust rules, shows each promise only to its two sides, and settles the S18 promise ledger (including silent breaches and discovery);
 - lifelines can reveal the target's true agenda, private fact or computed trust order; the earner sees the reveal and the target is told what was revealed and to whom;
-- the content linter catches no-cost options, likely dominance, circuit-breaker moves above ±15, phase mismatches, unknown triggers, missing restate steps and orphan replies/outcomes;
+- the Phase 3–6 scaffolding covers idea pitch/back/decline/defer, free claim menus with logged truth, target sub-menus with blame, card variants by record/path/result/injury/captain/agenda/trust, S9 escalation, S10 injury target, S14 disclosure commitment and GM recusal, S15 order removal, S16 Final/aftermath, Star exit and the S18 promise ledger;
+- the content linter catches no-cost options, likely dominance, circuit-breaker moves above ±15, phase mismatches, unknown triggers, missing restate steps and orphan replies/outcomes, and averages hidden-parameter branches for dominance checks;
+- Content Pack 1 agenda tilts replace the clash matrix: 729 combinations are scored from the 15 role pairs and the top third are tagged Hot;
+- the post-completion report dataset derives twelve spectra, the team view, scoreboard, eight turning points, reveal, polls, trust moves, routes, commitments, claims and ideas from state and the event log; the participant slice selects three moments in different spectra and the two most mixed reflection rows;
 - a scripted two-phase integration slice (intel, whisper, poll, S1→S2→S3 with a delayed landing, card resolution, phase close/advance) replays to identical state and event hashes;
 - the S2 auction formulas are in place: top-up is gated below a 32 purse, walk-away depth is 0.15 × unspent purse, and the top-up costs 0.5 Profit per unit used;
-- a missed playoff scores 40 minus 4 per missing win, floored at 20, in both the scorecard and the `trophyToDate` written at the phase-4 close; the knockout bracket is implemented as a pure path function but its exits are not scored yet (Q7);
-- 198 tests pass with `npm test`.
+- a missed playoff scores 40 minus 4 per missing win, floored at 20, in both the scorecard and the `trophyToDate` written at the phase-4 close; the knockout bracket is implemented, and the Final's Champion/Runner-up exit scores feed the trophy corner;
+- 227 tests pass with `npm test`.
 
 See [`docs/architecture.md`](docs/architecture.md) for the module map, [`docs/decisions.md`](docs/decisions.md) for decisions and provisional calls, [`docs/card-authoring.md`](docs/card-authoring.md) for the card workflow and [`docs/wireframes.md`](docs/wireframes.md) for the first screen proposal.
 

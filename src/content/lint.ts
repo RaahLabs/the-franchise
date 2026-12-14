@@ -38,17 +38,41 @@ function sumEffects(
   return total;
 }
 
+function averageBlocks(
+  blocks: readonly Partial<Record<MeterId, number>>[],
+): Partial<Record<MeterId, number>> {
+  if (blocks.length === 0) return {};
+  const total = sumEffects(blocks);
+  const averaged: Partial<Record<MeterId, number>> = {};
+  for (const meter of METER_IDS) {
+    const value = total[meter];
+    if (value === undefined) continue;
+    averaged[meter] = value / blocks.length;
+  }
+  return averaged;
+}
+
 function combinedEffects(option: CardOption): Partial<Record<MeterId, number>> {
-  // Conditional delayed payoffs are not part of the guaranteed static
-  // profile: S1 B can pay +8 or +1 depending on Young Potential. A capped
-  // auction shows both its win bundle and its loss bundle here because which
-  // one lands depends on the hidden rival cap.
+  // Hidden-parameter branches are averaged with equal weights. A capped
+  // auction has two branches: win with the option's own bundle, lose with
+  // the printed loss bundle. Unconditional delayed payoffs are guaranteed.
+  const base = option.auction?.kind === "cap"
+    ? averageBlocks([option.effects, option.auction.loseEffects])
+    : option.effects;
+  const unconditional = (option.delayed ?? []).filter(
+    (delayed) => delayed.when === undefined && delayed.whenState === undefined,
+  );
+  const conditional = new Map<number, Partial<Record<MeterId, number>>[]>();
+  for (const delayed of option.delayed ?? []) {
+    if (delayed.when === undefined && delayed.whenState === undefined) continue;
+    const group = conditional.get(delayed.after) ?? [];
+    group.push(delayed.effects);
+    conditional.set(delayed.after, group);
+  }
   return sumEffects([
-    option.effects,
-    ...(option.delayed ?? [])
-      .filter((delayed) => delayed.when === undefined)
-      .map((delayed) => delayed.effects),
-    ...(option.auction?.kind === "cap" ? [option.auction.loseEffects] : []),
+    base,
+    ...unconditional.map((delayed) => delayed.effects),
+    ...[...conditional.values()].map((group) => averageBlocks(group)),
   ]);
 }
 
@@ -76,27 +100,82 @@ function circuitBreakerMeter(
   return null;
 }
 
+function trustSum(deltas: readonly { delta: number }[] | undefined): number {
+  return (deltas ?? []).reduce((sum, delta) => sum + delta.delta, 0);
+}
+
 function combinedTrust(option: CardOption): number {
-  const immediate = (option.trust ?? []).reduce((sum, delta) => sum + delta.delta, 0);
-  const delayed = (option.delayed ?? []).flatMap((effect) => effect.trust ?? []);
-  const auctionLoss =
+  const base = trustSum(option.trust);
+  const auction =
     option.auction?.kind === "cap"
-      ? (option.auction.loseTrust ?? []).reduce(
-          (sum, delta) => sum + delta.delta,
-          0,
-        )
-      : 0;
-  return (
-    immediate +
-    delayed.reduce((sum, delta) => sum + delta.delta, 0) +
-    auctionLoss
-  );
+      ? (base + trustSum(option.auction.loseTrust)) / 2
+      : base;
+
+  let total = auction;
+  const conditional = new Map<number, number[]>();
+  for (const delayed of option.delayed ?? []) {
+    const trust = trustSum(delayed.trust);
+    if (delayed.when === undefined && delayed.whenState === undefined) {
+      total += trust;
+      continue;
+    }
+    const group = conditional.get(delayed.after) ?? [];
+    group.push(trust);
+    conditional.set(delayed.after, group);
+  }
+  for (const group of conditional.values()) {
+    total += group.reduce((sum, value) => sum + value, 0) / group.length;
+  }
+  return total;
 }
 
 /**
  * Maps a card option's static effects onto the four corners. Delayed effects
  * are included because they are still part of the option's trade-off.
  */
+function immediateEffects(
+  option: CardOption,
+): Partial<Record<MeterId, number>> {
+  // The no-gain/no-cost gate reads the guaranteed branch only. Conditional
+  // delayed payoffs are future possibilities and cannot remove a cost that
+  // is paid when the option resolves. A capped auction still averages its
+  // two hidden branches because exactly one of them lands immediately.
+  const base =
+    option.auction?.kind === "cap"
+      ? averageBlocks([option.effects, option.auction.loseEffects])
+      : option.effects;
+  return sumEffects([
+    base,
+    ...(option.delayed ?? [])
+      .filter((delayed) => delayed.when === undefined && delayed.whenState === undefined)
+      .map((delayed) => delayed.effects),
+  ]);
+}
+
+function immediateProfile(
+  option: CardOption,
+  config?: SystemConfig,
+): CornerProfile {
+  const effects = immediateEffects(option);
+  const spend = config ? spendEffects(option, config) : { strength: 0, profit: 0 };
+  return {
+    trophy: (effects.team_strength ?? 0) + spend.strength,
+    revenue:
+      (effects.star_brand ?? 0) +
+      (effects.new_era_brand ?? 0) +
+      (effects.fan_sentiment ?? 0) +
+      (effects.sponsor_relationship ?? 0) -
+      (effects.media_heat ?? 0) -
+      (option.oneOffCost ?? 0) +
+      spend.profit,
+    runway:
+      (effects.new_era_brand ?? 0) +
+      (effects.young_selection_odds ?? 0) +
+      (effects.cohesion ?? 0),
+    people: combinedTrust(option),
+  };
+}
+
 export function cornerProfile(
   option: CardOption,
   config?: SystemConfig,
@@ -110,7 +189,8 @@ export function cornerProfile(
       (effects.new_era_brand ?? 0) +
       (effects.fan_sentiment ?? 0) +
       (effects.sponsor_relationship ?? 0) -
-      (effects.media_heat ?? 0) +
+      (effects.media_heat ?? 0) -
+      (option.oneOffCost ?? 0) +
       spend.profit,
     runway:
       (effects.new_era_brand ?? 0) +
@@ -172,7 +252,7 @@ export function lintCard(
     }
     optionIds.add(option.id);
 
-    const profile = cornerProfile(option, config);
+    const profile = immediateProfile(option, config);
     const values = Object.entries(profile) as [Corner, number][];
     const gains = values.filter(([, value]) => value > 0);
     const costs = values.filter(([, value]) => value < 0);
