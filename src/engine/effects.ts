@@ -147,9 +147,18 @@ export function applyTrustBundle(
   chair: RoleId,
   config: SystemConfig,
   source: string,
+  target?: RoleId,
 ): TrustBundleResult {
-  const resolve = (ref: RoleId | "chair"): RoleId =>
-    ref === "chair" ? chair : ref;
+  const resolve = (ref: CardTrustDelta["from"]): RoleId => {
+    if (ref === "chair") return chair;
+    if (ref === "target") {
+      if (!target) {
+        throw new Error(`Trust delta uses "target" but the option named no target (${source})`);
+      }
+      return target;
+    }
+    return ref;
+  };
 
   const aggregated: { from: RoleId; to: RoleId; delta: number }[] = [];
   for (const delta of deltas) {

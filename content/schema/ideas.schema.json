@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ideas.schema.json",
+  "title": "Idea menus",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "menus"],
+  "definitions": {
+    "meterId": {
+      "enum": [
+        "team_strength",
+        "cohesion",
+        "fan_sentiment",
+        "star_brand",
+        "new_era_brand",
+        "sponsor_relationship",
+        "media_heat",
+        "star_fitness",
+        "young_selection_odds"
+      ]
+    },
+    "effects": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/definitions/meterId" },
+      "additionalProperties": { "type": "number" }
+    },
+    "idea": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "kind", "effects"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^P[1-6]-[1-4]$" },
+        "label": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["proven", "new"] },
+        "effects": { "$ref": "#/definitions/effects" },
+        "notes": { "type": "string" }
+      }
+    },
+    "menu": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["phase", "ideas"],
+      "properties": {
+        "phase": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "ideas": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": { "$ref": "#/definitions/idea" }
+        }
+      }
+    }
+  },
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "menus": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": { "$ref": "#/definitions/menu" }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { createCommitment } from "./commitments";
 import { createTrustMatrix } from "./trust";
 import {
   METER_IDS,
@@ -9,9 +10,16 @@ import {
   type SystemConfig,
 } from "./types";
 
-export function startingMeters(config: SystemConfig): Meters {
+export function startingMeters(
+  config: SystemConfig,
+  batch?: BatchConfig,
+): Meters {
   const meters = {} as Meters;
   for (const meter of METER_IDS) meters[meter] = config.meters[meter].start;
+  if (batch) {
+    meters.star_fitness =
+      config.couplings.starFitnessStarts[batch.scenario.starFitness];
+  }
   return meters;
 }
 
@@ -23,7 +31,7 @@ export function createInitialState(batch: BatchConfig, config: SystemConfig): Ga
   for (const role of ROLE_IDS) bandwidth[role] = config.bandwidth.perPhase;
   bandwidth[chair] = config.bandwidth.chairPerPhase;
 
-  return {
+  const state: GameState = {
     schemaVersion: 1,
     batchId: batch.id,
     seed: batch.seed,
@@ -43,7 +51,7 @@ export function createInitialState(batch: BatchConfig, config: SystemConfig): Ga
     topUpProfitRate: config.auction.topUpProfitCostPerUnit,
     dial: "spread",
     focusSituation: null,
-    meters: startingMeters(config),
+    meters: startingMeters(config, batch),
     trust: createTrustMatrix(config),
     bandwidth,
     commitments: [],
@@ -54,6 +62,8 @@ export function createInitialState(batch: BatchConfig, config: SystemConfig): Ga
     pollAnswers: [],
     intelPurchases: [],
     consults: [],
+    claims: [],
+    ideas: [],
     samples: [],
     rewardGrants: [],
     restate: null,
@@ -70,6 +80,24 @@ export function createInitialState(batch: BatchConfig, config: SystemConfig): Ga
     path: null,
     trophyToDate: config.trophy.toDateStart,
     leagueWins: 0,
-    flags: {},
+    flags: {
+      owner_agenda: batch.agendas.owner,
+      captain: "star",
+    },
   };
+
+  // The Owner's private promise to the Sponsor is fixed per batch. It breaks
+  // only on the Owner's own later change_face action.
+  const ownerPromise = createCommitment(state, {
+    from: "owner",
+    to: "sponsor",
+    contentId: "promise:owner_face_season",
+    dueSituation: "S18",
+    breakOnTags: ["change_face"],
+    brokenTrust: [{ from: "sponsor", to: "owner", delta: -12 }],
+    brokenOneOffCost: 4,
+    source: "config",
+    bypassPhaseLimit: true,
+  });
+  return ownerPromise.state;
 }

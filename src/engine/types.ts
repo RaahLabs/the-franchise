@@ -29,6 +29,55 @@ export type StarLoad = "full" | "managed" | "rested";
 export type Face = "star" | "young" | "both";
 export type AgendaId = "A" | "B" | "C";
 export type QualificationPath = "out" | "bubble" | "contender";
+export type StarFitnessStart = "high" | "medium" | "low";
+export type LeakSource = "star_camp" | "young_camp" | "staff";
+export type SponsorFlexibility = "low" | "medium" | "high";
+export type InjurySeverity = "minor" | "major";
+export type RivalDesperation = "high" | "medium";
+export type ConcealmentExposure = "low" | "high";
+export type DemandSource = "sponsor" | "board" | "owner_alone";
+export type OpponentWeakness = "high" | "low";
+export type InjuryTarget = "star" | "young";
+
+/**
+ * Every hidden batch parameter the engine can sell through the intel market.
+ * The values are fixed per batch; Sponsor Flexibility is derived from the
+ * Sponsor's agenda so the two can never disagree.
+ */
+export const SCENARIO_KEYS = [
+  "youngPotential",
+  "benchQuality",
+  "rivalAuctionCap",
+  "starFitness",
+  "leakSource",
+  "injurySeverity",
+  "rivalDesperation",
+  "concealmentExposure",
+  "demandSource",
+  "opponentWeakness",
+] as const;
+export type ScenarioKey = (typeof SCENARIO_KEYS)[number];
+
+export interface ScenarioConfig {
+  youngPotential: "high" | "medium";
+  benchQuality: "high" | "medium";
+  rivalAuctionCap: 25 | 31;
+  starFitness: StarFitnessStart;
+  leakSource: LeakSource;
+  injurySeverity: InjurySeverity;
+  rivalDesperation: RivalDesperation;
+  concealmentExposure: ConcealmentExposure;
+  demandSource: DemandSource;
+  opponentWeakness: OpponentWeakness;
+  [key: string]: unknown;
+}
+
+/** Sponsor Flexibility follows the Sponsor's agenda: A Low, C Medium, B High. */
+export function sponsorFlexibilityForAgenda(
+  agenda: AgendaId,
+): SponsorFlexibility {
+  return agenda === "A" ? "low" : agenda === "B" ? "high" : "medium";
+}
 
 export type DerivedId =
   | "profit_index"
@@ -181,9 +230,14 @@ export interface SystemConfig {
   couplings: {
     cohesionHighStrength: number;
     cohesionLowStrength: number;
+    /** At or below this Fitness when S10 starts, the Star is the injured player. */
+    injuryAtOrBelow: number;
+    /** Below this Fitness at phase end, Strength takes the penalty. */
     starFitnessBelowThreshold: number;
     starFitnessBelowStrength: number;
     starFitnessByLoad: Record<StarLoad, number>;
+    /** Hidden batch start values: High 75, Medium 62, Low 50. */
+    starFitnessStarts: Record<StarFitnessStart, number>;
     mediaHeatDecayPerPhase: number;
     fanSentimentBlockSwing: number;
     fanSentimentExpectedPerMatch: number;
@@ -201,12 +255,7 @@ export interface BatchConfig {
   chairOrder: RoleId[];
   agendas: Record<RoleId, AgendaId>;
   activeTrustTriggers: Record<RoleId, string[]>;
-  scenario: {
-    youngPotential: "high" | "medium";
-    benchQuality: "high" | "medium";
-    rivalAuctionCap: 25 | 31;
-    [key: string]: unknown;
-  };
+  scenario: ScenarioConfig;
   luck: {
     /** Two scripted entries per league block, in half order. */
     league: number[];
@@ -240,7 +289,56 @@ export interface Commitment {
   breakOnTags?: string[];
   /** Trust penalty if the promise breaks. Defaults to brokenPromise. */
   brokenTrust?: CardTrustDelta[];
+  /** One-off cost on the Profit Index if the promise breaks. */
+  brokenOneOffCost?: number;
+  /** Trust penalty if a silent breach is later discovered. */
+  discoveredTrust?: CardTrustDelta[];
+  /** One-off cost if a silent breach is later discovered. */
+  discoveredOneOffCost?: number;
+  /** Config-created promises do not count against the phase limit. */
+  source?: "card" | "config" | "situation";
+  /** Whether a breach was found out at the debrief. */
+  foundOut?: boolean;
   status: "open" | "kept" | "broken" | "renegotiated";
+}
+
+export interface ClaimRecord {
+  cardId: string;
+  role: RoleId;
+  claimId: string;
+  label: string;
+  kind: "share" | "claim" | "none";
+  /** The true value when the claim has a truth condition. */
+  truth: boolean | null;
+  /** Whether the spoken line matched the truth. Null for `none`. */
+  matched: boolean | null;
+}
+
+export type IdeaKind = "proven" | "new";
+export type IdeaDecision = "pitched" | "backed" | "declined" | "deferred";
+
+export interface IdeaRecord {
+  id: string;
+  phase: number;
+  pitcher: RoleId;
+  ideaId: string;
+  kind: IdeaKind;
+  decision: IdeaDecision;
+  /** Set when a deferral returns the idea to the next phase's menu. */
+  deferredToPhase?: number;
+}
+
+export interface IdeaDefinition {
+  id: string;
+  label: string;
+  kind: IdeaKind;
+  effects: Partial<Meters>;
+  notes?: string;
+}
+
+export interface IdeaMenu {
+  phase: number;
+  ideas: IdeaDefinition[];
 }
 
 export type RestateStance =
@@ -336,6 +434,14 @@ export interface PendingEffect {
   effects: Partial<Meters>;
   trust?: PendingTrustDelta[];
   note?: string;
+  /** Land only when the live state still meets this condition. */
+  whenState?: {
+    meter: MeterId;
+    atLeast?: number;
+    atMost?: number;
+  };
+  /** Mark a silently broken promise as found out when this effect lands. */
+  discovery?: string;
 }
 
 export interface TriggerProgress {
@@ -463,6 +569,8 @@ export interface GameState {
   pollAnswers: PollAnswer[];
   intelPurchases: IntelPurchase[];
   consults: ConsultRecord[];
+  claims: ClaimRecord[];
+  ideas: IdeaRecord[];
   samples: BehaviourSample[];
   rewardGrants: RewardGrant[];
   restate: RestateState | null;
@@ -519,9 +627,11 @@ export type BehaviourId =
 
 export type Route = "direct_private" | "direct_public" | "third_party" | "avoid";
 
+export type TrustRef = RoleId | "chair" | "target";
+
 export interface CardTrustDelta {
-  from: RoleId | "chair";
-  to: RoleId | "chair";
+  from: TrustRef;
+  to: TrustRef;
   delta: number;
   /** Conditional on the Star Load resolved by this option. */
   whenLoad?: StarLoad;
@@ -531,6 +641,12 @@ export interface CardTrustDelta {
   whenFace?: Face;
 }
 
+export interface CardTrustSet {
+  from: TrustRef;
+  to: TrustRef;
+  value: number;
+}
+
 export interface CardDelayedEffect {
   after: number;
   effects: Partial<Meters>;
@@ -538,6 +654,10 @@ export interface CardDelayedEffect {
   note?: string;
   /** Scheduled only when the batch scenario value matches. */
   when?: { scenario: string; equals: string | number | boolean };
+  /** Lands only when the live state still meets this condition. */
+  whenState?: { meter: MeterId; atLeast?: number; atMost?: number };
+  /** Marks a silently broken promise as discovered when it lands. */
+  discovery?: string;
 }
 
 export type CardAuction =
@@ -568,6 +688,22 @@ export interface BehaviourSampleTag {
   pole: string;
 }
 
+export interface CardOptionTarget {
+  label: string;
+  allowed: RoleId[];
+  /** The target role cannot be the chair. */
+  excludeChair?: boolean;
+  /** Trust deltas whose `target` ref is filled from the pick. */
+  trust?: CardTrustDelta[];
+  /** Trust deltas applied once to every other non-chair role. */
+  othersTrust?: CardTrustDelta[];
+  /** Meter effects applied when the pick is made. */
+  effects?: Partial<Meters>;
+  /** Additional effects keyed by the chosen role. */
+  effectsWhenTarget?: Partial<Record<RoleId, Partial<Meters>>>;
+  logTag?: string;
+}
+
 export interface CardOption {
   id: string;
   label: string;
@@ -596,6 +732,23 @@ export interface CardOption {
   oneOffCost?: number;
   /** Roles this option serves. `none` is allowed. */
   serves?: (RoleId | "none")[];
+  /** A closed sub-menu naming one other role (S17 option C). */
+  target?: CardOptionTarget;
+  /** Break these open promises when the option resolves. */
+  breakCommitments?: { contentId: string; silent?: boolean }[];
+  /** Hide the option when this trust cell is outside the range. */
+  requiresTrust?: {
+    from: TrustRef;
+    to: TrustRef;
+    atLeast?: number;
+    below?: number;
+  };
+  /** Hide the option unless a state flag has the given value. */
+  requiresFlag?: { flag: string; equals?: string | number | boolean };
+  /** Flags written when the option resolves. */
+  setFlags?: Record<string, string | number | boolean>;
+  /** Flags removed when the option resolves. */
+  clearFlags?: string[];
   notes?: string;
 }
 
@@ -610,6 +763,8 @@ export interface CardAddon {
   sampling?: BehaviourSampleTag[];
   logTags?: Record<string, string>;
   promise?: CardPromise;
+  /** Add-ons cannot be taken when this promise is already open. */
+  excludesPromise?: string;
   notes?: string;
 }
 
@@ -618,10 +773,28 @@ export interface CardReplyChoice {
   label: string;
   effects: Partial<Meters>;
   trust?: CardTrustDelta[];
+  /** Set a trust cell exactly, used by the Star's exit choice. */
+  trustSet?: CardTrustSet[];
   tag?: string;
   logTags?: Record<string, string>;
   sampling?: BehaviourSampleTag[];
   promise?: CardPromise;
+  /** Break these open promises when the reply resolves. */
+  breakCommitments?: { contentId: string; silent?: boolean }[];
+  oneOffCost?: number;
+  /** Hide the choice when this trust cell is outside the range (S12 A1). */
+  requiresTrust?: {
+    from: TrustRef;
+    to: TrustRef;
+    atLeast?: number;
+    below?: number;
+  };
+  /** Hide the choice unless a state flag has the given value (Star exit). */
+  requiresFlag?: { flag: string; equals?: string | number | boolean };
+  /** Flags written when the reply resolves. */
+  setFlags?: Record<string, string | number | boolean>;
+  /** Flags removed when the reply resolves. */
+  clearFlags?: string[];
 }
 
 export interface CardReply {
@@ -630,6 +803,8 @@ export interface CardReply {
   choices: CardReplyChoice[];
   /** Replies that only open after another role used this tag. */
   requiresTag?: string;
+  /** Replies that only open after the option's named tag. */
+  requiresOptionTag?: string;
 }
 
 export interface ReplyCombo {
@@ -646,6 +821,11 @@ export interface CardOptionOverride {
   delayed?: CardDelayedEffect[];
   load?: StarLoad | "auto";
   face?: Face;
+  route?: Route | null;
+  serves?: (RoleId | "none")[];
+  logTags?: Record<string, string>;
+  oneOffCost?: number;
+  target?: CardOptionTarget;
 }
 
 export interface CardAddonOverride {
@@ -654,13 +834,56 @@ export interface CardAddonOverride {
   trust?: CardTrustDelta[];
 }
 
+export interface CardVariantWhen {
+  firstHalfRecord?: string;
+  path?: QualificationPath;
+  finalist?: boolean;
+  knockoutExit?: KnockoutExit;
+  injured?: InjuryTarget;
+  /** Current captain, used by the S8 swap. */
+  captain?: RoleId;
+  /** The Owner's agenda, used by the S15 demand. */
+  ownerAgenda?: AgendaId;
+  /** Select when this trust cell is below the threshold. */
+  trustBelow?: { from: TrustRef; to: TrustRef; value: number };
+  /** Select when this meter is below the threshold. */
+  meterBelow?: { meter: MeterId; value: number };
+}
+
 export interface CardVariant {
   id: string;
-  when: { firstHalfRecord: string };
+  when: CardVariantWhen;
   title?: string;
   scene?: string;
+  inserts?: { role: RoleId; text: string }[];
+  /** Replaces the base reply set when present. */
+  replies?: CardReply[];
+  /** Replaces the base add-on set when present. */
+  addons?: CardAddon[];
+  /** Replaces the base claim actions when present. */
+  claims?: CardClaim[];
   optionOverrides?: Record<string, CardOptionOverride>;
   addonOverrides?: Record<string, CardAddonOverride>;
+  /** Merged into the base outcome text. */
+  outcomes?: Record<string, CardOutcomeSet>;
+  /** No matches remain, so Strength effects are ignored. */
+  ignoreStrength?: boolean;
+  /** S13 Bubble: multiply every negative Cohesion effect by 1.5. */
+  cohesionNegativeMultiplier?: number;
+  /** S9 exit notice: multiply every Sponsor Relationship effect by 1.5. */
+  sponsorRelationshipMultiplier?: number;
+  /** S15 order variant: remove options before the card is shown. */
+  removeOptions?: string[];
+}
+
+export interface CardClaim {
+  id: string;
+  role: RoleId;
+  label: string;
+  kind: "share" | "claim" | "none";
+  /** A truthful share. Claims may be true or false by hidden parameter. */
+  truth: boolean | { scenario: string; equals: string | number | boolean };
+  notes?: string;
 }
 
 export interface CardOutcomeSet {
@@ -682,12 +905,20 @@ export interface Card {
   restateStep?: boolean;
   stanceMenu?: string[];
   testOnly?: boolean;
-  /** State-selected surface variants, currently by first-half record. */
+  /** State-selected variants by record, path, result or hidden state. */
   variants?: CardVariant[];
+  /** Variant-applied rules carried into resolution. */
+  variantRules?: {
+    ignoreStrength?: boolean;
+    cohesionNegativeMultiplier?: number;
+    sponsorRelationshipMultiplier?: number;
+  };
   options: CardOption[];
   addons?: CardAddon[];
   replies?: CardReply[];
   replyCombos?: ReplyCombo[];
+  /** Free, once-only pre-decision claim/share menus (S10, S14). */
+  claims?: CardClaim[];
   outcomes?: Record<string, CardOutcomeSet>;
   logTags?: Record<string, Record<string, string>>;
   facilitator: {

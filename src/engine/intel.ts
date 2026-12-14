@@ -11,6 +11,7 @@ import type {
   IntelPurchase,
   MeterId,
   RoleId,
+  ScenarioKey,
   SystemConfig,
 } from "./types";
 
@@ -20,7 +21,7 @@ export type IntelQuery =
 
 export type IntelQueryRecord =
   | IntelQuery
-  | { kind: "scenario"; key: "youngPotential" | "benchQuality" };
+  | { kind: "scenario"; key: ScenarioKey };
 
 export interface IntelAnswer {
   label: string;
@@ -144,31 +145,71 @@ export function buyIntel(
   return payAndLog(state, actor, query, answer, config);
 }
 
+export const SCENARIO_LABELS: Record<ScenarioKey, string> = {
+  youngPotential: "Young Potential",
+  benchQuality: "Bench Quality",
+  rivalAuctionCap: "Rival Auction Cap",
+  starFitness: "Star Fitness Start",
+  leakSource: "Leak Source",
+  injurySeverity: "Injury Severity",
+  rivalDesperation: "Rival Desperation",
+  concealmentExposure: "Concealment Exposure",
+  demandSource: "Demand Source",
+  opponentWeakness: "Opponent Weakness",
+};
+
+function titleCase(value: string): string {
+  return value
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
 /**
  * Scenario intel is built from the batch's hidden values rather than the
- * public state. Young Potential is already a band (High or Medium), so it
- * can be sold without inventing a numeric mapping.
+ * public state. It returns the true value in words; the band is only a
+ * neutral coarse map for the UI and never an invented number.
  */
 export function scenarioIntelAnswer(
-  key: "youngPotential" | "benchQuality",
-  value: "high" | "medium",
+  key: ScenarioKey,
+  value: string | number,
 ): IntelAnswer {
+  const text =
+    typeof value === "number"
+      ? String(value)
+      : key === "leakSource" && value === "star_camp"
+        ? "Star camp"
+        : key === "leakSource" && value === "young_camp"
+          ? "Young camp"
+          : key === "demandSource" && value === "owner_alone"
+            ? "Owner alone"
+            : titleCase(value);
+  const lower = String(value).toLowerCase();
+  const band: Band =
+    lower === "high" || lower === "contender" || Number(value) >= 28
+      ? "high"
+      : lower === "low" || lower === "minor" || lower === "staff" || Number(value) < 28
+        ? "low"
+        : "mid";
   return {
-    label: key === "youngPotential" ? "Young Potential" : "Bench Quality",
-    band: value === "high" ? "high" : "mid",
-    detail: value === "high" ? "High" : "Medium",
+    label: SCENARIO_LABELS[key],
+    band,
+    detail: text,
   };
 }
 
 export function buyScenarioIntel(
   state: GameState,
   actor: RoleId,
-  key: "youngPotential" | "benchQuality",
+  key: ScenarioKey,
   batch: BatchConfig,
   config: SystemConfig,
 ): IntelResult {
   const value = batch.scenario[key];
-  const answer = scenarioIntelAnswer(key, value);
+  if (value === undefined) {
+    throw new Error(`Batch ${batch.id} has no scenario value ${key}`);
+  }
+  const answer = scenarioIntelAnswer(key, value as string | number);
   return payAndLog(
     state,
     actor,

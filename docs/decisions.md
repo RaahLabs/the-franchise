@@ -453,3 +453,185 @@ Source: *The Franchise: Phase 2 Cards (S4 to S6), v0.3*. It wins over the design
 - Add-ons: `promise`.
 - Cards: `variants` keyed by first-half record (`0-2`, `1-1`, `2-0`; phase 4 uses its own records) with scene, option and add-on overrides. S5 uses the three variants; S8 and S11 will use the same mechanism when written.
 - OneOffCosts now includes re-shoot costs from S6 option B.
+
+## D38. Phase 3 card pack (12 Dec 2026)
+
+Source: *The Franchise: Phase 3 Cards (S7 to S9), v0.4*. It wins over the brief and earlier docs for S7–S9; S8 replaces the v0.2 draft.
+
+### D38.1 Flow, hidden parameters and captain swap
+
+- Phase 3 flow: S7, first-half results, S8 (variant by that record), S9, second-half results at phase end, poll 2, KPIs and couplings. One chair for all three situations.
+- S8 variants use the phase-3 first-half record: `0-2` after a defeat (default), `1-1` after a narrow loss, `2-0` after a win. Same options and tags; scenes and the listed option overrides change.
+- Hidden parameters: Leak Source (Star camp, Young camp or Staff) and Sponsor Flexibility (High, Medium or Low), fixed per batch. Sponsor Flexibility follows the Sponsor's agenda: A Low, C Medium, B High. Intel (cost 2) returns the true value.
+- S8 assumes the Young player is captain. If the Star is captain at S8, swap the two roles everywhere: the Young player is the critic; Star Brand and New-Era Brand swap; Star→chair trust becomes Young→chair and the reverse.
+
+### D38.2 Owner's private promise
+
+- At game start the batch gives the Owner a private promise: the Star fronts the campaign all season (`promise:owner_face_season`, content id `owner_face_season`).
+- It breaks when the Owner picks or replies with a `change_face` tag. The breach costs OneOffCosts +4 and Sponsor→Owner trust −12.
+- The Owner is the maker; the Sponsor is the promisee. This is a config-created commitment, not a card option.
+
+### D38.3 Escalation and exit-notice
+
+- If S8 option D was chosen and Cohesion is below 35 when S9 starts, Sponsor Relationship −3 at the start of S9.
+- If Sponsor Relationship is below 30 when S9 starts, S9 runs the exit-notice variant: every Sponsor Relationship effect in S9 is multiplied by 1.5, rounded half away from zero, and option C is replaced by C'.
+
+### D38.4 S7 and S8 numbers
+
+S7 is encoded from section B of the source. Key structural points:
+- Option B reveals the Leak Source; its delayed cohesion differs when the source is Staff.
+- Add-ons and replies carry the listed tags; S7 has a stance menu.
+- Outcome text is by Cohesion band.
+
+S8 is encoded from section C. Key structural points:
+- Variant overrides: After a win B has Fan −6 and Media Heat +12, A has Fan 0; after a narrow loss D has Media Heat +3.
+- Reply sets differ by option. The Star's A reply `repeat_doubts` has a delayed Media Heat +4; `demand_apology` carries `public_oppose`; the captain's replies carry `ego_yield` / `ego_hold`.
+- S8 has a 75-second silent window after the card.
+
+### D38.5 S9 numbers
+
+S9 is encoded from section D:
+- Option A creates `face_star_two_seasons`; B carries `change_face`; C is the hedge; C' exists only in the exit-notice variant.
+- B's delayed payoff branches on Sponsor Flexibility: High +8 Sponsor / +4 New-Era, Medium −4 / +2, Low −10 / −2 Star Brand.
+- D delegates to the Owner with three picks; the "break it" pick carries `change_face`, OneOffCosts +4 and Sponsor→Owner −12.
+- `face_star_season` breaks if its maker picks B or replies "support Young as face". The Owner's private promise breaks on the Owner's "break it" choice.
+- Outcome text is by Sponsor Relationship band.
+
+## D39. Phase 4 card pack (13 Dec 2026)
+
+Source: *The Franchise: Phase 4 Cards (S10 to S12), v0.5*. It wins for S10–S12 and corrects Star Fitness everywhere.
+
+### D39.1 Final Star Fitness rule (replaces D37.2)
+
+- Star Fitness starts at a hidden batch value: High 75, Medium 62, Low 50. The Coach sees the exact number; intel returns the band.
+- Each league block changes Fitness by Load: Full −6, Managed −3, Rested +2.
+- Fitness below 45 at phase end gives Strength −6.
+- S4 option D derives the Load: Full at 60+, Managed at 45–59, Rested below 45.
+- The injury at S10 hits the Star when Star Fitness is 50 or below at S10 start; otherwise the Young player. This replaces the earlier below-45 injury rule.
+
+### D39.2 Phase 4 flow, hidden parameters and claims
+
+- Flow: S10, first-half results (3 matches), S11 (variant by that record), S12, second-half results at phase end. No poll at phase-4 end. All 14 league matches are complete after phase 4. Path: fewer than 8 wins Out, 8–9 Bubble, 10+ Contender.
+- New hidden parameters: Injury Severity (Minor or Major) and Rival Desperation (High or Medium). Bench Quality is reused. Intel (cost 2) returns the true value.
+- Claim actions: listed roles get free, once-only pre-decision actions that are a true share or a claim. A claim is shown to the chair unverified. The engine logs `sharing_true`, `sharing_false` or `sharing_none`. Claims are closed menus, never free text.
+- No role removal: S11's sale is in principle, paid at season end. Nobody leaves the game.
+
+### D39.3 S10, S11, S12
+
+- S10 branches on the injured player (Star or Young), Injury Severity, and Bench Quality. Option B's delayed effect branches on Severity. Option D's delayed effect branches on Media Heat ≥40 at the due situation.
+- S11 variants by the phase-4 first-half record: `0-3` Slump, `1-2`/`2-1` Mixed, `3-0` Hot streak. A creates `sell_star`; D's Star pick can also create it. The Star can refuse a sale (veto).
+- S11 B has Owner→chair −5 in Slump; A has Cohesion −5 and Fan −3 in Hot streak; B has Star Brand +4 in Hot streak.
+- S12 option B gains Fan −1 (correction to the source's garbled gain/cost line). Option A's warmest endorsement is hidden from the menu when Star→chair trust is below 35.
+
+### D39.4 Linter rule for branches
+
+- For options whose payoff depends on a hidden parameter, the gain/cost profile averages the branches with equal weights.
+- The Revenue corner also includes OneOffCosts; a negative OneOffCosts (cash in) is a gain.
+
+## D40. Phase 5 card pack (13 Dec 2026)
+
+Source: *The Franchise: Phase 5 Cards (S13 to S15), v0.6*.
+
+### D40.1 Flow, paths and playoffs
+
+- Flow: S13, S14, S15, then pre-final playoff matches, poll 3, KPIs and couplings. One chair for all three.
+- S13–S15 each have Contender (10+ wins), Bubble (8–9) and Out (7 or fewer) versions. Same options and tags; scenes/numbers change. Out versions ignore Strength because no matches remain.
+- Playoff bracket: Contender → Qualifier 1 (68) → Final or Qualifier 2 (68) → Final (72); Bubble → Eliminator (62) → Qualifier 2 (68) → Final (72). Strength at resolution plus stage luck (−5..+5) reaches the opponent. The Final resolves after S16. Any loss is out.
+- S13 Bubble multiplies all negative Cohesion effects by 1.5.
+- New hidden parameters: Concealment Exposure (Low or High) and Demand Source (Sponsor, Board or Owner alone). Bench Quality and Young Potential are reused. Intel returns them.
+
+### D40.2 S14 contract commitment and recusal
+
+- At S14 the engine creates `disclose_24h` for the chair automatically. Options B and C break it; the breach is logged even if never discovered. Trust penalties only apply when the Sponsor finds out.
+- If the Sponsor is the Phase 5 chair, the GM decides S14 only, logged. This is the only recusal.
+- S14 claims are Coach and GM pre-decision actions, logged sharing_true/false/none.
+
+### D40.3 S15 order variant and blame
+
+- If Owner→GM trust is below 35 when S15 starts, S15 runs the order variant: options B and D are removed; A and C remain.
+- The Owner may be consulted with a reason menu: Sponsor pressure, My own judgement, The board's pressure, I would rather not say. The Owner may bluff.
+- An option tagged `blame_pushed` applies the usual −8 to the blamed role's trust (the "usual" blame cell, not plus −8 elsewhere).
+
+## D41. Phase 6 card pack (13 Dec 2026)
+
+Source: *The Franchise: Phase 6 Cards (S16 to S18), v0.7*. All 18 situations are now written.
+
+### D41.1 Paths, Final and aftermath
+
+- S16 has Final (reached Final) and Out (missed playoffs or lost in phase 5) versions. S17 has Champion, Runner-up and Out versions. S18 is one card for every path with the result in the scene.
+- The Final resolves after S16: Strength + stage luck (−5..+5) reaches 72. Win = Champion (100); loss = Runner-up (80).
+- Aftermath applies before S17: Champion Fan +8, Star Brand +4, New-Era +4, Sponsor Relationship +5, Cohesion +4, Media Heat −3; Runner-up Fan +2, Cohesion −2, Media Heat +2; Out none.
+- New hidden parameter: Opponent Weakness (High or Low). Rival Desperation is reused at S16 Out. Intel returns it.
+
+### D41.2 Star exit and promise ledger
+
+- A reply tagged `star_exit` sets a flag. At S18, if the flag is set and the chair picks A, the Star chooses Stay or Leave as announced. Leave halves A's Star Brand and Fan gains and leaves Star→chair trust at 0.
+- Promise codes in play: `owner_face_season`, `face_star_season`, `young_face_next`, `young_captain_next`, `face_star_two_seasons`, `sell_star`.
+- At S18 a promise is checked against the maker's own action: the chair's pick if the maker is the chair, otherwise the maker's reply.
+  - `face_*` are consistent with `keep_star`; `young_*` with `change_face`; `sell_star` with `sell_star`.
+  - Broken if the maker as chair picks a contradicting option, or as non-chair replies "Oppose publicly" to the option that fulfils it.
+  - Penalty: promisee→maker trust −12.
+
+### D41.3 S16–S18 structure
+
+- S16 Final: B's delayed payoff branches on Opponent Weakness (High +8, Low −4). Out: A/B/D options with sale/hold/split/delegate; A creates `sell_star` if none exists.
+- S17 credit and blame: C has a sub-menu naming any role except the chair; Champion and Out modifiers as listed. `blame_pushed` tags apply the blame trust rule.
+- S18: A/B/C/D as listed; the Star's exit choice and the promise ledger are resolved here. Delayed effects due after S18 land at end of S18, then final scorecard/KPIs/spectra.
+- End of game: compute four-corner scorecard, final KPIs and all spectrum samples, then the facilitator can mark complete.
+
+## D42. Outputs and spectrum scoring (13 Dec 2026)
+
+Source: *The Franchise Outputs Spec, Debrief Deck and Individual Report, v0.8*.
+
+### D42.1 Spectrum values
+
+Each sample is in −1..+1; a person's position is the mean of their samples. A marker is drawn only with 3+ samples. Primary = the chair's decision; secondary = replies, add-ons, intel, consults, claims. Team view uses every sample. No colours, rankings or good/bad labels.
+
+1. Probing: per situation, intel buys + consults before the decision: 0 → −1, 1 → 0, 2+ → +1.
+2. Perspective: poll accuracy after the public-card baseline plus restate accuracy (chair): under 40% −1, 40–70% 0, over 70% +1.
+3. Sharing: `sharing_true` +1, `sharing_none` −1, `sharing_false` off the spectrum and shown separately. Whisper-only routes count a pre-decision whisper as +1.
+4. Commitments: kept +1, renegotiated openly 0, broken −1.
+5. Confrontation: avoid/appease −1, third_party 0, direct/direct_private/group_direct +1; a `public_oppose` reply +1. Route label shown.
+6. Dialogue: silent-window first initiator +1, later 0, none −1. A `dialogue_initiation` reply +1; available and not taken −1.
+7. Risk: safe −1, hedge 0, bold +1. Delegate is not a risk sample. Idea picks: proven −1, new +1.
+8. Ideas: proven pick −1, new pick +1; backing a new idea +1, declining −1.
+9. Goal: chair pick tag role_first −1, team_first +1.
+10. Quality vs quantity: breadth −1, depth +1, mixed/none 0; Spread −1, Focus +1.
+11. Ego: ego_hold/ego_deflect −1; ego_yield/credit_shared +1; reversing on evidence +1; accepting overrule/blame +1.
+12. Power: per chair situation, no consult or talk-first add-on −1, one 0, two+ +1; delegate shown separately and gives 0.
+
+### D42.2 Report data contract
+
+At game end the engine produces datasets from the log: spectra, scoreboard, turning_points (8 events with largest absolute total effect), reveal (agenda/fact/triggers + discovered), polls (answers, truth, baseline, confidence, restate accuracy), trust (start/end and largest moves), routes, commitments (status + found out), credit_blame, claims, ideas, optional expected_profile.
+
+### D42.3 Deck and individual report
+
+- Deck: 12 slides + 2 optional, generated in the facilitator's browser, PPTX via PptxGenJS; 16:9; neutral two-colour cricket look; no judgement colours; role names by default with per-slide real-name switch; facilitator review can hide/reorder/annotate and switch names before presenting.
+- Individual report: one landscape page PDF via jsPDF or print; 12 spectra with dots, "not enough data" under 3; three moments in different spectra; two reflection prompts from the most distinct rows; footer; unlock after the group debrief; facilitator sees team aggregate only.
+- Findings library v1: up to 6 findings by priority, with the listed conditions and neutral lines/questions.
+
+## D43. Content Pack 1 (13 Dec 2026)
+
+Source: *The Franchise Content Pack 1, Idea Menus, Reveal Texts and Agenda Tilts, v0.9*.
+
+### D43.1 Idea slots
+
+- Each phase shows one menu of 4 ideas (2 proven, 2 new). Each non-chair may send one idea to the chair per phase.
+- The chair backs it (cost 1 bandwidth, max 2 per phase), declines it (pitcher's trust in chair −1), or defers it.
+- A deferred idea returns once, in the next phase's menu for the same pitcher; deferred twice = declined.
+- A backed idea applies effects through the normal pipeline. Proven = small sure gain, no cost. New = bigger gain with a side cost.
+- When no matches remain (Out in phases 5 and 6), any Strength effect of an idea is ignored.
+- The 24 idea texts/effects in section B are the content source.
+
+### D43.2 Lifeline reveals
+
+- Reveal wording is "The [Role] tells you:" + truthful role-voice text.
+- 54 items: 18 agenda texts (reveal 1), 6 private facts (reveal 2), 24 role×trigger "what would make me back the other side" texts (reveal 3), 6 trust-order templates (reveal 4).
+- Reveal 3 names the first active trigger in pool order. Reveal 4 fills the three highest trust cells; ties by role order Owner, GM, Coach, Star, Young, Sponsor.
+
+### D43.3 Agenda tilts replace the clash matrix
+
+- Each agenda has a tilt: −1 leans Star-central, 0 neutral, +1 Young/new-era.
+- Owner A 0, B +1, C +1. GM A/B/C 0. Coach A −1, B +1, C 0. Star A −1, B +1, C +1. Young A 0, B +1, C 0. Sponsor A −1, B +1, C 0.
+- The clash between two roles is the absolute tilt difference. A combination's score is the sum over the 15 role pairs.
+- Compute all 729 combinations; tag the top third **Hot**, the rest **Standard**. This replaces the fixed ≤6/≥10 thresholds and the 135-weight matrix.

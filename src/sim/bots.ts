@@ -68,6 +68,12 @@ export function scoreForStrategy(
 export interface Bot {
   id: BotStrategyId;
   chooseOption(state: GameState, card: Card, rng: Rng): string;
+  /** Picks a role for an option's target sub-menu, if it has one. */
+  chooseTarget(
+    state: GameState,
+    option: CardOption,
+    rng: Rng,
+  ): RoleId | undefined;
   chooseReply(
     state: GameState,
     card: Card,
@@ -109,6 +115,16 @@ export function createBot(strategy: BotStrategyId): Bot {
         (option) => scoreForStrategy(option, strategy as never),
         rng,
       );
+    },
+    chooseTarget(state, option, rng) {
+      if (!option.target) return undefined;
+      const candidates = option.target.allowed.filter(
+        (role) => option.target?.excludeChair === false || role !== state.chair,
+      );
+      if (candidates.length === 0) {
+        throw new Error(`Option ${option.id} has no legal target`);
+      }
+      return candidates[rng.int(candidates.length)]!;
     },
     chooseReply(_state, card, optionId, role, rng) {
       const reply = (card.replies ?? []).find(

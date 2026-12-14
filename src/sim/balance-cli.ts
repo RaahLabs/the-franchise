@@ -3,6 +3,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import {
   loadBatchOrThrow,
+  loadIdeaMenusOrThrow,
   loadRolesOrThrow,
   loadSystemOrThrow,
 } from "../content/load";
@@ -130,7 +131,8 @@ async function main(): Promise<void> {
   const system = await loadSystemOrThrow();
   const batch = await loadBatchOrThrow("sample-001", roles);
   const deck = await loadSimDeck(options.fixture);
-  const context: RunContext = { batch, roles, config: system, deck };
+  const ideas = await loadIdeaMenusOrThrow();
+  const context: RunContext = { batch, roles, config: system, deck, ideas };
 
   const result = runBalance({
     context,

@@ -1,4 +1,5 @@
 import { applyMeterEffects } from "./bands";
+import { discoverCommitment } from "./commitments";
 import type { NewEngineEvent } from "./events";
 import { compareSituations } from "./situations";
 import { adjustTrust } from "./trust";
@@ -57,6 +58,29 @@ export function landDelayedEffects(
   const events: NewEngineEvent[] = [];
 
   for (const pending of due) {
+    if (pending.whenState) {
+      const value = meters[pending.whenState.meter];
+      const atLeast = pending.whenState.atLeast;
+      const atMost = pending.whenState.atMost;
+      const met =
+        (atLeast === undefined || value >= atLeast) &&
+        (atMost === undefined || value <= atMost);
+      if (!met) {
+        events.push({
+          type: "delayed_effect_skipped",
+          actor: "system",
+          payload: {
+            pendingId: pending.id,
+            sourceCard: pending.sourceCard,
+            dueSituation: pending.dueSituation,
+            meter: pending.whenState.meter,
+            value,
+          },
+        });
+        continue;
+      }
+    }
+
     events.push({
       type: "delayed_effect_landed",
       actor: "system",
@@ -113,15 +137,34 @@ export function landDelayedEffects(
     }
   }
 
+  let discoveredState: GameState = {
+    ...state,
+    meters,
+    trust,
+    pendingEffects: state.pendingEffects.filter(
+      (pending) => !dueIds.has(pending.id),
+    ),
+  };
+  for (const pending of due) {
+    if (!pending.discovery) continue;
+    const commitment = discoveredState.commitments.find(
+      (candidate) =>
+        candidate.id === pending.discovery ||
+        candidate.contentId === pending.discovery,
+    );
+    if (!commitment || commitment.status !== "broken") continue;
+    const discovered = discoverCommitment(
+      discoveredState,
+      commitment.id,
+      config,
+    );
+    discoveredState = discovered.state;
+    trust = discoveredState.trust;
+    events.push(...discovered.events);
+  }
+
   return {
-    state: {
-      ...state,
-      meters,
-      trust,
-      pendingEffects: state.pendingEffects.filter(
-        (pending) => !dueIds.has(pending.id),
-      ),
-    },
+    state: discoveredState,
     events,
     changes,
     trustChanges,

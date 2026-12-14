@@ -16,13 +16,15 @@ const roles = await loadRolesOrThrow();
 const system = await loadSystemOrThrow();
 const batch = await loadBatchOrThrow("sample-001", roles);
 const state = createInitialState(batch, system);
+/** Tests start from a clean ledger so promise ids stay C1, C2, ... */
+const emptyLedger: GameState = { ...state, commitments: [] };
 
 function atS18(current: GameState): GameState {
   return { ...current, phase: 6, situation: "S18", chair: "star" };
 }
 
 function promiseToYoung(): ReturnType<typeof createCommitment> {
-  return createCommitment(state, {
+  return createCommitment(emptyLedger, {
     from: "coach",
     to: "young",
     contentId: "young_captain_next_year",
@@ -46,7 +48,7 @@ test("a promise is logged as a content id with a due situation", () => {
     status: "open",
   });
   assert.equal(result.event.type, "commitment_created");
-  assert.equal(state.commitments.length, 0);
+  assert.equal(emptyLedger.commitments.length, 0);
 });
 
 test("a promise cannot point at the past or the current situation", () => {

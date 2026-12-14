@@ -3,6 +3,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import {
   loadBatchOrThrow,
+  loadIdeaMenusOrThrow,
   loadRolesOrThrow,
   loadSystemOrThrow,
 } from "../content/load";
@@ -95,6 +96,7 @@ async function main(): Promise<void> {
   const roles = await loadRolesOrThrow();
   const system = await loadSystemOrThrow();
   const batch = await loadBatchOrThrow("sample-001", roles);
+  const ideas = await loadIdeaMenusOrThrow();
 
   const initial = createInitialState(batch, system);
 
@@ -117,7 +119,7 @@ async function main(): Promise<void> {
     }
 
     deck = await loadSimDeck(record.fixture);
-    const context: RunContext = { batch, roles, config: system, deck };
+    const context: RunContext = { batch, roles, config: system, deck, ideas };
     const replay = runScript(initial, record.actions, context);
     const actualStateHash = stateHash(replay.state);
     const actualLogHash = eventLogHash(replay.log);
@@ -140,7 +142,7 @@ async function main(): Promise<void> {
     title = "The Franchise — replay";
   } else {
     deck = await loadSimDeck(options.fixture);
-    const context: RunContext = { batch, roles, config: system, deck };
+    const context: RunContext = { batch, roles, config: system, deck, ideas };
     const run = simulateGame({
       state: initial,
       context,

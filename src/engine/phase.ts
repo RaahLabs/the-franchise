@@ -1,5 +1,6 @@
 import { applyMeterDelta, bandOf } from "./bands";
 import { resetBandwidth } from "./bandwidth";
+import { createCommitment } from "./commitments";
 import { landDelayedEffects } from "./delayed";
 import type { NewEngineEvent } from "./events";
 import { qualificationPath, resolveLeagueHalf } from "./league";
@@ -185,6 +186,111 @@ function toMatchRecord(
   };
 }
 
+/**
+ * Situation-entry rules that are not card content: the S9 escalation, the
+ * S10 injury target, and the S14 contract duty and recusal. Called whenever
+ * the game enters a new situation, including phase starts.
+ */
+export function prepareSituation(
+  state: GameState,
+  batch: BatchConfig,
+  config: SystemConfig,
+): SituationFinishResult {
+  void batch;
+  const working: Working = {
+    meters: state.meters,
+    changes: [],
+    events: [],
+  };
+  let next = state;
+
+  if (state.situation === "S9") {
+    const choseD = state.cardChoices.some(
+      (choice) => choice.cardId === "S8" && choice.optionId === "D",
+    );
+    if (
+      choseD &&
+      state.meters.cohesion < 35 &&
+      state.flags.s8_escalation !== true
+    ) {
+      applyDelta(
+        working,
+        "sponsor_relationship",
+        -3,
+        config,
+        "rule:S8-D-escalation",
+        "system",
+      );
+      next = { ...next, flags: { ...next.flags, s8_escalation: true } };
+      working.events.push({
+        type: "situation_rule_applied",
+        actor: "system",
+        payload: {
+          situation: "S9",
+          rule: "S8-D-escalation",
+          cohesion: state.meters.cohesion,
+          sponsorRelationship: -3,
+        },
+      });
+    }
+  }
+
+  if (state.situation === "S10" && next.flags.injured === undefined) {
+    const injured =
+      state.meters.star_fitness <= config.couplings.injuryAtOrBelow
+        ? "star"
+        : "young";
+    next = { ...next, flags: { ...next.flags, injured } };
+    working.events.push({
+      type: "injury_target_set",
+      actor: "system",
+      payload: {
+        injured,
+        starFitness: state.meters.star_fitness,
+        threshold: config.couplings.injuryAtOrBelow,
+      },
+    });
+  }
+
+  if (state.situation === "S14") {
+    const already = next.commitments.some(
+      (commitment) => commitment.contentId === "disclose_24h",
+    );
+    if (!already) {
+      const maker = state.chair === "sponsor" ? "gm" : state.chair;
+      const created = createCommitment(next, {
+        from: maker,
+        to: "sponsor",
+        contentId: "disclose_24h",
+        dueSituation: "S18",
+        source: "config",
+        bypassPhaseLimit: true,
+      });
+      next = {
+        ...created.state,
+        flags: {
+          ...created.state.flags,
+          s14_decider: state.chair === "sponsor" ? "gm" : state.chair,
+        },
+      };
+      working.events.push(created.event);
+      if (state.chair === "sponsor") {
+        working.events.push({
+          type: "s14_recusal",
+          actor: "system",
+          payload: { chair: "sponsor", decider: "gm" },
+        });
+      }
+    }
+  }
+
+  return {
+    state: { ...next, meters: working.meters },
+    events: working.events,
+    changes: working.changes,
+  };
+}
+
 function emptyKnockout(): KnockoutState {
   return {
     preFinalResolved: false,
@@ -280,6 +386,54 @@ export function finishSituation(
       actor: "system",
       payload: { exit: run.exit, trophyToDate },
     });
+
+    const aftermath: Partial<Record<MeterId, number>> =
+      run.exit === "champion"
+        ? {
+            fan_sentiment: 8,
+            star_brand: 4,
+            new_era_brand: 4,
+            sponsor_relationship: 5,
+            cohesion: 4,
+            media_heat: -3,
+          }
+        : run.exit === "runner_up"
+          ? { fan_sentiment: 2, cohesion: -2, media_heat: 2 }
+          : {};
+    const aftermathWorking: Working = {
+      meters: next.meters,
+      changes: [],
+      events: [],
+    };
+    for (const meter of Object.keys(aftermath) as MeterId[]) {
+      applyDelta(
+        aftermathWorking,
+        meter,
+        aftermath[meter] ?? 0,
+        config,
+        `aftermath:${run.exit}`,
+        "system",
+      );
+    }
+    next = {
+      ...next,
+      meters: aftermathWorking.meters,
+      flags: {
+        ...next.flags,
+        ...(run.exit === "champion" || run.exit === "runner_up"
+          ? { season_result: run.exit }
+          : { season_result: "out" }),
+      },
+    };
+    changes.push(...aftermathWorking.changes);
+    events.push(...aftermathWorking.events);
+    if (Object.keys(aftermath).length > 0) {
+      events.push({
+        type: "aftermath_applied",
+        actor: "system",
+        payload: { result: run.exit, effects: aftermath },
+      });
+    }
   }
 
   return { state: next, events, changes };
@@ -668,9 +822,14 @@ export function advanceSituation(
 
   const finished = finishSituation(state, batch, config);
   const next = situationId(number + 1);
+  const prepared = prepareSituation(
+    { ...finished.state, situation: next },
+    batch,
+    config,
+  );
 
   return {
-    state: { ...finished.state, situation: next },
+    state: prepared.state,
     events: [
       ...finished.events,
       {
@@ -678,8 +837,9 @@ export function advanceSituation(
         actor: "system",
         payload: { from: state.situation, to: next, phase: state.phase },
       },
+      ...prepared.events,
     ],
-    changes: finished.changes,
+    changes: [...finished.changes, ...prepared.changes],
     landed: finished.state.pendingEffects.length === state.pendingEffects.length
       ? []
       : state.pendingEffects
@@ -747,6 +907,7 @@ export function advancePhase(
     trust: resetPhaseTrustDeltas(state.trust),
   };
   const reset = resetBandwidth(withChair, config);
+  const prepared = prepareSituation(reset, batch, config);
 
   const events: NewEngineEvent[] = [
     {
@@ -784,9 +945,9 @@ export function advancePhase(
   });
 
   return {
-    state: { ...reset, bandwidth, rewardGrants },
-    events,
-    changes: [],
+    state: { ...prepared.state, bandwidth, rewardGrants },
+    events: [...events, ...prepared.events],
+    changes: prepared.changes,
     landed: [],
   };
 }

@@ -6,21 +6,28 @@ import {
   resolveCommitment,
   type CommitmentResolution,
 } from "./commitments";
+import { applyMeterBundle } from "./effects";
 import type { NewEngineEvent } from "./events";
 import { recordTriggerSatisfactions } from "./lifelines";
 import { recordSample } from "./sampling";
+import { adjustTrust } from "./trust";
 import {
   compareSituations,
   firstSituationOfPhase,
   phaseOfSituation,
 } from "./situations";
-import { adjustTrust } from "./trust";
 import type {
   BatchConfig,
   Card,
+  CardClaim,
+  ClaimRecord,
   Commitment,
   ConsultRecord,
   GameState,
+  IdeaDefinition,
+  IdeaMenu,
+  IdeaRecord,
+  MeterChange,
   Role,
   RoleId,
   SystemConfig,
@@ -269,20 +276,56 @@ export function consultRole(
   };
 }
 
+function ideaForPitch(
+  state: GameState,
+  actor: RoleId,
+  ideaId: string,
+  menu: IdeaMenu,
+): IdeaDefinition {
+  if (menu.phase !== state.phase) {
+    throw new Error(`Idea menu is for phase ${menu.phase}, not ${state.phase}`);
+  }
+  const defined = menu.ideas.find((idea) => idea.id === ideaId);
+  if (defined) return defined;
+
+  // A deferred idea returns once, in the next phase's menu for the same
+  // pitcher. It keeps its original definition from the earlier phase.
+  const deferred = state.ideas.find(
+    (record) =>
+      record.ideaId === ideaId &&
+      record.pitcher === actor &&
+      record.decision === "deferred" &&
+      record.deferredToPhase === state.phase,
+  );
+  if (deferred) {
+    return {
+      id: deferred.ideaId,
+      label: (state.flags[`idea_label:${deferred.ideaId}`] as string) ?? deferred.ideaId,
+      kind: deferred.kind,
+      effects: JSON.parse(
+        (state.flags[`idea_effects:${deferred.ideaId}`] as string) ?? "{}",
+      ) as IdeaDefinition["effects"],
+    };
+  }
+  throw new Error(`Idea ${ideaId} is not on the phase ${state.phase} menu`);
+}
+
 /**
- * An idea pitch is free and limited to once per player per phase. The idea
- * menu and its proven/new effects are not authored yet, so the action only
- * records the pick and the sampling evidence; it never invents a meter change.
+ * An idea pitch is free and limited to once per non-chair player per phase.
+ * The chair backs or declines it with `decideIdea`; pitching itself moves no
+ * meter. The menu comes from content/ideas, never from free text.
  */
 export function pitchIdea(
   state: GameState,
   actor: RoleId,
   ideaId: string,
+  menu: IdeaMenu,
   config: SystemConfig,
 ): ActionOutcome {
   if (state.status !== "in_progress") {
     throw new Error(`Cannot pitch an idea while the game is ${state.status}`);
   }
+  if (actor === state.chair) throw new Error("The chair does not pitch ideas");
   const trimmed = ideaId.trim();
   if (trimmed.length === 0) throw new Error("An idea pitch needs an idea id");
 
@@ -290,6 +333,7 @@ export function pitchIdea(
   if (state.flags[flag] === true) {
     throw new Error(`${actor} has already pitched an idea this phase`);
   }
+  const idea = ideaForPitch(state, actor, trimmed, menu);
 
   let next = state;
   const events: NewEngineEvent[] = [];
@@ -304,22 +348,192 @@ export function pitchIdea(
     events.push(paid.event);
   }
 
-  const sampled = recordSample(next.samples, {
-    player: actor,
-    cardId: state.situation,
-    situation: state.situation,
-    tag: { spectrum: "ideas", pole: "pitches" },
-    source: "secondary",
-  });
+  const record: IdeaRecord = {
+    id: `IDEA${state.ideas.length + 1}`,
+    phase: state.phase,
+    pitcher: actor,
+    ideaId: idea.id,
+    kind: idea.kind,
+    decision: "pitched",
+  };
   next = {
     ...next,
-    samples: sampled.samples,
-    flags: { ...next.flags, [flag]: true },
+    ideas: [...next.ideas, record],
+    flags: {
+      ...next.flags,
+      [flag]: true,
+      [`idea_label:${idea.id}`]: idea.label,
+      [`idea_effects:${idea.id}`]: JSON.stringify(idea.effects),
+    },
   };
   events.push({
     type: "idea_pitched",
     actor,
-    payload: { cardId: state.situation, ideaId: trimmed },
+    payload: {
+      cardId: state.situation,
+      recordId: record.id,
+      ideaId: idea.id,
+      kind: idea.kind,
+      label: idea.label,
+    },
+  });
+
+  return { state: next, events };
+}
+
+export interface IdeaDecisionResult extends ActionOutcome {
+  changes: MeterChange[];
+}
+
+/** The chair backs, declines or defers one pitched idea. */
+export function decideIdea(
+  state: GameState,
+  actor: RoleId,
+  recordId: string,
+  decision: "backed" | "declined" | "deferred",
+  config: SystemConfig,
+): IdeaDecisionResult {
+  if (state.status !== "in_progress") {
+    throw new Error(`Cannot decide an idea while the game is ${state.status}`);
+  }
+  if (actor !== state.chair) throw new Error("Only the chair decides ideas");
+  const index = state.ideas.findIndex((record) => record.id === recordId);
+  if (index < 0) throw new Error(`Unknown idea pitch ${recordId}`);
+  const record = state.ideas[index]!;
+  if (record.decision !== "pitched") {
+    throw new Error(`Idea ${recordId} is already ${record.decision}`);
+  }
+  if (record.phase !== state.phase) {
+    throw new Error(`Idea ${recordId} belongs to phase ${record.phase}`);
+  }
+
+  const backedThisPhase = state.ideas.filter(
+    (candidate) =>
+      candidate.decision === "backed" && candidate.phase === state.phase,
+  ).length;
+  if (decision === "backed" && backedThisPhase >= 2) {
+    throw new Error("The chair can back at most two ideas per phase");
+  }
+
+  let next = state;
+  const events: NewEngineEvent[] = [];
+  const changes: MeterChange[] = [];
+  let resolved: IdeaRecord = { ...record, decision };
+
+  if (decision === "backed") {
+    const effects = JSON.parse(
+      (state.flags[`idea_effects:${record.ideaId}`] as string) ?? "{}",
+    ) as Partial<GameState["meters"]>;
+    const bundle = applyMeterBundle(next.meters, [effects], config);
+    next = { ...next, meters: bundle.meters };
+    changes.push(...bundle.changes);
+    for (const change of bundle.changes) {
+      events.push({
+        type: "meter_changed",
+        actor,
+        payload: {
+          meter: change.meter,
+          before: change.before,
+          delta: change.delta,
+          after: change.after,
+          source: `idea:${record.ideaId}`,
+        },
+      });
+    }
+  } else if (decision === "declined") {
+    const trust = adjustTrust(
+      next.trust,
+      record.pitcher,
+      actor,
+      -1,
+      config,
+    );
+    next = { ...next, trust: trust.matrix };
+    events.push({
+      type: "trust_changed",
+      actor,
+      payload: {
+        from: record.pitcher,
+        to: actor,
+        requested: -1,
+        applied: trust.appliedDelta,
+        value: trust.cell.value,
+        source: `idea:${record.ideaId}`,
+      },
+    });
+  } else {
+    const deferredBefore = state.ideas.some(
+      (candidate) =>
+        candidate.ideaId === record.ideaId &&
+        candidate.pitcher === record.pitcher &&
+        candidate.decision === "deferred",
+    );
+    if (deferredBefore || state.phase >= 6) {
+      // A second deferral counts as declined.
+      const trust = adjustTrust(next.trust, record.pitcher, actor, -1, config);
+      next = { ...next, trust: trust.matrix };
+      resolved = { ...record, decision: "declined" };
+      events.push({
+        type: "trust_changed",
+        actor,
+        payload: {
+          from: record.pitcher,
+          to: actor,
+          requested: -1,
+          applied: trust.appliedDelta,
+          value: trust.cell.value,
+          source: `idea:${record.ideaId}`,
+        },
+      });
+    } else {
+      resolved = {
+        ...record,
+        decision: "deferred",
+        deferredToPhase: state.phase + 1,
+      };
+    }
+  }
+
+  next = {
+    ...next,
+    ideas: next.ideas.map((candidate, candidateIndex) =>
+      candidateIndex === index ? resolved : candidate,
+    ),
+  };
+
+  const sampled = recordSample(next.samples, {
+    player: actor,
+    cardId: state.situation,
+    situation: state.situation,
+    tag: {
+      spectrum: "ideas",
+      pole:
+        resolved.decision === "backed"
+          ? record.kind === "new"
+            ? "new"
+            : "proven"
+          : record.kind === "new"
+            ? "declines_new"
+            : "declines_proven",
+    },
+    source: "secondary",
+  });
+  next = { ...next, samples: sampled.samples };
+
+  events.push({
+    type: "idea_decided",
+    actor,
+    payload: {
+      cardId: state.situation,
+      recordId,
+      ideaId: record.ideaId,
+      pitcher: record.pitcher,
+      kind: record.kind,
+      decision: resolved.decision,
+      ...(resolved.deferredToPhase
+        ? { deferredToPhase: resolved.deferredToPhase }
+        : {}),
+    },
   });
   if (sampled.added.length > 0) {
     events.push({
@@ -333,8 +547,114 @@ export function pitchIdea(
     });
   }
 
+  return { state: next, events, changes };
+}
+
+/**
+ * A claim action is free and once per role per claim on the card. The engine
+ * stores the truth flag and whether the spoken line matched it; the claim
+ * text itself is content, never free text.
+ */
+export function makeClaim(
+  state: GameState,
+  actor: RoleId,
+  card: Card,
+  claimId: string,
+  batch: BatchConfig,
+  config: SystemConfig,
+): ActionOutcome {
+  if (state.status !== "in_progress") {
+    throw new Error(`Cannot make a claim while the game is ${state.status}`);
+  }
+  if (card.id !== state.situation) {
+    throw new Error(`Card ${card.id} is not the current situation`);
+  }
+  if (state.resolvedCards.includes(card.id)) {
+    throw new Error(`Card ${card.id} has already been decided`);
+  }
+  const claim = card.claims?.find((candidate) => candidate.id === claimId);
+  if (!claim) throw new Error(`Card ${card.id} has no claim ${claimId}`);
+  if (claim.role !== actor) {
+    throw new Error(`${actor} cannot make the ${claim.role} claim ${claimId}`);
+  }
+  if (
+    state.claims.some(
+      (record) =>
+        record.cardId === card.id &&
+        record.role === actor &&
+        record.claimId === claimId,
+    )
+  ) {
+    throw new Error(`${actor} has already made claim ${claimId}`);
+  }
+
+  const truth =
+    typeof claim.truth === "boolean"
+      ? claim.truth
+      : (batch.scenario as Record<string, unknown>)[claim.truth.scenario] ===
+        claim.truth.equals;
+  const matched = claim.kind === "none" ? null : truth;
+  const record: ClaimRecord = {
+    cardId: card.id,
+    role: actor,
+    claimId,
+    label: claim.label,
+    kind: claim.kind,
+    truth: claim.kind === "none" ? null : truth,
+    matched,
+  };
+
+  let next: GameState = {
+    ...state,
+    claims: [...state.claims, record],
+  };
+  const events: NewEngineEvent[] = [
+    {
+      type: "claim_made",
+      actor,
+      payload: {
+        cardId: card.id,
+        claimId,
+        kind: claim.kind,
+        truth: record.truth,
+        matched,
+        label: claim.label,
+      },
+    },
+  ];
+
+  // sharing_true +1, sharing_none -1; sharing_false is deliberately left off
+  // the spectrum and reported separately.
+  let pole: string | null = null;
+  if (claim.kind === "none") pole = "holds_close";
+  else if (truth) pole = "shares_openly";
+  if (pole) {
+    const sampled = recordSample(next.samples, {
+      player: actor,
+      cardId: card.id,
+      situation: card.id,
+      tag: { spectrum: "sharing", pole },
+      source: "secondary",
+    });
+    next = { ...next, samples: sampled.samples };
+    if (sampled.added.length > 0) {
+      events.push({
+        type: "samples_recorded",
+        actor,
+        payload: {
+          cardId: card.id,
+          count: 1,
+          spectra: sampled.added.map((sample) => sample.spectrum),
+        },
+      });
+    }
+  }
+
+  void config;
   return { state: next, events };
 }
+
+export type { CardClaim };
 
 export function makeTemplateCommitment(
   state: GameState,

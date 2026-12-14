@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   loadBatchOrThrow,
+  loadIdeaMenusOrThrow,
   loadRolesOrThrow,
   loadSystemOrThrow,
 } from "../src/content/load";
@@ -23,7 +24,8 @@ const roles = await loadRolesOrThrow();
 const system = await loadSystemOrThrow();
 const batch = await loadBatchOrThrow("sample-001", roles);
 const deck = await loadSimDeck(true);
-const context: RunContext = { batch, roles, config: system, deck };
+const ideas = await loadIdeaMenusOrThrow();
+const context: RunContext = { batch, roles, config: system, deck, ideas };
 
 function makeRun(overrides: Partial<BalanceRun> = {}): BalanceRun {
   const meters = {} as Record<MeterId, number>;

@@ -26,6 +26,12 @@ export interface CommitmentInput {
   code?: string;
   breakOnTags?: string[];
   brokenTrust?: CardTrustDelta[];
+  brokenOneOffCost?: number;
+  discoveredTrust?: CardTrustDelta[];
+  discoveredOneOffCost?: number;
+  source?: Commitment["source"];
+  /** Config-created promises bypass the two-a-phase limit. */
+  bypassPhaseLimit?: boolean;
 }
 
 const MAX_COMMITMENTS_PER_PHASE = 2;
@@ -70,7 +76,7 @@ export function createCommitment(
       commitment.status !== "renegotiated" &&
       phaseOfSituation(commitment.madeAtSituation) === state.phase,
   ).length;
-  if (madeThisPhase >= MAX_COMMITMENTS_PER_PHASE) {
+  if (!input.bypassPhaseLimit && madeThisPhase >= MAX_COMMITMENTS_PER_PHASE) {
     throw new Error(
       `${input.from} has already made ${MAX_COMMITMENTS_PER_PHASE} promises this phase`,
     );
@@ -96,6 +102,14 @@ export function createCommitment(
     ...(input.code ? { code: input.code } : {}),
     ...(input.breakOnTags ? { breakOnTags: [...input.breakOnTags] } : {}),
     ...(input.brokenTrust ? { brokenTrust: [...input.brokenTrust] } : {}),
+    ...(input.brokenOneOffCost !== undefined
+      ? { brokenOneOffCost: input.brokenOneOffCost }
+      : {}),
+    ...(input.discoveredTrust ? { discoveredTrust: [...input.discoveredTrust] } : {}),
+    ...(input.discoveredOneOffCost !== undefined
+      ? { discoveredOneOffCost: input.discoveredOneOffCost }
+      : {}),
+    ...(input.source ? { source: input.source } : {}),
     status: "open",
   };
 
@@ -142,6 +156,91 @@ export function breakCommitment(
 }
 
 /**
+ * Marks a promise broken without an immediate public penalty. The breach is
+ * still logged. `discoverCommitment` applies the penalty if someone finds out.
+ */
+export function breakCommitmentSilently(
+  state: GameState,
+  commitmentId: string,
+  config: SystemConfig,
+): CommitmentResolution {
+  return resolveCommitmentInternal(
+    state,
+    commitmentId,
+    "broken",
+    config,
+    true,
+    true,
+  );
+}
+
+/** Applies a silent breach's discovered trust and cost exactly once. */
+export function discoverCommitment(
+  state: GameState,
+  commitmentId: string,
+  config: SystemConfig,
+): CommitmentResolution {
+  const index = state.commitments.findIndex(
+    (commitment) => commitment.id === commitmentId,
+  );
+  if (index < 0) throw new Error(`Unknown commitment ${commitmentId}`);
+  const commitment = state.commitments[index]!;
+  if (commitment.status !== "broken" || commitment.foundOut === true) {
+    return {
+      state,
+      commitment,
+      events: [],
+    };
+  }
+
+  let next = state;
+  const events: NewEngineEvent[] = [];
+  const trustDeltas = commitment.discoveredTrust ?? commitment.brokenTrust ?? [];
+  for (const delta of trustDeltas) {
+    const from = delta.from === "chair" ? state.chair : delta.from;
+    const to = delta.to === "chair" ? state.chair : delta.to;
+    if (from === "target" || to === "target") {
+      throw new Error("A discovered promise cannot use a target trust ref");
+    }
+    if (from === to) continue;
+    const result = adjustTrust(next.trust, from, to, delta.delta, config);
+    next = { ...next, trust: result.matrix };
+    events.push({
+      type: "trust_changed",
+      actor: "system",
+      payload: {
+        from,
+        to,
+        requested: delta.delta,
+        applied: result.appliedDelta,
+        value: result.cell.value,
+        source: `commitment_discovered:${commitment.id}`,
+      },
+    });
+  }
+  const cost = commitment.discoveredOneOffCost ?? 0;
+  if (cost !== 0) next = { ...next, oneOffCosts: next.oneOffCosts + cost };
+
+  const discovered: Commitment = { ...commitment, foundOut: true };
+  next = {
+    ...next,
+    commitments: next.commitments.map((candidate, candidateIndex) =>
+      candidateIndex === index ? discovered : candidate,
+    ),
+  };
+  events.unshift({
+    type: "commitment_discovered",
+    actor: "system",
+    payload: {
+      commitmentId: commitment.id,
+      contentId: commitment.contentId,
+      cost,
+    },
+  });
+  return { state: next, commitment: discovered, events };
+}
+
+/**
  * T2 is checked live: public opposition while the promised role chairs breaks
  * the promise immediately, even before its nominal due situation.
  */
@@ -151,6 +250,7 @@ function resolveCommitmentInternal(
   outcome: "kept" | "broken" | "renegotiated",
   config: SystemConfig,
   allowEarlyBreak: boolean,
+  silent = false,
 ): CommitmentResolution {
   const index = state.commitments.findIndex(
     (commitment) => commitment.id === commitmentId,
@@ -178,42 +278,97 @@ function resolveCommitmentInternal(
   let nextState = state;
   const events: NewEngineEvent[] = [];
 
-  if (outcome === "kept" || outcome === "broken") {
-    const delta =
-      outcome === "kept"
-        ? config.trust.deltas.keptPromise
-        : config.trust.deltas.brokenPromise;
-    // The promisee's trust in the promiser moves.
-    const result = adjustTrust(
-      state.trust,
-      commitment.to,
-      commitment.from,
-      delta,
-      config,
-    );
-    nextState = { ...nextState, trust: result.matrix };
-    trustChange = {
-      from: commitment.to,
-      to: commitment.from,
-      requested: delta,
-      applied: result.appliedDelta,
-      value: result.cell.value,
-    };
-    events.push({
-      type: "trust_changed",
-      actor: "system",
-      payload: {
+  if (
+    (outcome === "kept" || outcome === "broken") &&
+    !(outcome === "broken" && silent)
+  ) {
+    if (outcome === "kept") {
+      const delta = config.trust.deltas.keptPromise;
+      // The promisee's trust in the promiser moves.
+      const result = adjustTrust(
+        state.trust,
+        commitment.to,
+        commitment.from,
+        delta,
+        config,
+      );
+      nextState = { ...nextState, trust: result.matrix };
+      trustChange = {
         from: commitment.to,
         to: commitment.from,
         requested: delta,
         applied: result.appliedDelta,
         value: result.cell.value,
-        source: `commitment:${commitment.id}`,
-      },
-    });
+      };
+      events.push({
+        type: "trust_changed",
+        actor: "system",
+        payload: {
+          from: commitment.to,
+          to: commitment.from,
+          requested: delta,
+          applied: result.appliedDelta,
+          value: result.cell.value,
+          source: `commitment:${commitment.id}`,
+        },
+      });
+    } else {
+      const deltas =
+        commitment.brokenTrust && commitment.brokenTrust.length > 0
+          ? commitment.brokenTrust
+          : [
+              {
+                from: commitment.to,
+                to: commitment.from,
+                delta: config.trust.deltas.brokenPromise,
+              } satisfies CardTrustDelta,
+            ];
+      for (const delta of deltas) {
+        const from = delta.from === "chair" ? state.chair : delta.from;
+        const to = delta.to === "chair" ? state.chair : delta.to;
+        if (from === "target" || to === "target") {
+          throw new Error("A broken promise cannot use a target trust ref");
+        }
+        if (from === to) continue;
+        const result = adjustTrust(nextState.trust, from, to, delta.delta, config);
+        nextState = { ...nextState, trust: result.matrix };
+        events.push({
+          type: "trust_changed",
+          actor: "system",
+          payload: {
+            from,
+            to,
+            requested: delta.delta,
+            applied: result.appliedDelta,
+            value: result.cell.value,
+            source: `commitment:${commitment.id}`,
+          },
+        });
+        trustChange ??= {
+          from,
+          to,
+          requested: delta.delta,
+          applied: result.appliedDelta,
+          value: result.cell.value,
+        };
+      }
+      const cost = commitment.brokenOneOffCost ?? 0;
+      if (cost !== 0) {
+        nextState = {
+          ...nextState,
+          oneOffCosts: nextState.oneOffCosts + cost,
+        };
+      }
+    }
   }
 
-  const resolved: Commitment = { ...commitment, status: outcome };
+  const resolved: Commitment = {
+    ...commitment,
+    status: outcome,
+    ...(outcome === "broken"
+      ? { foundOut: silent ? false : (commitment.foundOut ?? true) }
+      : {}),
+  };
   nextState = {
     ...nextState,
     commitments: nextState.commitments.map((candidate, candidateIndex) =>
@@ -229,6 +384,7 @@ function resolveCommitmentInternal(
       from: commitment.from,
       to: commitment.to,
       contentId: commitment.contentId,
+      ...(silent ? { silent: true } : {}),
       ...(trustChange
         ? { requested: trustChange.requested, applied: trustChange.applied }
         : {}),
@@ -275,6 +431,36 @@ export function checkPublicOpposition(
     );
     current = result.state;
     resolutions.push(result);
+  }
+  return resolutions;
+}
+
+/**
+ * Breaks promises by content id for the acting role. A silent breach is
+ * logged but its trust penalty waits for discovery.
+ */
+export function breakCommitmentsByContent(
+  state: GameState,
+  actor: RoleId,
+  specs: readonly { contentId: string; silent?: boolean }[],
+  config: SystemConfig,
+): CommitmentResolution[] {
+  let current = state;
+  const resolutions: CommitmentResolution[] = [];
+  for (const spec of specs) {
+    const matches = current.commitments.filter(
+      (commitment) =>
+        commitment.from === actor &&
+        commitment.contentId === spec.contentId &&
+        commitment.status === "open",
+    );
+    for (const commitment of matches) {
+      const result = spec.silent
+        ? breakCommitmentSilently(current, commitment.id, config)
+        : breakCommitment(current, commitment.id, config);
+      current = result.state;
+      resolutions.push(result);
+    }
   }
   return resolutions;
 }

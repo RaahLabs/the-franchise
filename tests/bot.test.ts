@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import {
   loadBatchOrThrow,
+  loadIdeaMenusOrThrow,
   loadRolesOrThrow,
   loadSystemOrThrow,
 } from "../src/content/load";
@@ -27,6 +28,7 @@ const roles = await loadRolesOrThrow();
 const system = await loadSystemOrThrow();
 const batch = await loadBatchOrThrow("sample-001", roles);
 const state = createInitialState(batch, system);
+const ideas = await loadIdeaMenusOrThrow();
 
 const text = await readFile(
   path.resolve(process.cwd(), "tests/fixtures/cards/valid.json"),
@@ -46,7 +48,7 @@ function fixtureDeck(): Card[] {
 }
 
 function contextWith(cards: readonly Card[]): RunContext {
-  return { batch, roles, config: system, deck: buildDeck(cards) };
+  return { batch, roles, config: system, deck: buildDeck(cards), ideas };
 }
 
 test("the fixture deck covers all 18 situations", () => {

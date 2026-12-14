@@ -7,25 +7,34 @@ import { recordTriggerSatisfactions } from "./lifelines";
 import { meetsRequirement, topUpProfitCost, walkAwayStrength } from "./auction";
 import { recordSamples } from "./sampling";
 import { dueSituation } from "./situations";
-import { checkPromiseTagBreaks, checkPublicOpposition, createCommitment } from "./commitments";
-import type {
-  Band,
-  BatchConfig,
-  Card,
-  CardAddon,
-  CardOption,
-  CardReply,
-  CardTrustDelta,
-  Face,
-  GameState,
-  MeterChange,
-  MeterId,
-  PendingEffect,
-  PendingTrustDelta,
-  Role,
-  RoleId,
-  StarLoad,
-  SystemConfig,
+import { getTrust, setTrust } from "./trust";
+import {
+  breakCommitmentsByContent,
+  checkPromiseTagBreaks,
+  checkPublicOpposition,
+  createCommitment,
+} from "./commitments";
+import {
+  ROLE_IDS,
+  type Band,
+  type BatchConfig,
+  type Card,
+  type CardAddon,
+  type CardOption,
+  type CardReply,
+  type CardReplyChoice,
+  type CardTrustDelta,
+  type CardTrustSet,
+  type Face,
+  type GameState,
+  type MeterChange,
+  type MeterId,
+  type PendingEffect,
+  type PendingTrustDelta,
+  type Role,
+  type RoleId,
+  type StarLoad,
+  type SystemConfig,
 } from "./types";
 
 export const MAX_ADDONS = 2;
@@ -66,14 +75,152 @@ interface Working {
   events: NewEngineEvent[];
 }
 
-function roleRef(ref: RoleId | "chair", chair: RoleId): RoleId {
-  return ref === "chair" ? chair : ref;
-}
-
 function loadForFitness(fitness: number): StarLoad {
   if (fitness >= 60) return "full";
   if (fitness >= 40) return "managed";
   return "rested";
+}
+
+function trustCell(
+  state: GameState,
+  from: CardTrustDelta["from"],
+  to: CardTrustDelta["to"],
+  chair: RoleId,
+  target?: RoleId,
+): number {
+  const resolve = (ref: CardTrustDelta["from"]): RoleId => {
+    if (ref === "chair") return chair;
+    if (ref === "target") {
+      if (!target) throw new Error('Trust gate uses "target" but no target was picked');
+      return target;
+    }
+    return ref;
+  };
+  return getTrust(state.trust, resolve(from), resolve(to));
+}
+
+/** Options hidden by a trust gate or a state flag never reach the menu. */
+export function optionAvailable(
+  option: CardOption,
+  state: GameState,
+  chair: RoleId,
+  target?: RoleId,
+): boolean {
+  if (option.requiresTrust) {
+    const value = trustCell(
+      state,
+      option.requiresTrust.from,
+      option.requiresTrust.to,
+      chair,
+      target,
+    );
+    if (
+      option.requiresTrust.atLeast !== undefined &&
+      value < option.requiresTrust.atLeast
+    ) {
+      return false;
+    }
+    if (
+      option.requiresTrust.below !== undefined &&
+      value >= option.requiresTrust.below
+    ) {
+      return false;
+    }
+  }
+  if (option.requiresFlag) {
+    const value = state.flags[option.requiresFlag.flag];
+    const expected = option.requiresFlag.equals ?? true;
+    if (value !== expected) return false;
+  }
+  return true;
+}
+
+export function replyChoiceAvailable(
+  choice: CardReplyChoice,
+  state: GameState,
+  chair: RoleId,
+  target?: RoleId,
+): boolean {
+  if (choice.requiresTrust) {
+    const value = trustCell(
+      state,
+      choice.requiresTrust.from,
+      choice.requiresTrust.to,
+      chair,
+      target,
+    );
+    if (
+      choice.requiresTrust.atLeast !== undefined &&
+      value < choice.requiresTrust.atLeast
+    ) {
+      return false;
+    }
+    if (
+      choice.requiresTrust.below !== undefined &&
+      value >= choice.requiresTrust.below
+    ) {
+      return false;
+    }
+  }
+  if (choice.requiresFlag) {
+    const value = state.flags[choice.requiresFlag.flag];
+    const expected = choice.requiresFlag.equals ?? true;
+    if (value !== expected) return false;
+  }
+  return true;
+}
+
+/**
+ * Card variants can suppress all Strength effects (Out paths) or scale one
+ * meter's losses (S13 Bubble, S9 exit notice). The transform happens per
+ * source block before the bundle is summed so rounding still happens once.
+ */
+export function variantBlock(
+  block: Partial<GameState["meters"]>,
+  card: Card,
+): Partial<GameState["meters"]> {
+  const rules = card.variantRules;
+  if (!rules) return block;
+  const next: Partial<GameState["meters"]> = { ...block };
+  if (rules.ignoreStrength) delete next.team_strength;
+  if (
+    rules.cohesionNegativeMultiplier !== undefined &&
+    (next.cohesion ?? 0) < 0
+  ) {
+    next.cohesion = (next.cohesion ?? 0) * rules.cohesionNegativeMultiplier;
+  }
+  if (
+    rules.sponsorRelationshipMultiplier !== undefined &&
+    next.sponsor_relationship !== undefined
+  ) {
+    next.sponsor_relationship =
+      next.sponsor_relationship * rules.sponsorRelationshipMultiplier;
+  }
+  return next;
+}
+
+function resolveOptionTrust(
+  option: CardOption,
+  chair: RoleId,
+  target: RoleId | undefined,
+): CardTrustDelta[] {
+  const deltas: CardTrustDelta[] = [
+    ...(option.trust ?? []),
+    ...(option.target?.trust ?? []),
+  ];
+  if (option.target?.othersTrust && target) {
+    for (const role of ROLE_IDS) {
+      if (role === chair || role === target) continue;
+      for (const delta of option.target.othersTrust) {
+        deltas.push({
+          from: delta.from === "target" ? role : delta.from,
+          to: delta.to === "target" ? role : delta.to,
+          delta: delta.delta,
+        });
+      }
+    }
+  }
+  return deltas;
 }
 
 function trustApplies(
@@ -160,6 +307,7 @@ function scheduleDelayed(
   pending: PendingEffect[],
   events: NewEngineEvent[],
   active: boolean,
+  target?: RoleId,
 ): void {
   if (!active) return;
 
@@ -167,11 +315,21 @@ function scheduleDelayed(
     if (!matchesWhen(delayed, batch)) continue;
     const due = dueSituation(card.id, delayed.after);
     const id = `D${card.id}-${option.id}-${index + 1}`;
+    const resolveRef = (ref: CardTrustDelta["from"]): RoleId => {
+      if (ref === "chair") return chair;
+      if (ref === "target") {
+        if (!target) {
+          throw new Error(`Delayed trust uses "target" without a target on ${card.id}/${option.id}`);
+        }
+        return target;
+      }
+      return ref;
+    };
     const trust: PendingTrustDelta[] = (delayed.trust ?? [])
       .filter((delta) => trustApplies(delta, load, face))
       .map((delta) => ({
-        from: roleRef(delta.from, chair),
-        to: roleRef(delta.to, chair),
+        from: resolveRef(delta.from),
+        to: resolveRef(delta.to),
         delta: delta.delta,
       }))
       .filter((delta) => delta.from !== delta.to);
@@ -183,6 +341,8 @@ function scheduleDelayed(
       effects: { ...delayed.effects },
       ...(trust.length > 0 ? { trust } : {}),
       ...(delayed.note ? { note: delayed.note } : {}),
+      ...(delayed.whenState ? { whenState: delayed.whenState } : {}),
+      ...(delayed.discovery ? { discovery: delayed.discovery } : {}),
     });
 
     events.push({
@@ -208,6 +368,7 @@ export function resolveCardOption(
   optionId: string,
   addonIds: readonly string[],
   context: ResolveContext,
+  targetRoleId?: RoleId,
 ): ResolveOptionResult {
   if (state.status !== "in_progress") {
     throw new Error(`Cannot resolve a card while the game is ${state.status}`);
@@ -228,6 +389,28 @@ export function resolveCardOption(
 
   const option = card.options.find((candidate) => candidate.id === optionId);
   if (!option) throw new Error(`Card ${card.id} has no option ${optionId}`);
+  if (!optionAvailable(option, state, state.chair, targetRoleId)) {
+    throw new Error(`Option ${optionId} is not available to this chair`);
+  }
+
+  const target = option.target;
+  let pickedTarget: RoleId | undefined;
+  if (target) {
+    if (!targetRoleId) {
+      throw new Error(`Option ${option.id} needs a ${target.label}`);
+    }
+    if (!target.allowed.includes(targetRoleId)) {
+      throw new Error(
+        `Option ${option.id} cannot name ${targetRoleId} as ${target.label}`,
+      );
+    }
+    if (target.excludeChair !== false && targetRoleId === state.chair) {
+      throw new Error(`The chair cannot be the ${target.label}`);
+    }
+    pickedTarget = targetRoleId;
+  } else if (targetRoleId !== undefined) {
+    throw new Error(`Option ${option.id} has no target sub-menu`);
+  }
 
   if (addonIds.length > MAX_ADDONS) {
     throw new Error(`An option can take at most ${MAX_ADDONS} add-ons`);
@@ -245,6 +428,18 @@ export function resolveCardOption(
   checkRequirement(option.requires, state, context, `Option ${option.id}`);
   for (const addon of addons) {
     checkRequirement(addon.requires, state, context, `Add-on ${addon.id}`);
+    if (
+      addon.excludesPromise &&
+      state.commitments.some(
+        (commitment) =>
+          commitment.contentId === addon.excludesPromise &&
+          commitment.status === "open",
+      )
+    ) {
+      throw new Error(
+        `Add-on ${addon.id} cannot be taken while promise ${addon.excludesPromise} is open`,
+      );
+    }
   }
 
   let freeAddons = option.freeAddons ?? 0;
@@ -266,8 +461,12 @@ export function resolveCardOption(
   const logTags = {
     ...(card.logTags?.[option.id] ?? {}),
     ...(option.logTags ?? {}),
+    ...(target?.logTag ? { target: target.logTag } : {}),
     ...Object.assign({}, ...addons.map((addon) => addon.logTags ?? {})),
   };
+  if (pickedTarget && target?.logTag) {
+    logTags[target.logTag] = pickedTarget;
+  }
 
   events.push({
     type: "option_selected",
@@ -279,6 +478,7 @@ export function resolveCardOption(
       bandwidthCost: cost,
       freeAddons: (option.freeAddons ?? 0) > 0,
       route: option.route ?? null,
+      ...(pickedTarget ? { target: pickedTarget } : {}),
       logTags,
     },
   });
@@ -358,8 +558,12 @@ export function resolveCardOption(
 
   let blocks: Partial<GameState["meters"]>[] = [
     option.effects,
+    ...(target?.effects ? [target.effects] : []),
+    ...(pickedTarget && target?.effectsWhenTarget?.[pickedTarget]
+      ? [target.effectsWhenTarget[pickedTarget]!]
+      : []),
     ...addons.map((addon) => addon.effects),
-  ];
+  ].map((block) => variantBlock(block, card));
   let starLoad = nextState.starLoad;
   if (option.load) {
     starLoad =
@@ -372,13 +576,14 @@ export function resolveCardOption(
   }
   const face = option.face ?? nextState.face;
   let trustDeltas: CardTrustDelta[] = [
-    ...(option.trust ?? []),
+    ...resolveOptionTrust(option, state.chair, pickedTarget),
     ...addons.flatMap((addon) => addon.trust ?? []),
   ].filter((delta) => trustApplies(delta, starLoad, face));
 
   let purse = nextState.purse;
   let oneOffCosts = nextState.oneOffCosts + (option.oneOffCost ?? 0);
-  let flags = { ...nextState.flags };
+  let flags = { ...nextState.flags, ...(option.setFlags ?? {}) };
+  for (const flag of option.clearFlags ?? []) delete flags[flag];
   let scheduled = true;
 
   if (option.auction?.kind === "cap") {
@@ -393,7 +598,8 @@ export function resolveCardOption(
     scheduled = won;
 
     if (!won) {
-      blocks = [...addons.map((addon) => addon.effects), option.auction.loseEffects];
+      blocks = [...addons.map((addon) => addon.effects), option.auction.loseEffects]
+        .map((block) => variantBlock(block, card));
       trustDeltas = [
         ...addons.flatMap((addon) => addon.trust ?? []),
         ...(option.auction.loseTrust ?? []),
@@ -516,6 +722,7 @@ export function resolveCardOption(
     state.chair,
     context.config,
     `${card.id}/${option.id}`,
+    pickedTarget,
   );
   working.trust = trustBundle.trust;
   working.trustChanges.push(...trustBundle.changes);
@@ -545,6 +752,7 @@ export function resolveCardOption(
     pendingEffects,
     working.events,
     scheduled,
+    pickedTarget,
   );
 
   if (option.purse !== undefined) purse = option.purse;
@@ -570,6 +778,16 @@ export function resolveCardOption(
 
   let effectsState = afterEffects;
   const effectEvents: NewEngineEvent[] = [];
+
+  for (const resolution of breakCommitmentsByContent(
+    effectsState,
+    state.chair,
+    option.breakCommitments ?? [],
+    context.config,
+  )) {
+    effectsState = resolution.state;
+    effectEvents.push(...resolution.events);
+  }
 
   const promises = [
     ...(option.promise ? [{ promise: option.promise, source: "option" }] : []),
@@ -750,13 +968,39 @@ export function resolveCardReply(
       `The ${role} reply opens only after a reply tagged ${reply.requiresTag}`,
     );
   }
+  if (reply.requiresOptionTag) {
+    const option = card.options.find((candidate) => candidate.id === optionId);
+    const choiceRecord = state.cardChoices.find(
+      (record) => record.cardId === card.id,
+    );
+    const tags = new Set<string>([
+      ...Object.values(option?.logTags ?? {}),
+      ...Object.values(card.logTags?.[optionId] ?? {}),
+    ]);
+    for (const addonId of choiceRecord?.addonIds ?? []) {
+      const addon = card.addons?.find((candidate) => candidate.id === addonId);
+      for (const tag of Object.values(addon?.logTags ?? {})) tags.add(tag);
+    }
+    if (!tags.has(reply.requiresOptionTag)) {
+      throw new Error(
+        `The ${role} reply opens only after the option tag ${reply.requiresOptionTag}`,
+      );
+    }
+  }
 
   const choice = reply.choices.find((candidate) => candidate.id === choiceId);
   if (!choice) {
     throw new Error(`Reply ${reply.role} has no choice ${choiceId}`);
   }
+  if (!replyChoiceAvailable(choice, state, state.chair)) {
+    throw new Error(`Reply choice ${choiceId} is not available to ${role}`);
+  }
 
-  const bundle = applyMeterBundle(state.meters, [choice.effects], config);
+  const bundle = applyMeterBundle(
+    state.meters,
+    [variantBlock(choice.effects, card)],
+    config,
+  );
   const trustBundle = applyTrustBundle(
     state.trust,
     choice.trust ?? [],
@@ -831,10 +1075,44 @@ export function resolveCardReply(
     });
   }
 
+  let replyTrust = trustBundle.trust;
+  const trustSetEvents: NewEngineEvent[] = [];
+  for (const set of choice.trustSet ?? []) {
+    const resolveRef = (ref: CardTrustSet["from"]): RoleId => {
+      if (ref === "chair") return state.chair;
+      if (ref === "target") {
+        throw new Error("A reply trustSet cannot use a target ref");
+      }
+      return ref;
+    };
+    const from = resolveRef(set.from);
+    const to = resolveRef(set.to);
+    const applied = setTrust(replyTrust, from, to, set.value, config);
+    replyTrust = applied.matrix;
+    trustSetEvents.push({
+      type: "trust_changed",
+      actor: role,
+      payload: {
+        from,
+        to,
+        requested: applied.appliedDelta,
+        applied: applied.appliedDelta,
+        value: applied.cell.value,
+        source: `${card.id}/reply:${role}/${choiceId}`,
+        set: set.value,
+      },
+    });
+  }
+
+  let flags = { ...state.flags, ...(choice.setFlags ?? {}) };
+  for (const flag of choice.clearFlags ?? []) delete flags[flag];
+
   let repliedState: GameState = {
     ...state,
     meters: bundle.meters,
-    trust: trustBundle.trust,
+    trust: replyTrust,
+    flags,
+    oneOffCosts: state.oneOffCosts + (choice.oneOffCost ?? 0),
     samples: sampled.samples,
     replyChoices: [
       ...state.replyChoices,
@@ -847,6 +1125,17 @@ export function resolveCardReply(
       },
     ],
   };
+  events.push(...trustSetEvents);
+
+  for (const resolution of breakCommitmentsByContent(
+    repliedState,
+    role,
+    choice.breakCommitments ?? [],
+    config,
+  )) {
+    repliedState = resolution.state;
+    events.push(...resolution.events);
+  }
 
   const broken = checkPublicOpposition(repliedState, role, choice.tag, config);
   for (const resolution of broken) {

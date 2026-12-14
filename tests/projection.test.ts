@@ -84,15 +84,15 @@ test("only the GM sees bands for every team meter", () => {
   const gm = participant("gm");
   assert.equal(gm.meters.every((meter) => meter.visible), true);
   assert.equal(gm.meters.every((meter) => meter.exact === undefined), true);
-  assert.equal(gm.meters.find((meter) => meter.id === "star_fitness")?.band, "high");
+  assert.equal(gm.meters.find((meter) => meter.id === "star_fitness")?.band, "mid");
 });
 
 test("only the Coach sees exact Star Fitness", () => {
   const coach = participant("coach");
   const fitness = coach.meters.find((meter) => meter.id === "star_fitness");
   const strength = coach.meters.find((meter) => meter.id === "team_strength");
-  assert.equal(fitness?.exact, 70);
-  assert.equal(fitness?.band, "high");
+  assert.equal(fitness?.exact, 62);
+  assert.equal(fitness?.band, "mid");
   assert.equal(strength?.visible, false);
 });
 
@@ -103,7 +103,7 @@ test("own KPI is null during play and visible at a phase end", () => {
   assert.equal(projection.kind, "participant");
   const atPhaseEnd = projection as ParticipantProjection;
   assert.ok(atPhaseEnd.own.kpi !== null);
-  assert.ok(Math.abs(atPhaseEnd.own.kpi - 67.6) < 1e-9);
+  assert.ok(Math.abs(atPhaseEnd.own.kpi - 64.4) < 1e-9);
 });
 
 test("the chair and own bandwidth are visible", () => {

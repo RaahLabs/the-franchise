@@ -5,6 +5,8 @@ import {
 } from "../content/deck";
 import {
   consultRole,
+  decideIdea,
+  makeClaim,
   makeTemplateCommitment,
   pitchIdea,
   replaceCommitment,
@@ -25,8 +27,10 @@ import type {
   Commitment,
   EngineEvent,
   GameState,
+  IdeaMenu,
   Role,
   RoleId,
+  ScenarioKey,
   SystemConfig,
 } from "../engine/types";
 import { sendWhisper } from "../engine/whispers";
@@ -37,6 +41,7 @@ export interface RunContext {
   roles: readonly Role[];
   config: SystemConfig;
   deck: Deck;
+  ideas: IdeaMenu[];
 }
 
 export type SimAction =
@@ -45,6 +50,7 @@ export type SimAction =
       cardId: string;
       optionId: string;
       addonIds: string[];
+      targetRoleId?: RoleId;
     }
   | {
       type: "reply";
@@ -66,6 +72,12 @@ export type SimAction =
     }
   | { type: "pitch_idea"; from: RoleId; ideaId: string }
   | {
+      type: "decide_idea";
+      recordId: string;
+      decision: "backed" | "declined" | "deferred";
+    }
+  | { type: "claim"; from: RoleId; claimId: string }
+  | {
       type: "make_commitment";
       from: RoleId;
       templateId: NonNullable<Commitment["templateId"]>;
@@ -85,7 +97,7 @@ export type SimAction =
   | {
       type: "buy_intel";
       role: RoleId;
-      target: "youngPotential" | "benchQuality";
+      target: ScenarioKey;
     }
   | {
       type: "whisper";
@@ -119,6 +131,7 @@ export function applyAction(
       action.optionId,
       action.addonIds,
       context,
+      action.targetRoleId,
     );
     return { state: result.state, events: result.events };
   }
@@ -160,7 +173,39 @@ export function applyAction(
   }
 
   if (action.type === "pitch_idea") {
-    const result = pitchIdea(state, action.from, action.ideaId, context.config);
+    const menu = context.ideas.find((candidate) => candidate.phase === state.phase);
+    if (!menu) throw new Error(`No idea menu for phase ${state.phase}`);
+    const result = pitchIdea(
+      state,
+      action.from,
+      action.ideaId,
+      menu,
+      context.config,
+    );
+    return { state: result.state, events: result.events };
+  }
+
+  if (action.type === "decide_idea") {
+    const result = decideIdea(
+      state,
+      state.chair,
+      action.recordId,
+      action.decision,
+      context.config,
+    );
+    return { state: result.state, events: result.events };
+  }
+
+  if (action.type === "claim") {
+    const card = cardForState(context.deck, state);
+    const result = makeClaim(
+      state,
+      action.from,
+      card,
+      action.claimId,
+      context.batch,
+      context.config,
+    );
     return { state: result.state, events: result.events };
   }
 
@@ -307,7 +352,17 @@ export function simulateGame(options: SimulateOptions): SimulateResult {
     for (let slot = 0; slot < SITUATIONS_PER_PHASE; slot++) {
       const card = cardForSituation(context.deck, state.situation);
       const optionId = bot.chooseOption(state, card, rng);
-      perform({ type: "select_option", cardId: card.id, optionId, addonIds: [] });
+      const chosen = card.options.find((option) => option.id === optionId);
+      const targetRoleId = chosen
+        ? bot.chooseTarget(state, chosen, rng)
+        : undefined;
+      perform({
+        type: "select_option",
+        cardId: card.id,
+        optionId,
+        addonIds: [],
+        ...(targetRoleId ? { targetRoleId } : {}),
+      });
 
       for (const reply of (card.replies ?? []).filter(
         (candidate) => candidate.toOption === optionId,

@@ -4,6 +4,7 @@ import {
   situationId,
   situationNumber,
 } from "../engine/situations";
+import { getTrust } from "../engine/trust";
 import type {
   Card,
   CardAddon,
@@ -11,6 +12,7 @@ import type {
   CardTrustDelta,
   CardVariant,
   GameState,
+  RoleId,
 } from "../engine/types";
 
 export interface Deck {
@@ -101,6 +103,13 @@ function mergeOption(option: CardOption, variant: CardVariant): CardOption {
     ...(override.delayed ? { delayed: override.delayed } : {}),
     ...(override.load ? { load: override.load } : {}),
     ...(override.face ? { face: override.face } : {}),
+    ...(override.route !== undefined ? { route: override.route } : {}),
+    ...(override.serves ? { serves: override.serves } : {}),
+    ...(override.logTags ? { logTags: override.logTags } : {}),
+    ...(override.oneOffCost !== undefined
+      ? { oneOffCost: override.oneOffCost }
+      : {}),
+    ...(override.target ? { target: override.target } : {}),
   };
 }
 
@@ -117,27 +126,107 @@ function mergeAddon(addon: CardAddon, variant: CardVariant): CardAddon {
   };
 }
 
+function matchesVariant(variant: CardVariant, state: GameState): boolean {
+  const when = variant.when;
+  if (
+    when.firstHalfRecord !== undefined &&
+    firstHalfRecord(state) !== when.firstHalfRecord
+  ) {
+    return false;
+  }
+  if (when.path !== undefined && state.path !== when.path) return false;
+  if (when.finalist !== undefined) {
+    if ((state.knockout?.finalist === true) !== when.finalist) return false;
+  }
+  if (
+    when.knockoutExit !== undefined &&
+    state.knockout?.exit !== when.knockoutExit
+  ) {
+    return false;
+  }
+  if (
+    when.injured !== undefined &&
+    state.flags.injured !== when.injured
+  ) {
+    return false;
+  }
+  if (
+    when.captain !== undefined &&
+    state.flags.captain !== when.captain
+  ) {
+    return false;
+  }
+  if (
+    when.ownerAgenda !== undefined &&
+    state.flags.owner_agenda !== when.ownerAgenda
+  ) {
+    return false;
+  }
+  if (
+    when.meterBelow !== undefined &&
+    state.meters[when.meterBelow.meter] >= when.meterBelow.value
+  ) {
+    return false;
+  }
+  if (when.trustBelow) {
+    const resolve = (ref: string): RoleId => {
+      if (ref === "chair") return state.chair;
+      if (ref === "target") {
+        throw new Error("A variant trust gate cannot use a target ref");
+      }
+      return ref as RoleId;
+    };
+    const value = getTrust(
+      state.trust,
+      resolve(when.trustBelow.from),
+      resolve(when.trustBelow.to),
+    );
+    if (value >= when.trustBelow.value) return false;
+  }
+  return true;
+}
+
 /**
- * Applies the state-selected variant. Phase 2/3/4 cards currently select by
- * the first-half record; a card with no matching variant is unchanged.
+ * Applies the first state-selected variant. Cards with no matching variant
+ * are unchanged. The order in the content file decides ties.
  */
 export function applyCardVariant(card: Card, state: GameState): Card {
   if (!card.variants || card.variants.length === 0) return card;
-  const record = firstHalfRecord(state);
-  if (record === null) return card;
-  const variant = card.variants.find(
-    (candidate) => candidate.when.firstHalfRecord === record,
+  const variant = card.variants.find((candidate) =>
+    matchesVariant(candidate, state),
   );
   if (!variant) return card;
+
+  const options = card.options
+    .filter((option) => !(variant.removeOptions ?? []).includes(option.id))
+    .map((option) => mergeOption(option, variant));
+  const addonSource = variant.addons ?? card.addons;
+  const addons = addonSource?.map((addon) => mergeAddon(addon, variant));
 
   return {
     ...card,
     ...(variant.title ? { title: variant.title } : {}),
     ...(variant.scene ? { scene: variant.scene } : {}),
-    options: card.options.map((option) => mergeOption(option, variant)),
-    ...(card.addons
-      ? { addons: card.addons.map((addon) => mergeAddon(addon, variant)) }
+    ...(variant.inserts ? { inserts: variant.inserts } : {}),
+    ...(variant.replies ? { replies: variant.replies } : {}),
+    ...(variant.claims ? { claims: variant.claims } : {}),
+    options,
+    ...(addons ? { addons } : {}),
+    ...(variant.outcomes
+      ? { outcomes: { ...card.outcomes, ...variant.outcomes } }
       : {}),
+    variantRules: {
+      ...(card.variantRules ?? {}),
+      ...(variant.ignoreStrength !== undefined
+        ? { ignoreStrength: variant.ignoreStrength }
+        : {}),
+      ...(variant.cohesionNegativeMultiplier !== undefined
+        ? { cohesionNegativeMultiplier: variant.cohesionNegativeMultiplier }
+        : {}),
+      ...(variant.sponsorRelationshipMultiplier !== undefined
+        ? { sponsorRelationshipMultiplier: variant.sponsorRelationshipMultiplier }
+        : {}),
+    },
   };
 }
 

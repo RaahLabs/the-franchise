@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "menus": [
+    {
+      "phase": 1,
+      "ideas": [
+        { "id": "P1-1", "label": "TODO: proven idea 1, phase 1 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
+        { "id": "P1-2", "label": "TODO: proven idea 2, phase 1 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
+        { "id": "P1-3", "label": "TODO: new idea 1, phase 1 (Content Pack 1 §B)", "kind": "new", "effects": {} },
+        { "id": "P1-4", "label": "TODO: new idea 2, phase 1 (Content Pack 1 §B)", "kind": "new", "effects": {} }
+      ]
+    },
+    {
+      "phase": 2,
+      "ideas": [
+        { "id": "P2-1", "label": "TODO: proven idea 1, phase 2 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
+        { "id": "P2-2", "label": "TODO: proven idea 2, phase 2 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
+        { "id": "P2-3", "label": "TODO: new idea 1, phase 2 (Content Pack 1 §B)", "kind": "new", "effects": {} },
+        { "id": "P2-4", "label": "TODO: new idea 2, phase 2 (Content Pack 1 §B)", "kind": "new", "effects": {} }
+      ]
+    },
+    {
+      "phase": 3,
+      "ideas": [
+        { "id": "P3-1", "label": "TODO: proven idea 1, phase 3 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
+        { "id": "P3-2", "label": "TODO: proven idea 2, phase 3 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
+        { "id": "P3-3", "label": "TODO: new idea 1, phase 3 (Content Pack 1 §B)", "kind": "new", "effects": {} },
+        { "id": "P3-4", "label": "TODO: new idea 2, phase 3 (Content Pack 1 §B)", "kind": "new", "effects": {} }
+      ]
+    },
+    {
+      "phase": 4,
+      "ideas": [
+        { "id": "P4-1", "label": "TODO: proven idea 1, phase 4 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
+        { "id": "P4-2", "label": "TODO: proven idea 2, phase 4 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
+        { "id": "P4-3", "label": "TODO: new idea 1, phase 4 (Content Pack 1 §B)", "kind": "new", "effects": {} },
+        { "id": "P4-4", "label": "TODO: new idea 2, phase 4 (Content Pack 1 §B)", "kind": "new", "effects": {} }
+      ]
+    },
+    {
+      "phase": 5,
+      "ideas": [
+        { "id": "P5-1", "label": "TODO: proven idea 1, phase 5 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
+        { "id": "P5-2", "label": "TODO: proven idea 2, phase 5 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
+        { "id": "P5-3", "label": "TODO: new idea 1, phase 5 (Content Pack 1 §B)", "kind": "new", "effects": {} },
+        { "id": "P5-4", "label": "TODO: new idea 2, phase 5 (Content Pack 1 §B)", "kind": "new", "effects": {} }
+      ]
+    },
+    {
+      "phase": 6,
+      "ideas": [
+        { "id": "P6-1", "label": "TODO: proven idea 1, phase 6 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
+        { "id": "P6-2", "label": "TODO: proven idea 2, phase 6 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
+        { "id": "P6-3", "label": "TODO: new idea 1, phase 6 (Content Pack 1 §B)", "kind": "new", "effects": {} },
+        { "id": "P6-4", "label": "TODO: new idea 2, phase 6 (Content Pack 1 §B)", "kind": "new", "effects": {} }
+      ]
+    }
+  ]
+}

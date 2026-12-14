@@ -58,7 +58,7 @@ test("role KPIs follow the formulas in section 2", () => {
   close(roleKpi(state, findRole(roles, "owner"), system), 49.15);
   close(roleKpi(state, findRole(roles, "gm"), system), 50.575);
   close(roleKpi(state, findRole(roles, "coach"), system), 50);
-  close(roleKpi(state, findRole(roles, "star"), system), 67.6);
+  close(roleKpi(state, findRole(roles, "star"), system), 64.4);
   close(roleKpi(state, findRole(roles, "young"), system), 39.4);
   close(roleKpi(state, findRole(roles, "sponsor"), system), 76);
 });

@@ -74,6 +74,32 @@ export function adjustTrust(
   return { matrix: nextMatrix, appliedDelta, cell: nextCell };
 }
 
+/** Sets one trust cell exactly, used only by explicit authored replies. */
+export function setTrust(
+  matrix: TrustMatrix,
+  from: RoleId,
+  to: RoleId,
+  value: number,
+  config: SystemConfig,
+): { matrix: TrustMatrix; appliedDelta: number; cell: TrustCell } {
+  const index = matrix.findIndex((c) => c.from === from && c.to === to);
+  if (index < 0) throw new Error(`Missing trust cell ${from} -> ${to}`);
+  const cell = matrix[index]!;
+  const clamped = clamp(value, config.trust.min, config.trust.max);
+  const nextCell: TrustCell = {
+    ...cell,
+    value: clamped,
+    phaseDelta: cell.value - clamped + cell.phaseDelta,
+  };
+  const nextMatrix = [...matrix];
+  nextMatrix[index] = nextCell;
+  return {
+    matrix: nextMatrix,
+    appliedDelta: clamped - cell.value,
+    cell: nextCell,
+  };
+}
+
 export function resetPhaseTrustDeltas(matrix: TrustMatrix): TrustMatrix {
   return matrix.map((cell) =>
     cell.phaseDelta === 0 ? cell : { ...cell, phaseDelta: 0 },

@@ -7,6 +7,7 @@ import {
   ROLE_IDS,
   type BatchConfig,
   type Card,
+  type IdeaMenu,
   type Role,
   type SystemConfig,
 } from "../engine/types";
@@ -201,6 +202,59 @@ export async function loadSystem(): Promise<LoadResult<SystemConfig>> {
     value: system,
     issues: validateSystemSemantics(system, "content/system/state.json"),
   };
+}
+
+export async function loadIdeaMenus(): Promise<LoadResult<IdeaMenu[]>> {
+  const schema = await readJson(path.join(CONTENT_ROOT, "schema/ideas.schema.json"));
+  const validate = compileSchema(schema);
+  const file = "content/ideas/menus.json";
+  const data = (await readJson(path.join(CONTENT_ROOT, "ideas/menus.json"))) as {
+    menus?: IdeaMenu[];
+  };
+  const issues = ajvIssues(validate, data, file);
+  if (issues.length > 0) return { value: [], issues };
+
+  const menus = data.menus ?? [];
+  const phases = new Set<number>();
+  const ids = new Set<string>();
+  for (const menu of menus) {
+    if (phases.has(menu.phase)) {
+      issues.push({ path: file, message: `duplicate idea menu for phase ${menu.phase}` });
+    }
+    phases.add(menu.phase);
+    const proven = menu.ideas.filter((idea) => idea.kind === "proven").length;
+    const fresh = menu.ideas.filter((idea) => idea.kind === "new").length;
+    if (proven !== 2 || fresh !== 2) {
+      issues.push({
+        path: file,
+        message: `phase ${menu.phase} needs two proven and two new ideas`,
+      });
+    }
+    for (const idea of menu.ideas) {
+      if (ids.has(idea.id)) {
+        issues.push({ path: file, message: `duplicate idea id ${idea.id}` });
+      }
+      ids.add(idea.id);
+      if (Number(idea.id.slice(1, 2)) !== menu.phase) {
+        issues.push({
+          path: file,
+          message: `${idea.id} is in phase ${menu.phase}`,
+        });
+      }
+    }
+  }
+  for (let phase = 1; phase <= 6; phase++) {
+    if (!phases.has(phase)) {
+      issues.push({ path: file, message: `missing idea menu for phase ${phase}` });
+    }
+  }
+  return { value: menus, issues };
+}
+
+export async function loadIdeaMenusOrThrow(): Promise<IdeaMenu[]> {
+  const result = await loadIdeaMenus();
+  if (result.issues.length > 0) throw new Error(formatIssues(result.issues));
+  return result.value;
 }
 
 export function validateBatchSemantics(

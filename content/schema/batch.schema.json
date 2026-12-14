@@ -82,13 +82,31 @@
     "activeTrustTriggers": { "$ref": "#/definitions/triggerMap" },
     "scenario": {
       "type": "object",
-      "required": ["youngPotential", "benchQuality", "rivalAuctionCap"],
+      "required": [
+        "youngPotential",
+        "benchQuality",
+        "rivalAuctionCap",
+        "starFitness",
+        "leakSource",
+        "injurySeverity",
+        "rivalDesperation",
+        "concealmentExposure",
+        "demandSource",
+        "opponentWeakness"
+      ],
       "properties": {
         "youngPotential": { "enum": ["high", "medium"] },
         "benchQuality": { "enum": ["high", "medium"] },
-        "rivalAuctionCap": { "enum": [25, 31] }
+        "rivalAuctionCap": { "enum": [25, 31] },
+        "starFitness": { "enum": ["high", "medium", "low"] },
+        "leakSource": { "enum": ["star_camp", "young_camp", "staff"] },
+        "injurySeverity": { "enum": ["minor", "major"] },
+        "rivalDesperation": { "enum": ["high", "medium"] },
+        "concealmentExposure": { "enum": ["low", "high"] },
+        "demandSource": { "enum": ["sponsor", "board", "owner_alone"] },
+        "opponentWeakness": { "enum": ["high", "low"] }
       },
-      "additionalProperties": true
+      "additionalProperties": false
     },
     "luck": {
       "type": "object",

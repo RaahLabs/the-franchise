@@ -119,9 +119,11 @@
   "couplings": {
     "cohesionHighStrength": 4,
     "cohesionLowStrength": -4,
-    "starFitnessBelowThreshold": 40,
+    "injuryAtOrBelow": 50,
+    "starFitnessBelowThreshold": 45,
     "starFitnessBelowStrength": -6,
-    "starFitnessByLoad": { "full": -4, "managed": -2, "rested": 1 },
+    "starFitnessByLoad": { "full": -6, "managed": -3, "rested": 2 },
+    "starFitnessStarts": { "high": 75, "medium": 62, "low": 50 },
     "mediaHeatDecayPerPhase": -4,
     "fanSentimentBlockSwing": 3,
     "fanSentimentExpectedPerMatch": 0.5

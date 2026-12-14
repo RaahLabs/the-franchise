@@ -33,7 +33,14 @@
   "scenario": {
     "youngPotential": "high",
     "benchQuality": "medium",
-    "rivalAuctionCap": 31
+    "rivalAuctionCap": 31,
+    "starFitness": "medium",
+    "leakSource": "star_camp",
+    "injurySeverity": "minor",
+    "rivalDesperation": "high",
+    "concealmentExposure": "low",
+    "demandSource": "sponsor",
+    "opponentWeakness": "high"
   },
   "luck": {
     "league": [0, 0, 0, 0, 0, 0],
