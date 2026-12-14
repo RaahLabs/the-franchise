@@ -19,7 +19,7 @@ When an answer is agreed, record it in [`decisions.md`](decisions.md) and remove
 - The 24 idea texts/effects in Content Pack 1 §B are not yet in `content/ideas/menus.json`; the file currently carries TODO labels and empty effects.
 - Surface variants, Out/Bubble versions of S13–S16 and the startup skin are not written.
 - The findings library and individual-report reflection prompts need the Outputs Spec text; the report data contract is implemented, but no prompt prose is invented.
-- The facilitator guide (contract script, de-roling script, observation sheet) is not written.
+- The facilitator guide (contract script, de-roling script, observation sheet) has a draft in [`facilitator-guide.md`](facilitator-guide.md), awaiting design-lead review.
 
 ## 2. L8. Poll baseline
 
@@ -40,7 +40,7 @@ The first wireframe draft is in [`wireframes.md`](wireframes.md), waiting for re
 - Production whisper storage: encryption, the real backend, tombstone behaviour after 30 days, and who may read deleted-content metadata.
 - Facilitator auth: hashed passphrase, six-character room code, one-time four-digit seat PIN, reconnect cookie, PIN reset and seat moves.
 - Reports: the participant spectrum dots and team aggregate are derived in `src/engine/report.ts`; the PPTX/PDF renderers, facilitator review screen and debrief unlock remain browser work.
-- Facilitator guide: contract script, de-roling script and observation sheet.
+- Facilitator guide: draft contract script, de-roling script and observation sheet are in [`facilitator-guide.md`](facilitator-guide.md); review and pilot wording remain.
 - Agenda tilts follow D43 and are implemented in `src/engine/conflict.ts`; product-owner confirmation is still expected before content freeze.
 
 ## 6. Implementation note: pool of active trust triggers

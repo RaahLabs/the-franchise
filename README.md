@@ -35,7 +35,7 @@ What already works:
 - a missed playoff scores 40 minus 4 per missing win, floored at 20, in both the scorecard and the `trophyToDate` written at the phase-4 close; the knockout bracket is implemented, and the Final's Champion/Runner-up exit scores feed the trophy corner;
 - 227 tests pass with `npm test`.
 
-See [`docs/architecture.md`](docs/architecture.md) for the module map, [`docs/decisions.md`](docs/decisions.md) for decisions and provisional calls, [`docs/card-authoring.md`](docs/card-authoring.md) for the card workflow and [`docs/wireframes.md`](docs/wireframes.md) for the first screen proposal.
+See [`docs/architecture.md`](docs/architecture.md) for the module map, [`docs/decisions.md`](docs/decisions.md) for decisions and provisional calls, [`docs/card-authoring.md`](docs/card-authoring.md) for the card workflow, [`docs/facilitator-guide.md`](docs/facilitator-guide.md) for the contract, de-roling and observation scripts, and [`docs/wireframes.md`](docs/wireframes.md) for the first screen proposal.
 
 ## Commands
 
