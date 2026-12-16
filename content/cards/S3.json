@@ -10,6 +10,12 @@
   ],
   "timeBoxMin": 12,
   "restateStep": true,
+  "stanceMenu": [
+    "I back naming the Young player now.",
+    "I would keep the Star as captain this year.",
+    "My concern is how the Star will take it.",
+    "I need more information first."
+  ],
   "scene": "The captain must be named before the kit launch in two weeks. The Star has captained six seasons. The Young player is the franchise's future. The room has to hear each other before the chair decides.",
   "inserts": [
     {

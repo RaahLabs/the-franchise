@@ -9,6 +9,12 @@
     "risk"
   ],
   "timeBoxMin": 3,
+  "stanceMenu": [
+    "I back bidding to his value.",
+    "I would bid high to win him.",
+    "My concern is overpaying.",
+    "I need more information first."
+  ],
   "scene": "The youngster is up. A rival franchise opened the bidding. His analyst value is 26. The starting bid is 12. Your purse comes from The Purse. The rival's cap is hidden; the Sponsor may know something.",
   "inserts": [
     {

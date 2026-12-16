@@ -65,7 +65,7 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `events.ts` — append-only event helpers.
 - `replay.ts` — state and log hashes.
 
-Still to add: the browser PPTX/PDF renderers and facilitator review, the findings-library text, the twist-menu data, the facilitator console and the session/server layer. All 18 cards and Content Pack 1 are encoded.
+Still to add: the browser PPTX/PDF renderers and facilitator review, the remaining F6/F8 prose, the facilitator console and the session/server layer. All 18 cards, Content Pack 1, the twist menu and the findings data are encoded.
 
 ### `src/session`
 
@@ -157,9 +157,9 @@ The client never receives the full state "to be safe". Reports are generated fro
 ## 9. Next slices
 
 1. Resolve the remaining product-owner approvals listed in v0.11 section E and `docs/status.md`.
-2. Encode the facilitator twist menu T1–T8 as data and add the console controls.
+2. Add the console controls for the encoded twist menu and the facilitator actions.
 3. Add snapshot tests for the report contract and deck data.
 4. Review the wireframes, then build M1 (participant app + facilitator console) on the free stack.
-5. Build the PPTX/PDF renderers, findings library and individual-report prompts.
+5. Build the PPTX/PDF renderers from [`render-spec.md`](render-spec.md), wire the findings selector into the deck, and write the individual-report prompts.
 6. Write the L8 poll baseline and settle the L10 Profit Index definition.
 7. Run the v0.12 pilot stages and record the validation evidence.

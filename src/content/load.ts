@@ -10,6 +10,8 @@ import {
   type IdeaMenu,
   type Role,
   type SystemConfig,
+  type TwistLibrary,
+  type FindingLibrary,
 } from "../engine/types";
 
 const CONTENT_ROOT = path.resolve(process.cwd(), "content");
@@ -445,6 +447,155 @@ export async function loadRolesOrThrow(): Promise<Role[]> {
 
 export async function loadSystemOrThrow(): Promise<SystemConfig> {
   const { value, issues } = await loadSystem();
+  if (issues.length > 0) throw new Error(formatIssues(issues));
+  return value;
+}
+
+export function validateTwistSemantics(
+  library: TwistLibrary,
+  file: string,
+): ValidationIssue[] {
+  const issues: ValidationIssue[] = [];
+  const push = (message: string) => issues.push({ path: file, message });
+
+  if (library.perPhaseLimit !== 2) {
+    push(`perPhaseLimit must be 2, got ${library.perPhaseLimit}`);
+  }
+
+  const ids = new Set<string>();
+  const keys = new Set<string>();
+  for (const twist of library.twists) {
+    if (ids.has(twist.id)) push(`duplicate twist id ${twist.id}`);
+    if (keys.has(twist.key)) push(`duplicate twist key ${twist.key}`);
+    ids.add(twist.id);
+    keys.add(twist.key);
+
+    const has = (value: unknown) => value !== undefined;
+    if (twist.kind !== "note" && !twist.caption) {
+      push(`${twist.id} needs a player caption`);
+    }
+    if (twist.kind === "note" && twist.caption !== null) {
+      push(`${twist.id} is a private note and must have a null caption`);
+    }
+    if (twist.kind === "timer") {
+      if (!twist.timerTarget) push(`${twist.id} needs a timerTarget`);
+      if (!has(twist.seconds) || twist.seconds === 0) {
+        push(`${twist.id} needs a non-zero seconds value`);
+      }
+    } else if (has(twist.timerTarget) || has(twist.seconds)) {
+      push(`${twist.id} is not a timer but carries timer fields`);
+    }
+
+    if (twist.kind === "meter") {
+      if (!twist.effects || Object.keys(twist.effects).length === 0) {
+        push(`${twist.id} needs meter effects`);
+      }
+    } else if (has(twist.effects)) {
+      push(`${twist.id} is not a meter twist but carries effects`);
+    }
+
+    if (twist.kind === "luck") {
+      if (twist.luckDelta !== 1 && twist.luckDelta !== -1) {
+        push(`${twist.id} needs a luckDelta of +1 or -1`);
+      }
+    } else if (has(twist.luckDelta)) {
+      push(`${twist.id} is not a luck twist but carries luckDelta`);
+    }
+
+    if (twist.kind === "note") {
+      if (!twist.noteTo || !ROLE_IDS.includes(twist.noteTo)) {
+        push(`${twist.id} needs a valid noteTo role`);
+      }
+      if (!twist.noteText) push(`${twist.id} needs noteText`);
+    } else if (has(twist.noteTo) || has(twist.noteText)) {
+      push(`${twist.id} is not a note twist but carries note fields`);
+    }
+  }
+
+  for (let index = 1; index <= 8; index++) {
+    if (!ids.has(`T${index}`)) push(`missing twist T${index}`);
+  }
+
+  return issues;
+}
+
+export async function loadTwists(): Promise<LoadResult<TwistLibrary>> {
+  const relative = "content/system/twists.json";
+  const schema = await readJson(
+    path.join(CONTENT_ROOT, "schema/twists.schema.json"),
+  );
+  const validate = compileSchema(schema);
+  const data = await readJson(path.join(CONTENT_ROOT, "system/twists.json"));
+  const issues = ajvIssues(validate, data, relative);
+  if (issues.length > 0) {
+    return { value: data as TwistLibrary, issues };
+  }
+  const library = data as TwistLibrary;
+  return { value: library, issues: validateTwistSemantics(library, relative) };
+}
+
+export async function loadTwistsOrThrow(): Promise<TwistLibrary> {
+  const { value, issues } = await loadTwists();
+  if (issues.length > 0) throw new Error(formatIssues(issues));
+  return value;
+}
+
+export function validateFindingsSemantics(
+  library: FindingLibrary,
+  file: string,
+): ValidationIssue[] {
+  const issues: ValidationIssue[] = [];
+  const push = (message: string) => issues.push({ path: file, message });
+
+  if (library.maxFindings !== 6) {
+    push(`maxFindings must be 6, got ${library.maxFindings}`);
+  }
+  if (library.maxLeanSplit !== 2) {
+    push(`maxLeanSplit must be 2, got ${library.maxLeanSplit}`);
+  }
+
+  const ids = new Set(library.findings.map((finding) => finding.id));
+  for (let index = 1; index <= 10; index++) {
+    if (!ids.has(`F${index}`)) push(`missing finding F${index}`);
+  }
+  if (ids.size !== library.findings.length) {
+    push("finding ids must be unique");
+  }
+
+  const priority = new Set(library.priority);
+  if (priority.size !== library.priority.length) {
+    push("priority ids must be unique");
+  }
+  for (const id of ids) {
+    if (!priority.has(id)) push(`finding ${id} is not in the priority order`);
+  }
+
+  const byId = new Map(library.findings.map((finding) => [finding.id, finding]));
+  const silent = byId.get("F6");
+  if (silent && !silent.lineNoSpeaker) {
+    push("F6 needs lineNoSpeaker for the nobody-spoke variant");
+  }
+
+  return issues;
+}
+
+export async function loadFindings(): Promise<LoadResult<FindingLibrary>> {
+  const relative = "content/system/findings.json";
+  const schema = await readJson(
+    path.join(CONTENT_ROOT, "schema/findings.schema.json"),
+  );
+  const validate = compileSchema(schema);
+  const data = await readJson(path.join(CONTENT_ROOT, "system/findings.json"));
+  const issues = ajvIssues(validate, data, relative);
+  if (issues.length > 0) {
+    return { value: data as FindingLibrary, issues };
+  }
+  const library = data as FindingLibrary;
+  return { value: library, issues: validateFindingsSemantics(library, relative) };
+}
+
+export async function loadFindingsOrThrow(): Promise<FindingLibrary> {
+  const { value, issues } = await loadFindings();
   if (issues.length > 0) throw new Error(formatIssues(issues));
   return value;
 }

@@ -174,11 +174,11 @@ At the debrief, read notes only when they help the group see a pattern. Never re
 
 ## 10. Notes for the builder
 
-- Add the twist menu (T1 to T8) as data, with the effects above and the rule of two per phase. Twists are logged and never shown to players as anything but a short caption. **Build status:** not yet encoded; the twist menu is still prose here.
+- Add the twist menu (T1 to T8) as data, with the effects above and the rule of two per phase. Twists are logged and never shown to players as anything but a short caption. **Build status:** encoded in `content/system/twists.json` with the engine rules in `src/engine/twists.ts`; the console controls do not exist yet.
 - The facilitator console needs: pause, extend, skip (all logged); the twist menu; a live whisper viewer; and a notes box for the observation sheet. **Build status:** the engine and bot CLI exist; these console controls do not.
 - Stub any unwritten captions with TODO markers; do not invent rules.
 - Still not written: the startup-skin versions of all content, and the participant-facing pre-read as a formatted handout.
-- The findings library text, priority conditions and individual-report reflection prompts are not authored yet. Do not improvise findings that contradict the report data in `src/engine/report.ts`.
+- The findings library is encoded in `content/system/findings.json` with the selector in `src/engine/findings.ts`. F6's two silent-window lines and F8's `[pattern]` display text are still TODO. The individual-report reflection prompts are not authored.
 
 ## 11. Repository notes
 

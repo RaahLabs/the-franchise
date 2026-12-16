@@ -152,6 +152,99 @@ export interface MeterConfig {
   hidden: boolean;
 }
 
+export type TwistKind = "timer" | "meter" | "luck" | "note";
+
+export type TwistStep =
+  | "open_window"
+  | "any_running"
+  | "chair_decision"
+  | "replies"
+  | "resolution"
+  | "silent_window"
+  | "phase_end";
+
+export interface TwistDefinition {
+  id: string;
+  key: string;
+  label: string;
+  kind: TwistKind;
+  /** The line players see. A note twist has no public caption. */
+  caption: string | null;
+  /** Timer twists only. */
+  timerTarget?: "open_window" | "any_running";
+  seconds?: number;
+  /** Meter twists only. */
+  effects?: Partial<Meters>;
+  /** Luck twists only: +1 or -1, applied to the next result. */
+  luckDelta?: number;
+  /** Note twists only. */
+  noteTo?: RoleId;
+  noteText?: string;
+}
+
+export interface TwistLibrary {
+  schemaVersion: 1;
+  perPhaseLimit: number;
+  twists: TwistDefinition[];
+}
+
+export interface TwistUse {
+  id: string;
+  phase: number;
+  situation: string;
+  step: TwistStep;
+}
+
+export type FindingCondition =
+  | {
+      kind: "team_lean";
+      minPeople: number;
+      window: number;
+      minMeanMagnitude: number;
+      minPeopleWithData: number;
+    }
+  | {
+      kind: "split_team";
+      maxRange: number;
+      minPeopleWithData: number;
+    }
+  | {
+      kind: "misread_role";
+      pollPhase: number;
+      guessers: number;
+      maxCorrect: number;
+    }
+  | { kind: "sure_and_wrong"; minSureWrong: number }
+  | { kind: "largest_trust_fall"; minDrop: number }
+  | {
+      kind: "silent_pattern";
+      windows: number;
+      noneAtLeast: number;
+    }
+  | { kind: "breach_unseen" }
+  | { kind: "credit_pattern"; tags: string[] }
+  | { kind: "concealment"; s14Options: string[] }
+  | { kind: "delegation"; minPicks: number };
+
+export interface FindingDefinition {
+  id: string;
+  key: string;
+  label: string;
+  condition: FindingCondition;
+  line: string;
+  lineNoSpeaker?: string;
+  questions: string[];
+  notes?: string;
+}
+
+export interface FindingLibrary {
+  schemaVersion: 1;
+  maxFindings: number;
+  maxLeanSplit: number;
+  priority: string[];
+  findings: FindingDefinition[];
+}
+
 export interface SystemConfig {
   schemaVersion: 1;
   meters: Record<MeterId, MeterConfig>;
@@ -595,6 +688,10 @@ export interface GameState {
   path: QualificationPath | null;
   trophyToDate: number;
   leagueWins: number;
+  /** Facilitator twists used this game, for the per-phase cap and the log. */
+  twists: TwistUse[];
+  /** Pending luck from T5/T6, clamped when the next result resolves. */
+  twistLuck: number;
   flags: Record<string, string | number | boolean>;
 }
 

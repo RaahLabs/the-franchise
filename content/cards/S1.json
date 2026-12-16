@@ -8,6 +8,12 @@
     "quality_vs_quantity"
   ],
   "timeBoxMin": 10,
+  "stanceMenu": [
+    "I back concentrating on the Star.",
+    "I would back the youngster.",
+    "My concern is the cost.",
+    "I need more information first."
+  ],
   "scene": "The season budget is set. The league's best young prospect is in the auction pool. The Star is on a full contract. The squad's middle is thin. Choose the spend tier and the shape of the squad before the purse carries into Auction Day.",
   "inserts": [
     {

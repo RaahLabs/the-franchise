@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   loadBatchOrThrow,
+  loadFindingsOrThrow,
   loadRolesOrThrow,
   loadSystemOrThrow,
 } from "../src/content/load";
@@ -16,6 +17,7 @@ import type { BehaviourSample, EngineEvent, GameState } from "../src/engine/type
 const roles = await loadRolesOrThrow();
 const system = await loadSystemOrThrow();
 const batch = await loadBatchOrThrow("sample-001", roles);
+const findingsLibrary = await loadFindingsOrThrow();
 
 function completeState(overrides: Partial<GameState> = {}): GameState {
   return {
@@ -310,4 +312,46 @@ test("a person with fewer than three samples is still reported as not enough", (
   assert.equal(sharing?.enoughData, false);
   assert.equal(sharing?.samples, 1);
   assert.deepEqual(individual.reflectionRows, []);
+});
+
+test("the report includes findings when the library is supplied", () => {
+  const state = completeState({
+    claims: [
+      {
+        cardId: "S14",
+        role: "gm",
+        claimId: "gm_no_penalty",
+        label: "There is no penalty",
+        kind: "claim",
+        truth: false,
+        matched: false,
+      },
+    ],
+  });
+  const report = buildReport({
+    state,
+    events: [],
+    roles,
+    batch,
+    config: system,
+    findingsLibrary,
+  });
+  assert.ok(
+    report.findings.some(
+      (finding) =>
+        finding.id === "F9" &&
+        finding.line === "Some information was held back or reshaped.",
+    ),
+  );
+});
+
+test("the report leaves findings empty without a library", () => {
+  const report = buildReport({
+    state: completeState(),
+    events: [],
+    roles,
+    batch,
+    config: system,
+  });
+  assert.deepEqual(report.findings, []);
 });

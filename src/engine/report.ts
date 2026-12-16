@@ -11,12 +11,19 @@ import {
 } from "./scorecard";
 import { createTrustMatrix } from "./trust";
 import {
+  findingsFacts,
+  selectFindings,
+  type Finding,
+  type SilentWindowFact,
+} from "./findings";
+import {
   ROLE_IDS,
   type BatchConfig,
   type BehaviourId,
   type ClaimRecord,
   type Commitment,
   type EngineEvent,
+  type FindingLibrary,
   type GameState,
   type IdeaRecord,
   type KpiSnapshot,
@@ -26,21 +33,9 @@ import {
   type SystemConfig,
 } from "./types";
 
-/** The twelve report spectra, in the published deck order. */
-export const REPORT_SPECTRA: readonly BehaviourId[] = [
-  "probing",
-  "perspective_taking",
-  "sharing",
-  "commitments",
-  "confrontation",
-  "dialogue",
-  "risk",
-  "ideas",
-  "goal",
-  "quality_vs_quantity",
-  "ego",
-  "power",
-];
+import { REPORT_SPECTRA } from "./spectra";
+
+export { REPORT_SPECTRA };
 
 export interface TurningPoint {
   source: string;
@@ -143,6 +138,8 @@ export interface ReportDataset {
   };
   claims: ClaimRecord[];
   ideas: IdeaRecord[];
+  /** Debrief callouts selected from the findings library. */
+  findings: Finding[];
   /** Pre-game expectations, when the facilitator supplies them. */
   expectedProfile: Record<string, unknown> | null;
 }
@@ -153,6 +150,8 @@ export interface ReportInput {
   roles: readonly Role[];
   batch: BatchConfig;
   config: SystemConfig;
+  findingsLibrary?: FindingLibrary;
+  silentWindows?: readonly SilentWindowFact[];
   expectedProfile?: Record<string, unknown> | null;
 }
 
@@ -449,6 +448,18 @@ export function buildReport(input: ReportInput): ReportDataset {
     creditBlame: creditBlameFor(events),
     claims: state.claims.map((claim) => ({ ...claim })),
     ideas: state.ideas.map((idea) => ({ ...idea })),
+    findings: input.findingsLibrary
+      ? selectFindings(
+          findingsFacts(
+            state,
+            batch,
+            config,
+            roles,
+            input.silentWindows ?? [],
+          ),
+          input.findingsLibrary,
+        )
+      : [],
     expectedProfile: input.expectedProfile ?? null,
   };
 }

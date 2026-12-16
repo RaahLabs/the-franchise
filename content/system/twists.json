@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "perPhaseLimit": 2,
+  "twists": [
+    {
+      "id": "T1",
+      "key": "time_squeeze",
+      "label": "Time squeeze",
+      "kind": "timer",
+      "timerTarget": "open_window",
+      "seconds": -60,
+      "caption": "The clock is tighter than planned."
+    },
+    {
+      "id": "T2",
+      "key": "time_gift",
+      "label": "Time gift",
+      "kind": "timer",
+      "timerTarget": "any_running",
+      "seconds": 60,
+      "caption": "A little extra time."
+    },
+    {
+      "id": "T3",
+      "key": "press_knocking",
+      "label": "Press knocking",
+      "kind": "meter",
+      "effects": { "media_heat": 2 },
+      "caption": "Reporters are at the gate."
+    },
+    {
+      "id": "T4",
+      "key": "fan_chant",
+      "label": "Fan chant",
+      "kind": "meter",
+      "effects": { "fan_sentiment": 2 },
+      "caption": "The crowd is singing."
+    },
+    {
+      "id": "T5",
+      "key": "rival_stumbles",
+      "label": "Rival stumbles",
+      "kind": "luck",
+      "luckDelta": 1,
+      "caption": "The rival slips up."
+    },
+    {
+      "id": "T6",
+      "key": "rival_gains",
+      "label": "Rival gains",
+      "kind": "luck",
+      "luckDelta": -1,
+      "caption": "The rival strengthens."
+    },
+    {
+      "id": "T7",
+      "key": "owner_nudge",
+      "label": "Owner nudge",
+      "kind": "note",
+      "noteTo": "owner",
+      "noteText": "Ask the chair for an update.",
+      "caption": null
+    },
+    {
+      "id": "T8",
+      "key": "sponsor_wobble",
+      "label": "Sponsor wobble",
+      "kind": "meter",
+      "effects": { "sponsor_relationship": -2 },
+      "caption": "The Sponsor's office is making calls."
+    }
+  ]
+}

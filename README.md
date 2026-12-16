@@ -22,11 +22,14 @@ What works:
 - variants cover record, path, finalist, knockout exit, injury, captain, Owner agenda, trust, meter and flag conditions, with option/add-on/reply replacement and removal;
 - the content linter catches no-cost options, likely dominance, circuit-breaker moves above ±15, phase mismatches, unknown triggers, missing restate steps and orphan replies/outcomes, and averages hidden-parameter branches;
 - agenda tilts replace the clash matrix: 729 combinations are scored from the 15 role pairs and the top third are tagged Hot;
-- the report dataset derives twelve spectra, the team view, scoreboard, eight turning points, reveal, polls, trust moves, routes, commitments, claims and ideas from state and the event log;
+- the report dataset derives twelve spectra, the team view, scoreboard, eight turning points, reveal, polls, trust moves, routes, commitments, claims, ideas and selected findings from state and the event log;
+- the findings library is data: F1–F10 carry their thresholds, priority, neutral lines and questions; the selector enforces the six-finding cap and the F1/F2 limit;
+- the twist menu is data: T1–T8 carry captions and effects, with two per phase, no S3/chair-decision use, pipeline meter effects, pending luck and a private Owner note;
+- S1–S3 carry their authored stance menus;
 - the bot simulator plays a complete deck and replays to identical state and event hashes; the balance sweep verifies every run and checks that no strategy tops all four corners;
-- 238 tests pass with `npm run check`.
+- 258 tests pass with `npm run check`.
 
-The report renderers, findings library, facilitator console and participant app are not built yet. The twist menu is documented in the facilitator guide but not yet encoded. See [`docs/status.md`](docs/status.md) for the verified commands, pending approvals and remaining gaps.
+The report renderers, facilitator console and participant app are not built yet. The twist and findings data and engine rules are in place. See [`docs/status.md`](docs/status.md) for the verified commands, pending approvals and remaining gaps.
 
 ## Commands
 
@@ -38,12 +41,19 @@ npm run sim         # play the complete 18-card deck with a scripted bot
 npm run sim -- --fixture   # engine smoke run with the 18-slot fixture deck
 npm run sim -- --save runs/last.json   # write the action record and hashes
 npm run sim -- --replay runs/last.json # replay and verify the saved run
+npm run preview     # write runs/preview.html, a local session review sheet
 npm run balance -- --verify            # sweep all strategies and verify each run
 npm run balance -- --fixture --verify  # same, on the smoke deck
-npm run validate    # validate roles, system config and the sample batch
+npm run validate    # validate roles, system config, cards, twists and findings
 npm run lint:content
 npm test
 ```
+
+## Hosting
+
+Nothing is deployed yet, and the repository has no git remote. The engine is a local Node/TypeScript workspace; `npm run preview` opens a static review sheet from `runs/preview.html`.
+
+The intended free-tier stack is still Cloudflare Pages/Workers with D1 and short polling: Pages for the participant shell and the generated reports, a Worker for hidden-information projections, and D1 for the event log and whisper metadata. The static review sheet can go to Pages first; the participant app needs the Worker because hidden information must never be shipped to the browser. See [`docs/architecture.md`](docs/architecture.md).
 
 ## Layout
 

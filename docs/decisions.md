@@ -645,3 +645,13 @@ Source: Content Pack 1 v0.9 section C and Builder Handover v0.11.
 - **Participant reply gates.** The card projection applies the same `requiresTag`, `requiresOptionTag` and `requiresFlag` gates as resolution, then filters choices by `replyChoiceAvailable`. A participant never sees a reply that would fail on selection.
 - **Handover v0.11 fixes.** S12 B includes Fan Sentiment -1; S3 C creates `young_captain_next`; S4 D uses the 60/45 Fitness thresholds; S1-S3 carry the authored outcome text by Cohesion band (S1, S3) or auction result (S2). The Facilitator Guide is reconciled with v0.10; the twist menu remains prose until encoded.
 - **Branch averaging.** The linter checks gain and cost at effect level across branches and delegate choices, so a static four-corner net cannot hide the trade-off. The static dominance check still uses the averaged profile.
+
+## D45. Stance menus, twists, findings and renderer data (16 Dec 2026)
+
+Source: product-owner handoff, 16 Dec 2026.
+
+- **Stance menus.** S1, S2 and S3 use the four authored stance lines supplied for each card. Consult is now available on all three; S1 and S2 keep no card-specific `consultMenus`, so the stance menu is the menu.
+- **Twist menu.** T1–T8 are data in `content/system/twists.json`. Up to two per phase; never in S3 and never during the chair decision. T1/T2 move the console clock, T3/T4/T8 apply one meter bundle with no dial (so the spiral applies to negative ones), T5/T6 add pending luck, T7 returns a private note to the Owner. Every use logs `twist_used` with id, phase, situation and step. Pending luck stacks, clamps at ±2 for a league half and ±7 for a knockout result, then clears.
+- **Findings library.** F1–F10 are data in `content/system/findings.json`, with the authored thresholds, priority order, maximum of six findings, and at most two of F1/F2 combined. The selector is `src/engine/findings.ts`. Spectrum positions use people with at least three mapped samples. F6's two silent-window lines and F8's `[pattern]` display text remain TODO; the engine returns the context and does not improvise prose.
+- **Renderer spec.** Deck and individual-report geometry, type, palette and chart rules are recorded in `docs/render-spec.md`. Every value is a placeholder for the first renderer pass. The deck is 16:9, Arial, 28 pt titles, 18 pt body, with no red or green and native editable shapes.
+- **Session review sheet.** `npm run preview` renders a local HTML facilitator review sheet from a bot run, using the authored cards and outcomes and the renderer palette. It is a review artifact, not the participant app.

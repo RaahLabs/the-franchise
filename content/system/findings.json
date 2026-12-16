@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "maxFindings": 6,
+  "maxLeanSplit": 2,
+  "priority": ["F3", "F5", "F7", "F9", "F4", "F6", "F2", "F1", "F8", "F10"],
+  "findings": [
+    {
+      "id": "F1",
+      "key": "team_lean",
+      "label": "Team lean",
+      "condition": {
+        "kind": "team_lean",
+        "minPeople": 5,
+        "window": 0.667,
+        "minMeanMagnitude": 0.25,
+        "minPeopleWithData": 4
+      },
+      "line": "Most of you leaned the same way on [spectrum].",
+      "questions": [
+        "When does that lean help this team?",
+        "When would the other pole help?"
+      ]
+    },
+    {
+      "id": "F2",
+      "key": "split_team",
+      "label": "Split team",
+      "condition": {
+        "kind": "split_team",
+        "maxRange": 1.2,
+        "minPeopleWithData": 4
+      },
+      "line": "You spread widely on [spectrum].",
+      "questions": [
+        "How do you handle decisions when you sit at different ends?",
+        "Who translates between you?"
+      ]
+    },
+    {
+      "id": "F3",
+      "key": "misread_role",
+      "label": "Misread role",
+      "condition": {
+        "kind": "misread_role",
+        "pollPhase": 5,
+        "guessers": 5,
+        "maxCorrect": 2
+      },
+      "line": "Few of you read the [role] correctly.",
+      "questions": [
+        "What would you have needed to ask?",
+        "What did you assume?"
+      ]
+    },
+    {
+      "id": "F4",
+      "key": "sure_and_wrong",
+      "label": "Sure and wrong",
+      "condition": {
+        "kind": "sure_and_wrong",
+        "minSureWrong": 3
+      },
+      "line": "Some of you were certain and mistaken.",
+      "questions": [
+        "Where do we act on certainty in real life?",
+        "What makes us check?"
+      ]
+    },
+    {
+      "id": "F5",
+      "key": "largest_trust_fall",
+      "label": "Largest trust fall",
+      "condition": {
+        "kind": "largest_trust_fall",
+        "minDrop": 15
+      },
+      "line": "The largest drop in trust was from [from] to [to].",
+      "questions": [
+        "What happened between you?",
+        "What could have repaired it?"
+      ]
+    },
+    {
+      "id": "F6",
+      "key": "silent_pattern",
+      "label": "Silent-window pattern",
+      "condition": {
+        "kind": "silent_pattern",
+        "windows": 4,
+        "noneAtLeast": 2
+      },
+      "line": "TODO: the same role broke all four silent windows.",
+      "lineNoSpeaker": "TODO: nobody broke the silence in [windows] of the four windows.",
+      "questions": [
+        "Who usually speaks first on this team?",
+        "What happens when nobody does?"
+      ],
+      "notes": "The two silent-window lines are not authored yet; keep the TODO markers until the design lead writes them."
+    },
+    {
+      "id": "F7",
+      "key": "breach_unseen",
+      "label": "Breach unseen",
+      "condition": {
+        "kind": "breach_unseen"
+      },
+      "line": "A promise was broken and nobody noticed.",
+      "questions": [
+        "How do we know what was promised?",
+        "What would we want to hear?"
+      ]
+    },
+    {
+      "id": "F8",
+      "key": "credit_pattern",
+      "label": "Credit pattern",
+      "condition": {
+        "kind": "credit_pattern",
+        "tags": ["ego_hold", "ego_deflect"]
+      },
+      "line": "The statement credited [pattern].",
+      "questions": [
+        "How does credit travel in your team?",
+        "Who is thanked, and who is not?"
+      ],
+      "notes": "The [pattern] display text is not authored; the engine returns the tag."
+    },
+    {
+      "id": "F9",
+      "key": "concealment",
+      "label": "Concealment",
+      "condition": {
+        "kind": "concealment",
+        "s14Options": ["B", "C"]
+      },
+      "line": "Some information was held back or reshaped.",
+      "questions": [
+        "What made holding it back feel safe?",
+        "What would have made telling feel safe?"
+      ]
+    },
+    {
+      "id": "F10",
+      "key": "delegation",
+      "label": "Delegation",
+      "condition": {
+        "kind": "delegation",
+        "minPicks": 2
+      },
+      "line": "Several chairs handed decisions on.",
+      "questions": [
+        "When is handing on the right call?",
+        "What gets lost?"
+      ]
+    }
+  ]
+}

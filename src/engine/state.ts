@@ -80,6 +80,8 @@ export function createInitialState(batch: BatchConfig, config: SystemConfig): Ga
     path: null,
     trophyToDate: config.trophy.toDateStart,
     leagueWins: 0,
+    twists: [],
+    twistLuck: 0,
     flags: {
       owner_agenda: batch.agendas.owner,
       captain: "star",

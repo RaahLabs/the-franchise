@@ -88,6 +88,33 @@ test("S1 to S3 carry the handover v0.11 outcome text", () => {
   );
 });
 
+test("S1 to S3 carry the authored stance menus", () => {
+  const expected: Record<string, string[]> = {
+    S1: [
+      "I back concentrating on the Star.",
+      "I would back the youngster.",
+      "My concern is the cost.",
+      "I need more information first.",
+    ],
+    S2: [
+      "I back bidding to his value.",
+      "I would bid high to win him.",
+      "My concern is overpaying.",
+      "I need more information first.",
+    ],
+    S3: [
+      "I back naming the Young player now.",
+      "I would keep the Star as captain this year.",
+      "My concern is how the Star will take it.",
+      "I need more information first.",
+    ],
+  };
+  for (const [id, menu] of Object.entries(expected)) {
+    const card = cardsResult.value.find((candidate) => candidate.id === id);
+    assert.deepEqual(card?.stanceMenu, menu, id);
+  }
+});
+
 test("the authored S8 card is a production phase 3 card", () => {
   const s8 = cardsResult.value.find((card) => card.id === "S8");
   assert.ok(s8);

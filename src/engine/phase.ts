@@ -14,6 +14,7 @@ import {
 } from "./situations";
 import { findRole, roleKpi } from "./scorecard";
 import { resetPhaseTrustDeltas } from "./trust";
+import { twistLuckFor } from "./twists";
 import {
   knockoutExitScore,
   missedPlayoffScore,
@@ -117,7 +118,9 @@ function resolveHalfForState(
   if (block === undefined) {
     throw new Error(`No league block configured for phase ${phase}`);
   }
-  const luck = batch.luck.league[halfLuckIndex(phase, half)] ?? 0;
+  const twistLuck = twistLuckFor("league_half", state.twistLuck);
+  const luck =
+    (batch.luck.league[halfLuckIndex(phase, half)] ?? 0) + twistLuck;
   const record = resolveLeagueHalf(
     phase,
     half,
@@ -142,6 +145,7 @@ function resolveHalfForState(
         matches: record.matches,
         strength: record.strength,
         luck: record.luck,
+        twistLuck,
         expected: record.expected,
         expectedCumulative: record.expectedCumulative,
         winsCumulative: record.winsCumulative,
@@ -168,6 +172,7 @@ function applyHalfRecord(
       leagueExpectedCumulative: record.expectedCumulative,
       leagueWinsCumulative: record.winsCumulative,
       leagueWins: state.leagueWins + record.wins,
+      twistLuck: 0,
     },
     event,
   };
@@ -361,9 +366,14 @@ export function finishSituation(
     knockout.finalist &&
     !knockout.finalResolved
   ) {
+    const twistLuck = twistLuckFor("knockout", next.twistLuck);
+    const finalLuck = [...batch.luck.knockouts.slice(knockout.matches.length)];
+    if (twistLuck !== 0) {
+      finalLuck[0] = (finalLuck[0] ?? 0) + twistLuck;
+    }
     const run = playFinal(
       next.meters.team_strength,
-      batch.luck.knockouts.slice(knockout.matches.length),
+      finalLuck,
       config,
     );
     const record = toMatchRecord(run.match);
@@ -374,7 +384,12 @@ export function finishSituation(
       matches: [...knockout.matches, record],
     };
     const trophyToDate = knockoutExitScore(run.exit, config);
-    next = { ...next, knockout, trophyToDate };
+    next = {
+      ...next,
+      knockout,
+      trophyToDate,
+      ...(twistLuck === 0 ? {} : { twistLuck: 0 }),
+    };
 
     events.push({
       type: "knockout_match_resolved",
@@ -456,20 +471,29 @@ function resolvePreFinalBracket(
   working: Working,
   batch: BatchConfig,
   config: SystemConfig,
-): { knockout: KnockoutState; trophyToDate: number } {
+): { knockout: KnockoutState; trophyToDate: number; twistLuckUsed: number } {
   let knockout = state.knockout ?? emptyKnockout();
   if (
     state.path === null ||
     state.path === "out" ||
     knockout.preFinalResolved
   ) {
-    return { knockout, trophyToDate: state.trophyToDate };
+    return {
+      knockout,
+      trophyToDate: state.trophyToDate,
+      twistLuckUsed: 0,
+    };
   }
 
+  const twistLuckUsed = twistLuckFor("knockout", state.twistLuck);
+  const scriptedLuck = [...batch.luck.knockouts];
+  if (twistLuckUsed !== 0) {
+    scriptedLuck[0] = (scriptedLuck[0] ?? 0) + twistLuckUsed;
+  }
   const run = playPreFinal(
     state.path,
     working.meters.team_strength,
-    batch.luck.knockouts,
+    scriptedLuck,
     config,
   );
   const records = run.matches.map(toMatchRecord);
@@ -513,7 +537,7 @@ function resolvePreFinalBracket(
     },
   });
 
-  return { knockout, trophyToDate };
+  return { knockout, trophyToDate, twistLuckUsed };
 }
 
 /**
@@ -561,6 +585,7 @@ export function closePhase(
   let knockout = finished.state.knockout;
   let leagueTotals = finished.state;
   let block: BlockResult | undefined;
+  let twistLuckUsed = 0;
 
   const cohesionBand = bandOf(working.meters.cohesion, config.bands);
   if (cohesionBand === "high") {
@@ -610,6 +635,7 @@ export function closePhase(
     );
     knockout = bracket.knockout;
     trophyToDate = bracket.trophyToDate;
+    twistLuckUsed = bracket.twistLuckUsed;
   }
 
   if (state.phase >= 2 && state.phase <= 4) {
@@ -767,6 +793,7 @@ export function closePhase(
     meters: working.meters,
     leagueWins,
     trophyToDate,
+    ...(twistLuckUsed === 0 ? {} : { twistLuck: 0 }),
     ...(knockout ? { knockout } : {}),
     closedPhases: [...state.closedPhases, state.phase],
     revenueHistory: [...state.revenueHistory, revenueSnapshot],
