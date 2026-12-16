@@ -137,7 +137,7 @@ test("an agenda reveal returns the owner's true agenda", () => {
     (candidate) => candidate.id === batch.agendas.owner,
   )!;
 
-  assert.equal(result.reveal.text, agenda.text);
+  assert.equal(result.reveal.text, `The Owner tells you: ${agenda.text}`);
   assert.equal(result.reveal.agendaId, batch.agendas.owner);
   assert.equal(result.state.lifelines[0]?.revealChoice, "agenda");
   assert.equal(result.event.type, "lifeline_reveal_chosen");
@@ -156,7 +156,7 @@ test("a private-fact reveal returns the owner's private fact", () => {
     system,
   );
 
-  assert.equal(result.reveal.text, owner.private.fact);
+  assert.equal(result.reveal.text, `The Owner tells you: ${owner.private.fact}`);
   assert.equal(result.reveal.trustOrder, undefined);
 });
 
@@ -176,7 +176,7 @@ test("a trust-order reveal ranks the owner's outgoing trust without numbers", ()
   assert.deepEqual(result.reveal.trustOrder, ["sponsor", "gm", "coach"]);
   assert.equal(
     result.reveal.text,
-    "Right now I trust Lead Sponsor (brand head) most, then GM (Franchise Director), then Head Coach. Numbers earn my trust; promises do not.",
+    "The Owner tells you: Right now I trust Lead Sponsor (brand head) most, then GM (Franchise Director), then Head Coach. Numbers earn my trust; promises do not.",
   );
   assert.equal(result.reveal.text.includes("60"), false);
   assert.ok(result.event.payload.trustOrder);
@@ -234,7 +234,7 @@ test("the back-the-other-side reveal names the first active trigger", () => {
   assert.equal(result.reveal.triggerId, "revenue_linked_proposals");
   assert.equal(
     result.reveal.text,
-    "Bring me a proposal with a revenue line attached and I will listen to almost anything.",
+    "The Owner tells you: Bring me a proposal with a revenue line attached and I will listen to almost anything.",
   );
 });
 

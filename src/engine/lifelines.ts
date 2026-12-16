@@ -308,6 +308,8 @@ export function chooseLifelineReveal(
 
   const target = roleById(roles, lifeline.target);
   let reveal: LifelineReveal;
+  // D43.2: the reveal is always the target speaking to the earner.
+  const voice = (content: string) => `The ${target.name} tells you: ${content}`;
 
   if (revealType === "agenda") {
     const agendaId = batch.agendas[target.id];
@@ -320,14 +322,14 @@ export function chooseLifelineReveal(
     reveal = {
       type: revealType,
       label: `What the ${target.name} really wants this season`,
-      text: agenda.text,
+      text: voice(agenda.text),
       agendaId: agenda.id,
     };
   } else if (revealType === "private_fact") {
     reveal = {
       type: revealType,
       label: `Something the ${target.name} has not told anyone`,
-      text: target.private.fact,
+      text: voice(target.private.fact),
     };
   } else if (revealType === "back_other_side") {
     const active = batch.activeTrustTriggers[target.id] ?? [];
@@ -340,7 +342,7 @@ export function chooseLifelineReveal(
     reveal = {
       type: revealType,
       label: `What would make the ${target.name} back the other side`,
-      text: first.tell,
+      text: voice(first.tell),
       triggerId: first.id,
     };
   } else {
@@ -360,10 +362,12 @@ export function chooseLifelineReveal(
     reveal = {
       type: revealType,
       label: `Who the ${target.name} trusts most`,
-      text: target.private.trustOrderTemplate
-        .replace("[A]", names[0] ?? "")
-        .replace("[B]", names[1] ?? "")
-        .replace("[C]", names[2] ?? ""),
+      text: voice(
+        target.private.trustOrderTemplate
+          .replace("[A]", names[0] ?? "")
+          .replace("[B]", names[1] ?? "")
+          .replace("[C]", names[2] ?? ""),
+      ),
       trustOrder,
     };
   }

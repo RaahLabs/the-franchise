@@ -635,3 +635,13 @@ Source: *The Franchise Content Pack 1, Idea Menus, Reveal Texts and Agenda Tilts
 - Owner A 0, B +1, C +1. GM A/B/C 0. Coach A −1, B +1, C 0. Star A −1, B +1, C +1. Young A 0, B +1, C 0. Sponsor A −1, B +1, C 0.
 - The clash between two roles is the absolute tilt difference. A combination's score is the sum over the 15 role pairs.
 - Compute all 729 combinations; tag the top third **Hot**, the rest **Standard**. This replaces the fixed ≤6/≥10 thresholds and the 135-weight matrix.
+
+## D44. Content Pack reveals and handover fixes (16 Dec 2026)
+
+Source: Content Pack 1 v0.9 section C and Builder Handover v0.11.
+
+- **Reveal fields.** Each trust trigger carries a `tell` line, read by reveal 3 in pool order. Each role carries a `trustOrderTemplate` with `[A]`, `[B]`, `[C]` placeholders, filled from the live trust matrix. Every reveal text is prefixed with "The [Role] tells you:" so the client renders the role voice directly.
+- **Outcome selection.** An option may pick outcome text by a state flag (`outcomeFlag`) as well as a meter band or hidden scenario. The S2 auction sets `auction_won` and `auction_overpaid`; A and C read `auction_won`, B reads `auction_overpaid`.
+- **Participant reply gates.** The card projection applies the same `requiresTag`, `requiresOptionTag` and `requiresFlag` gates as resolution, then filters choices by `replyChoiceAvailable`. A participant never sees a reply that would fail on selection.
+- **Handover v0.11 fixes.** S12 B includes Fan Sentiment -1; S3 C creates `young_captain_next`; S4 D uses the 60/45 Fitness thresholds; S1-S3 carry the authored outcome text by Cohesion band (S1, S3) or auction result (S2). The Facilitator Guide is reconciled with v0.10; the twist menu remains prose until encoded.
+- **Branch averaging.** The linter checks gain and cost at effect level across branches and delegate choices, so a static four-corner net cannot hide the trade-off. The static dominance check still uses the averaged profile.
