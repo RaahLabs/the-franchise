@@ -282,7 +282,6 @@
     "debriefQuestions": ["Who did you speak to first, and who found out last?"]
   },
   "openQuestions": [
-    "TODO: reply sets for the Coach, Owner, Sponsor and GM.",
-    "TODO: the Star's public endorsement is hidden by trust, not by the participant card projection yet."
+    "TODO: reply sets for the Coach, Owner, Sponsor and GM."
   ]
 }

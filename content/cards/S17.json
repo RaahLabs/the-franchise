@@ -19,7 +19,8 @@
     },
     {
       "role": "star",
-      "text": "The stats make your case better than anyone's (this insert belongs to whichever of the Star or Young player has the higher KPI)."
+      "roleByHigherKpi": "young",
+      "text": "The stats make your case better than anyone's."
     }
   ],
   "stanceMenu": [
@@ -1052,7 +1053,6 @@
   },
   "openQuestions": [
     "TODO: outcome text for the Champion and Out versions is not authored; those bands currently return no text.",
-    "TODO: the Star/Young insert must be shown only to the role with the higher KPI.",
     "TODO: the Coach's D sub-menu is not authored."
   ]
 }

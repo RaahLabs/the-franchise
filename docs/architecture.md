@@ -48,7 +48,7 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `report.ts` — post-completion report datasets: 12 spectra, scoreboard, turning points, reveal, polls, trust moves, routes, commitments, claims and ideas.
 - `conflict.ts` — Content Pack 1 agenda tilts, the 15-pair tilt score and the 729-combination Hot/Standard split.
 - `projection.ts` — per-role safe views and the facilitator view.
-- `card-projection.ts` — participant and facilitator card views with effects and private inserts stripped.
+- `card-projection.ts` — participant and facilitator card views with effects and private inserts stripped, and the participant option, reply and delegate gates applied.
 - `lifelines.ts` — trust-trigger progress, lifeline openings and reveal choices.
 - `bandwidth.ts` — per-phase spend and reset.
 - `whispers.ts` — private free-text messages, cost and per-phase cap; the log records metadata only.

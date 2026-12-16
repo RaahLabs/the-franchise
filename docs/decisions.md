@@ -216,7 +216,7 @@ The content linter reports a `circuit-breaker` error when a single option (inclu
 
 `GameState.cardChoices` records each resolved card's chosen option and add-ons. `resolveCardReply` now checks the recorded option, so a reply cannot be attached to a different option than the one the chair actually chose. This is bookkeeping, not a new rule; the event log still carries `option_selected`.
 
-`projectCard(state, card, viewer)` is the only card shape a participant client should receive:
+`projectCard(state, card, viewer, context)` is the only card shape a participant client should receive (`context` carries `roles` and `config` from D47):
 
 - it includes the scene, time box, restate flag, the viewer's own inserts, option ids/labels and bandwidth costs, and add-on ids/labels/costs;
 - it strips effects, trust deltas, delayed effects, satisfies/requires, outcome text and meter, log tags, behaviour targets and facilitator notes;
@@ -694,3 +694,12 @@ Source: product-owner review, 16 Dec 2026. All five are approved.
 - The authored placeholder numbers are approved as starting values.
 - Balance work may tune any effect by up to 25% on its own to hit the bot-balance targets. A larger change comes back to the product owner.
 - Every autonomous tune is recorded in the commit message and the balance notes so the change can be reviewed.
+
+## D47. Card gate follow-ups (16 Dec 2026)
+
+Implements the authored card TODOs without changing approved numbers or prose.
+
+- **S6 cost question.** `requiresOneOffCostsAbove` hides a reply choice unless `OneOffCosts` is above that value. The Owner's "Question the cost" reply appears only when the resolved option added a one-off cost (S6 B adds 2).
+- **S10 Sponsor trust.** `conditionalTrust` on a reply applies its trust only when the recorded option took the named add-on. The Sponsor's `ask_scan` +1 applies only with `sponsor_first`; the choice itself stays available.
+- **S12 delegate projection.** A participant card view filters options with `optionAvailable` and the same requirement gate as resolution (so S2 B is hidden below a purse of 32 as well as trust/flag gates such as S15 B/D), and carries a `delegateMenu` when the viewer is the delegate role, before the card is resolved. Its choices pass `delegateChoiceAvailable`, the same trust gate as resolution; bots filter delegate choices the same way. This keeps the Star's public endorsement hidden below 35 Star→chair trust.
+- **S17 KPI insert.** `CardInsert.roleByHigherKpi` delivers the insert to whichever of the pair has the higher current role KPI, computed from live state with `roleKpi` (so `projectCard` now takes a context with roles and the system config). S17's stats insert uses `star` with `young` as the alternative, and the parenthetical meta text is removed to match the authored line. A tie goes to the primary role (Star), earlier in `ROLE_IDS`, matching the role-order tie break used by the trust-order reveals.

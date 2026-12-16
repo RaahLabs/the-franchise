@@ -25,12 +25,13 @@ What works:
 - the S14 contract duty breaks silently and its trust penalty and 5-unit cost wait for discovery;
 - below 35 Owner-to-GM trust, the S15 demand becomes an order and only comply or negotiate remain;
 - S18 "leave as announced" halves A's Star Brand and Fan gains, leaves the Star in play and keeps the `keep_star` tag;
+- the participant card view filters unavailable options, reply choices and delegate sub-menus by the same gates as resolution; the S6 cost question, S10 add-on trust and S17 higher-KPI insert follow the authored rules;
 - the report dataset derives twelve spectra, the team view, scoreboard, eight turning points, reveal, polls, trust moves, routes, commitments, claims, ideas and selected findings from state and the event log;
 - the findings library is data: F1–F10 carry their thresholds, priority, neutral lines and questions; the selector enforces the six-finding cap and the F1/F2 limit;
 - the twist menu is data: T1–T8 carry captions and effects, with two per phase, no S3/chair-decision use, pipeline meter effects, pending luck and a private Owner note;
 - S1–S3 carry their authored stance menus;
 - the bot simulator plays a complete deck and replays to identical state and event hashes; the balance sweep verifies every run and checks that no strategy tops all four corners;
-- 269 tests pass with `npm run check`.
+- 276 tests pass with `npm run check`.
 
 The report renderers, facilitator console and participant app are not built yet. The twist and findings data and engine rules are in place. See [`docs/status.md`](docs/status.md) for the verified commands, pending approvals and remaining gaps.
 

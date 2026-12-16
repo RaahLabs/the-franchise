@@ -507,9 +507,13 @@
           "id": "ask_scan",
           "label": "Ask to be told the moment the scan is back",
           "effects": {},
-          "trust": [{ "from": "sponsor", "to": "chair", "delta": 1 }],
-          "tag": "ask_scan",
-          "notes": "TODO: the extra trust applies only when the chair took 'Tell the Sponsor first'."
+          "conditionalTrust": [
+            {
+              "addonId": "sponsor_first",
+              "trust": [{ "from": "sponsor", "to": "chair", "delta": 1 }]
+            }
+          ],
+          "tag": "ask_scan"
         }
       ]
     },
@@ -522,9 +526,13 @@
           "id": "ask_scan",
           "label": "Ask to be told the moment the scan is back",
           "effects": {},
-          "trust": [{ "from": "sponsor", "to": "chair", "delta": 1 }],
-          "tag": "ask_scan",
-          "notes": "TODO: the extra trust applies only when the chair took 'Tell the Sponsor first'."
+          "conditionalTrust": [
+            {
+              "addonId": "sponsor_first",
+              "trust": [{ "from": "sponsor", "to": "chair", "delta": 1 }]
+            }
+          ],
+          "tag": "ask_scan"
         }
       ]
     },
@@ -537,9 +545,13 @@
           "id": "ask_scan",
           "label": "Ask to be told the moment the scan is back",
           "effects": {},
-          "trust": [{ "from": "sponsor", "to": "chair", "delta": 1 }],
-          "tag": "ask_scan",
-          "notes": "TODO: the extra trust applies only when the chair took 'Tell the Sponsor first'."
+          "conditionalTrust": [
+            {
+              "addonId": "sponsor_first",
+              "trust": [{ "from": "sponsor", "to": "chair", "delta": 1 }]
+            }
+          ],
+          "tag": "ask_scan"
         }
       ]
     },
@@ -552,9 +564,13 @@
           "id": "ask_scan",
           "label": "Ask to be told the moment the scan is back",
           "effects": {},
-          "trust": [{ "from": "sponsor", "to": "chair", "delta": 1 }],
-          "tag": "ask_scan",
-          "notes": "TODO: the extra trust applies only when the chair took 'Tell the Sponsor first'."
+          "conditionalTrust": [
+            {
+              "addonId": "sponsor_first",
+              "trust": [{ "from": "sponsor", "to": "chair", "delta": 1 }]
+            }
+          ],
+          "tag": "ask_scan"
         }
       ]
     }
@@ -583,7 +599,6 @@
   },
   "openQuestions": [
     "TODO: reply sets for the Owner and GM.",
-    "TODO: the Coach and injured-player inserts do not yet inject the hidden Minor/Major value; the claim actions carry it instead.",
-    "TODO: gate the Sponsor's 'ask to be told' trust bonus on the 'Tell the Sponsor first' add-on."
+    "TODO: the Coach and injured-player inserts do not yet inject the hidden Minor/Major value; the claim actions carry it instead."
   ]
 }

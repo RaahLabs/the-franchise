@@ -169,6 +169,21 @@ function trustRequirementMet(
   return true;
 }
 
+export function delegateChoiceAvailable(
+  choice: CardDelegateChoice,
+  state: GameState,
+  chair: RoleId,
+  target?: RoleId,
+): boolean {
+  if (
+    choice.requiresTrust &&
+    !trustRequirementMet(choice.requiresTrust, state, chair, target)
+  ) {
+    return false;
+  }
+  return true;
+}
+
 export function replyChoiceAvailable(
   choice: CardReplyChoice,
   state: GameState,
@@ -178,6 +193,12 @@ export function replyChoiceAvailable(
   if (
     choice.requiresTrust &&
     !trustRequirementMet(choice.requiresTrust, state, chair, target)
+  ) {
+    return false;
+  }
+  if (
+    choice.requiresOneOffCostsAbove !== undefined &&
+    state.oneOffCosts <= choice.requiresOneOffCostsAbove
   ) {
     return false;
   }
@@ -478,9 +499,8 @@ export function resolveCardOption(
       );
     }
     if (
-      pickedDelegate.requiresTrust &&
-      !trustRequirementMet(
-        pickedDelegate.requiresTrust,
+      !delegateChoiceAvailable(
+        pickedDelegate,
         state,
         cardActor(state),
         pickedTarget,
@@ -1246,9 +1266,15 @@ export function resolveCardReply(
     [variantBlock(choice.effects, card)],
     config,
   );
+  const replyTrustDeltas: CardTrustDelta[] = [
+    ...(choice.trust ?? []),
+    ...(choice.conditionalTrust ?? [])
+      .filter((entry) => choiceRecord.addonIds.includes(entry.addonId))
+      .flatMap((entry) => entry.trust),
+  ];
   const trustBundle = applyTrustBundle(
     state.trust,
-    choice.trust ?? [],
+    replyTrustDeltas,
     cardActor(state),
     config,
     `${card.id}/${optionId}/reply:${role}/${choiceId}`,

@@ -550,6 +550,7 @@
               "delta": -2
             }
           ],
+          "requiresOneOffCostsAbove": 0,
           "tag": "question_cost"
         }
       ]
@@ -582,6 +583,7 @@
               "delta": -2
             }
           ],
+          "requiresOneOffCostsAbove": 0,
           "tag": "question_cost"
         }
       ]
@@ -614,6 +616,7 @@
               "delta": -2
             }
           ],
+          "requiresOneOffCostsAbove": 0,
           "tag": "question_cost"
         }
       ]
@@ -646,6 +649,7 @@
               "delta": -2
             }
           ],
+          "requiresOneOffCostsAbove": 0,
           "tag": "question_cost"
         }
       ]
@@ -680,7 +684,6 @@
     ]
   },
   "openQuestions": [
-    "TODO: short reply sets for the Coach and GM.",
-    "TODO: gate the Owner's cost question on OneOffCosts being above 0."
+    "TODO: short reply sets for the Coach and GM."
   ]
 }

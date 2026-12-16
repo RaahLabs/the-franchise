@@ -117,6 +117,41 @@ for (const strategy of BOT_STRATEGIES) {
   });
 }
 
+test("a bot skips a delegate choice whose trust gate is closed", () => {
+  const card = fixtureDeck()[0]!;
+  card.options[0]!.delegate = {
+    role: "star",
+    label: "The Star picks",
+    choices: [
+      {
+        id: "public",
+        label: "Public",
+        effects: {},
+        requiresTrust: { from: "star", to: "chair", atLeast: 35 },
+      },
+      { id: "private", label: "Private", effects: {} },
+    ],
+  };
+  const lowState = {
+    ...state,
+    trust: state.trust.map((cell) =>
+      cell.from === "star" && cell.to === state.chair
+        ? { ...cell, value: 20, phaseDelta: 0 }
+        : cell,
+    ),
+  };
+  for (const strategy of BOT_STRATEGIES) {
+    assert.equal(
+      createBot(strategy).chooseDelegate(
+        lowState,
+        card.options[0]!,
+        createRng(3),
+      ),
+      "private",
+    );
+  }
+});
+
 test("different strategies produce different final states", () => {
   const context = contextWith(fixtureDeck());
   const star = simulateGame({ state, context, strategy: "star-first" });

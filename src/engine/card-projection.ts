@@ -1,9 +1,19 @@
-import { replyChoiceAvailable } from "./resolve";
+import {
+  cardActor,
+  delegateChoiceAvailable,
+  optionAvailable,
+  replyChoiceAvailable,
+} from "./resolve";
+import { meetsRequirement } from "./auction";
+import { findRole, roleKpi } from "./scorecard";
 import type {
   Card,
+  CardInsert,
   CardReply,
   GameState,
+  Role,
   RoleId,
+  SystemConfig,
 } from "./types";
 
 export interface ParticipantOptionView {
@@ -23,6 +33,19 @@ export interface ParticipantReplyView {
   label: string;
 }
 
+export interface CardViewContext {
+  roles: readonly Role[];
+  config: SystemConfig;
+  /** Mirrors ResolveContext.requirementMet for the purse/top-up gates. */
+  requirementMet?: (requires: string) => boolean;
+}
+
+export interface ParticipantDelegateMenuView {
+  optionId: string;
+  label: string;
+  choices: ParticipantReplyView[];
+}
+
 export interface ParticipantCardView {
   kind: "participant";
   id: string;
@@ -38,6 +61,8 @@ export interface ParticipantCardView {
   chosenAddonIds?: string[];
   alreadyReplied: boolean;
   reply: { choices: ParticipantReplyView[] } | null;
+  /** The viewer's available sub-menu when they are the delegate (S12 A). */
+  delegateMenu: ParticipantDelegateMenuView | null;
 }
 
 export interface FacilitatorCardView {
@@ -100,17 +125,68 @@ function replyDefOpens(
   return true;
 }
 
+/**
+ * S17's insert goes to whichever of the two roles has the higher current KPI.
+ * A tie goes to the primary role, earlier in ROLE_IDS (Star), matching the
+ * role-order tie break used by the trust-order reveals.
+ */
+function insertRecipient(
+  insert: CardInsert,
+  state: GameState,
+  context: CardViewContext,
+): RoleId {
+  if (!insert.roleByHigherKpi) return insert.role;
+  const evaluate = (role: RoleId) =>
+    roleKpi(state, findRole(context.roles, role), context.config);
+  const primary = evaluate(insert.role);
+  const alternative = evaluate(insert.roleByHigherKpi);
+  return alternative > primary ? insert.roleByHigherKpi : insert.role;
+}
+
+function meetsOptionRequirement(
+  requires: string | null | undefined,
+  state: GameState,
+  context: CardViewContext,
+): boolean {
+  if (requires === undefined || requires === null || requires === "") return true;
+  return context.requirementMet
+    ? context.requirementMet(requires)
+    : meetsRequirement(state, requires, context.config);
+}
+
 function participantCardView(
   state: GameState,
   card: Card,
   viewer: RoleId,
+  context: CardViewContext,
 ): ParticipantCardView {
+  const chair = cardActor(state);
+  const availableOptions = card.options.filter(
+    (option) =>
+      optionAvailable(option, state, chair) &&
+      meetsOptionRequirement(option.requires, state, context),
+  );
   const choice = state.cardChoices.find(
     (candidate) => candidate.cardId === card.id,
   );
   const alreadyReplied = state.replyChoices.some(
     (candidate) => candidate.cardId === card.id && candidate.role === viewer,
   );
+
+  let delegateMenu: ParticipantDelegateMenuView | null = null;
+  if (!choice) {
+    for (const option of availableOptions) {
+      const delegate = option.delegate;
+      if (delegate?.role !== viewer) continue;
+      const choices = delegate.choices
+        .filter((candidate) => delegateChoiceAvailable(candidate, state, chair))
+        .map((candidate) => ({ id: candidate.id, label: candidate.label }));
+      if (choices.length > 0) {
+        delegateMenu = { optionId: option.id, label: delegate.label, choices };
+        break;
+      }
+    }
+  }
 
   let reply: ParticipantCardView["reply"] = null;
   if (choice && !alreadyReplied) {
@@ -140,9 +216,9 @@ function participantCardView(
     timeBoxMin: card.timeBoxMin,
     restateStep: card.restateStep === true,
     inserts: card.inserts
-      .filter((insert) => insert.role === viewer)
-      .map((insert) => ({ role: insert.role, text: insert.text })),
-    options: card.options.map((option) => ({
+      .filter((insert) => insertRecipient(insert, state, context) === viewer)
+      .map((insert) => ({ role: viewer, text: insert.text })),
+    options: availableOptions.map((option) => ({
       id: option.id,
       label: option.label,
       bandwidthCost: option.bandwidthCost,
@@ -160,6 +236,7 @@ function participantCardView(
       : {}),
     alreadyReplied,
     reply,
+    delegateMenu,
   };
 }
 
@@ -167,6 +244,7 @@ export function projectCard(
   state: GameState,
   card: Card,
   viewer: CardViewer,
+  context: CardViewContext,
 ): CardView {
   if (viewer === "facilitator") {
     const choice = state.cardChoices.find(
@@ -187,5 +265,5 @@ export function projectCard(
     };
   }
 
-  return participantCardView(state, card, viewer);
+  return participantCardView(state, card, viewer, context);
 }

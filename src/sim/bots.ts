@@ -5,7 +5,11 @@ import type {
   GameState,
   RoleId,
 } from "../engine/types";
-import { replyChoiceAvailable } from "../engine/resolve";
+import {
+  cardActor,
+  delegateChoiceAvailable,
+  replyChoiceAvailable,
+} from "../engine/resolve";
 import type { Rng } from "../engine/rng";
 
 export const BOT_STRATEGIES = [
@@ -135,8 +139,14 @@ export function createBot(strategy: BotStrategyId): Bot {
     },
     chooseDelegate(_state, option, rng) {
       if (!option.delegate) return undefined;
+      const choices = option.delegate.choices.filter((choice) =>
+        delegateChoiceAvailable(choice, _state, cardActor(_state)),
+      );
+      if (choices.length === 0) {
+        throw new Error(`Option ${option.id} has no available delegate choice`);
+      }
       return chooseId(
-        option.delegate.choices,
+        choices,
         strategy,
         (choice) => scoreForStrategy(choice, strategy as never),
         rng,

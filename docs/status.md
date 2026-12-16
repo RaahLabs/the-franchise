@@ -8,6 +8,7 @@ Last verified: 16 Dec 2026.
 - **Content:** all 18 situations S1–S18 are authored and load from `content/cards` with no test-only fixtures. Phase 2–6 packs are encoded, including path/finalist/record/injury/captain/agenda variants, S9 escalation, S10 injury target, S14 disclosure promise and GM recusal, S15 order variant, S16 Final, S17 credit/blame and S18 promise ledger. S1–S3 carry the authored stance menus.
 - **Content Pack 1:** the 24 idea menus are in `content/ideas/menus.json`; the 18 agendas, 6 private facts, 24 trigger lines and 6 trust-order templates are encoded in `content/roles`; agenda tilts replace the clash matrix and mark 243 of 729 combinations Hot.
 - **Actions:** idea pitch/back/decline/defer, claims, consults with target menus, targeted options, delegate sub-menus, conditional effects, negative and delayed one-off costs, promise `toFallback` and `createIfMissing`.
+- **Card gates:** participant card views filter unavailable options, reply choices and delegate menus with the resolution gates; S6 hides the cost question until a one-off cost exists, S10 gates the Sponsor's ask-scan trust on the add-on, S12 hides the public endorsement below 35 trust, and S17 delivers the stats insert only to the higher-KPI role.
 - **Tooling:** card linter with branch averaging, bot simulator, balance sweep with replay verification, content validator, demo and replay CLIs, and a local HTML session review sheet (`npm run preview`).
 - **Outputs data:** the report dataset covers the twelve spectra, team view, scoreboard, turning points, reveal, polls, routes, commitments, claims, ideas and findings. The findings library is data plus a selector; the PPTX/PDF renderers are still outstanding.
 - **Facilitator guide:** reconciled with the authored v0.10; the twist menu is encoded as data and engine rules.
@@ -15,7 +16,7 @@ Last verified: 16 Dec 2026.
 ## Verified
 
 ```
-npm run check                    269 tests pass
+npm run check                    276 tests pass
 npm run validate                 18 cards, 6 roles, 8 twists, 10 findings
 npm run lint:content             warnings only (possible dominance)
 npm run sim                      18/18 situations, replay OK
@@ -25,7 +26,7 @@ npm run balance -- --runs 5 --verify
                                  tops all four corners
 ```
 
-Latest replay: `318 events · state f39320856493 · log 2b3510bad1f7`.
+Latest replay: `318 events · state fa2a6c610456 · log 2b3510bad1f7`.
 
 ## Pending review
 

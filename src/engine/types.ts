@@ -981,6 +981,10 @@ export interface CardReplyChoice {
   };
   /** Hide the choice unless a state flag has the given value (Star exit). */
   requiresFlag?: { flag: string; equals?: string | number | boolean };
+  /** Show the choice only when OneOffCosts is above this value (S6). */
+  requiresOneOffCostsAbove?: number;
+  /** Add trust only when the option included the named add-on (S10). */
+  conditionalTrust?: { addonId: string; trust: CardTrustDelta[] }[];
   /** Halve the chosen option's gains on these meters (S18 Star exit). */
   halveChosenOptionGains?: MeterId[];
   /** Zero the trust the chosen option actually applied to these cells (S18 leave). */
@@ -1057,7 +1061,7 @@ export interface CardVariant {
   when: CardVariantWhen;
   title?: string;
   scene?: string;
-  inserts?: { role: RoleId; text: string }[];
+  inserts?: CardInsert[];
   /** Replaces the base reply set when present. */
   replies?: CardReply[];
   /** Replaces the base add-on set when present. */
@@ -1098,6 +1102,16 @@ export interface CardOutcomeSet {
   [band: string]: string | undefined;
 }
 
+export interface CardInsert {
+  role: RoleId;
+  /**
+   * Also offer this insert to this role; it reaches only whichever of the
+   * two has the higher current role KPI (S17).
+   */
+  roleByHigherKpi?: RoleId;
+  text: string;
+}
+
 export interface Card {
   id: string;
   phase: number;
@@ -1107,7 +1121,7 @@ export interface Card {
   selectWhen?: Record<string, unknown>;
   timeBoxMin: number;
   scene: string;
-  inserts: { role: RoleId; text: string }[];
+  inserts: CardInsert[];
   restateStep?: boolean;
   stanceMenu?: string[];
   /** Role-specific stance menus for a consult (S15 Owner reason menu). */

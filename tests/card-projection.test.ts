@@ -61,7 +61,7 @@ function cardWithHiddenDetails(): Card {
 
 test("a participant card view hides effects, outcomes, notes and other inserts", () => {
   const card = cardWithHiddenDetails();
-  const view = projectCard(state, card, "star");
+  const view = projectCard(state, card, "star", context);
   const json = JSON.stringify(view);
 
   assert.equal(view.kind, "participant");
@@ -95,7 +95,7 @@ test("after the call, the viewer sees their reply choices and then the answer is
   const card = cardWithHiddenDetails();
   const resolved = resolveCardOption(state, card, "A", ["A1"], context);
 
-  const view = projectCard(resolved.state, card, "star");
+  const view = projectCard(resolved.state, card, "star", context);
   assert.equal(view.kind, "participant");
   if (view.kind !== "participant") return;
 
@@ -112,7 +112,7 @@ test("after the call, the viewer sees their reply choices and then the answer is
     "R1",
     system,
   );
-  const after = projectCard(replied.state, card, "star");
+  const after = projectCard(replied.state, card, "star", context);
   assert.equal(after.kind, "participant");
   if (after.kind !== "participant") return;
   assert.equal(after.alreadyReplied, true);
@@ -130,7 +130,7 @@ test("a participant never sees a reply or choice whose flag gate is closed", () 
   });
   const resolved = resolveCardOption(state, card, "A", [], context);
 
-  const closed = projectCard(resolved.state, card, "star");
+  const closed = projectCard(resolved.state, card, "star", context);
   assert.equal(closed.kind, "participant");
   if (closed.kind !== "participant") return;
   assert.equal(closed.reply, null);
@@ -139,7 +139,7 @@ test("a participant never sees a reply or choice whose flag gate is closed", () 
     ...resolved.state,
     flags: { ...resolved.state.flags, captain: "young" },
   };
-  const open = projectCard(openState, card, "star");
+  const open = projectCard(openState, card, "star", context);
   assert.equal(open.kind, "participant");
   if (open.kind !== "participant") return;
   assert.deepEqual(open.reply, { choices: [{ id: "R1", label: "Back it" }] });
@@ -148,7 +148,7 @@ test("a participant never sees a reply or choice whose flag gate is closed", () 
 test("the coach does not see the star's insert or reply choices", () => {
   const card = cardWithHiddenDetails();
   const resolved = resolveCardOption(state, card, "A", [], context);
-  const view = projectCard(resolved.state, card, "coach");
+  const view = projectCard(resolved.state, card, "coach", context);
   assert.equal(view.kind, "participant");
   if (view.kind !== "participant") return;
 
@@ -167,7 +167,7 @@ test("the facilitator view keeps the full card, the call and replies", () => {
     "R1",
     system,
   );
-  const view = projectCard(replied.state, card, "facilitator");
+  const view = projectCard(replied.state, card, "facilitator", context);
 
   assert.equal(view.kind, "facilitator");
   if (view.kind !== "facilitator") return;
