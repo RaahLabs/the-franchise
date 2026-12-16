@@ -1351,7 +1351,10 @@ export function resolveCardReply(
     for (const meter of choice.halveChosenOptionGains) {
       const gain = chosenOption?.effects[meter] ?? 0;
       if (gain <= 0) continue;
-      const halved = applySetupDelta(replyMeters, meter, -(gain / 2), config);
+      // A half-gain rounds up: 3 becomes 2 and 2 becomes 1, matching S18.
+      const reduction = Math.floor(gain / 2);
+      if (reduction <= 0) continue;
+      const halved = applySetupDelta(replyMeters, meter, -reduction, config);
       replyMeters = halved.meters;
       if (!halved.change) continue;
       halveChanges.push(halved.change);

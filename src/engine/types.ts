@@ -760,6 +760,20 @@ export interface CardTrustSet {
   value: number;
 }
 
+/**
+ * A promise break triggered by a card choice. A silent break is logged
+ * immediately but its discovered penalties wait until someone finds out.
+ */
+export interface BreakCommitmentSpec {
+  contentId: string;
+  silent?: boolean;
+  as?: RoleId | "chair";
+  /** Applied only when the breach is discovered. */
+  discoveredTrust?: CardTrustDelta[];
+  /** Added to OneOffCosts only when the breach is discovered. */
+  discoveredOneOffCost?: number;
+}
+
 export interface CardDelayedEffect {
   after: number;
   effects: Partial<Meters>;
@@ -850,7 +864,7 @@ export interface CardDelegateChoice {
     below?: number;
   };
   oneOffCost?: number;
-  breakCommitments?: { contentId: string; silent?: boolean; as?: RoleId | "chair" }[];
+  breakCommitments?: BreakCommitmentSpec[];
   promise?: CardPromise;
   sampling?: BehaviourSampleTag[];
   tag?: string;
@@ -905,7 +919,7 @@ export interface CardOption {
   /** A second step in which another role makes its own pick (S9 D, S11 D). */
   delegate?: CardDelegate;
   /** Break these open promises when the option resolves. */
-  breakCommitments?: { contentId: string; silent?: boolean }[];
+  breakCommitments?: BreakCommitmentSpec[];
   /** Hide the option when this trust cell is outside the range. */
   requiresTrust?: {
     from: TrustRef;
@@ -952,7 +966,7 @@ export interface CardReplyChoice {
   sampling?: BehaviourSampleTag[];
   promise?: CardPromise;
   /** Break these open promises when the reply resolves. */
-  breakCommitments?: { contentId: string; silent?: boolean; as?: RoleId | "chair" }[];
+  breakCommitments?: BreakCommitmentSpec[];
   /** Delayed effects scheduled by a reply (S14 delegated disclosure). */
   delayed?: CardDelayedEffect[];
   oneOffCost?: number;

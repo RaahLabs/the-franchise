@@ -996,7 +996,6 @@
     ]
   },
   "openQuestions": [
-    "TODO: the Star's 'leave as announced' cancels A's +4 with a -4 reply delta; confirm the net-zero reading of 'Star to chair trust stays 0'.",
     "TODO: the GM ledger insert is text only; the engine does not yet show the ledger inside the card view."
   ]
 }

@@ -15,7 +15,7 @@ Last verified: 16 Dec 2026.
 ## Verified
 
 ```
-npm run check                    258 tests pass
+npm run check                    268 tests pass
 npm run validate                 18 cards, 6 roles, 8 twists, 10 findings
 npm run lint:content             warnings only (possible dominance)
 npm run sim                      18/18 situations, replay OK
@@ -29,12 +29,12 @@ Latest replay: `318 events · state f39320856493 · log 2b3510bad1f7`.
 
 ## Pending review
 
-The following were built as written and await the product owner (v0.11 section E): bandwidth dial and on-notice rule, idea menus and defer rule, whisper retention/PINs, S1 option E and S2 top-up cost, S3 decline effects, typed lifeline rewards, S4 option D, S5/S6 add-ons, S8 gain-and-cost fixes, Star Fitness numbers and S11–S12 rules, S14 breach rule and S15 order variant, Final aftermath and S18 ledger, report layout, agenda tilts and terciles.
+The product owner approved agenda tilts and terciles, the S14 breach rule, the S15 order variant, S18 "leave as announced" and the placeholder-tuning policy (D46).
+
+Still awaiting review (v0.11 section E): bandwidth dial and on-notice rule, idea menus and defer rule, whisper retention/PINs, S1 option E and S2 top-up cost, S3 decline effects, typed lifeline rewards, S4 option D, S5/S6 add-ons, S8 gain-and-cost fixes, Star Fitness numbers and S11–S12 rules, Final aftermath and S18 ledger, report layout.
 
 Also pending:
 
-- confirmation of the S18 "leave as announced" gain-halving interpretation;
-- the S14 breach rule and the S15 order variant;
 - F6's two silent-window lines and F8's `[pattern]` display text;
 - individual-report reflection prompts and startup-skin content.
 
@@ -50,4 +50,4 @@ Also pending:
 
 ## Source precedence
 
-Later packs override earlier text for the items they name. The key corrections are Star Fitness start 75/62/50 and load Full −6 / Managed −3 / Rested +2; injury at Fitness 50 or below; Media Heat from explicit card numbers only; the clash matrix replaced by agenda tilts. See [`decisions.md`](decisions.md) D36–D45.
+Later packs override earlier text for the items they name. The key corrections are Star Fitness start 75/62/50 and load Full −6 / Managed −3 / Rested +2; injury at Fitness 50 or below; Media Heat from explicit card numbers only; the clash matrix replaced by agenda tilts. See [`decisions.md`](decisions.md) D36–D46.

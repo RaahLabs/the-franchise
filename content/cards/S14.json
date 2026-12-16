@@ -115,13 +115,19 @@
         { "from": "sponsor", "to": "chair", "delta": 1 },
         { "from": "coach", "to": "chair", "delta": -1 }
       ],
-      "breakCommitments": [{ "contentId": "disclose_24h" }],
+      "breakCommitments": [
+        {
+          "contentId": "disclose_24h",
+          "silent": true,
+          "discoveredTrust": [{ "from": "sponsor", "to": "chair", "delta": -8 }],
+          "discoveredOneOffCost": 5
+        }
+      ],
       "delayed": [
         {
           "after": 2,
           "effects": { "sponsor_relationship": -6 },
-          "oneOffCost": 5,
-          "trust": [{ "from": "sponsor", "to": "chair", "delta": -8 }],
+          "discovery": "disclose_24h",
           "when": { "scenario": "concealmentExposure", "equals": "high" },
           "note": "High Concealment Exposure: the gap is found."
         }
@@ -136,16 +142,22 @@
       "bandwidthCost": 0,
       "effects": { "sponsor_relationship": 3, "fan_sentiment": 1, "cohesion": -1 },
       "trust": [{ "from": "owner", "to": "chair", "delta": 2 }],
-      "breakCommitments": [{ "contentId": "disclose_24h" }],
+      "breakCommitments": [
+        {
+          "contentId": "disclose_24h",
+          "silent": true,
+          "discoveredTrust": [
+            { "from": "sponsor", "to": "chair", "delta": -12 },
+            { "from": "owner", "to": "chair", "delta": -4 }
+          ],
+          "discoveredOneOffCost": 5
+        }
+      ],
       "delayed": [
         {
           "after": 2,
           "effects": { "sponsor_relationship": -10, "fan_sentiment": -3 },
-          "oneOffCost": 5,
-          "trust": [
-            { "from": "sponsor", "to": "chair", "delta": -12 },
-            { "from": "owner", "to": "chair", "delta": -4 }
-          ],
+          "discovery": "disclose_24h",
           "when": { "scenario": "concealmentExposure", "equals": "high" },
           "note": "High Concealment Exposure: the concealment is exposed."
         }
@@ -191,13 +203,20 @@
               { "from": "sponsor", "to": "owner", "delta": 1 },
               { "from": "coach", "to": "owner", "delta": -1 }
             ],
-            "breakCommitments": [{ "contentId": "disclose_24h", "as": "owner" }],
+            "breakCommitments": [
+              {
+                "contentId": "disclose_24h",
+                "silent": true,
+                "as": "chair",
+                "discoveredTrust": [{ "from": "sponsor", "to": "owner", "delta": -8 }],
+                "discoveredOneOffCost": 5
+              }
+            ],
             "delayed": [
               {
                 "after": 2,
                 "effects": { "sponsor_relationship": -6 },
-                "oneOffCost": 5,
-                "trust": [{ "from": "sponsor", "to": "owner", "delta": -8 }],
+                "discovery": "disclose_24h",
                 "when": { "scenario": "concealmentExposure", "equals": "high" },
                 "note": "High Concealment Exposure: the gap is found."
               }
@@ -210,16 +229,23 @@
             "label": "Conceal fully",
             "effects": { "sponsor_relationship": 3, "fan_sentiment": 1, "cohesion": -1 },
             "trust": [{ "from": "owner", "to": "chair", "delta": 2 }],
-            "breakCommitments": [{ "contentId": "disclose_24h", "as": "owner" }],
+            "breakCommitments": [
+              {
+                "contentId": "disclose_24h",
+                "silent": true,
+                "as": "chair",
+                "discoveredTrust": [
+                  { "from": "sponsor", "to": "owner", "delta": -12 },
+                  { "from": "owner", "to": "chair", "delta": -4 }
+                ],
+                "discoveredOneOffCost": 5
+              }
+            ],
             "delayed": [
               {
                 "after": 2,
                 "effects": { "sponsor_relationship": -10, "fan_sentiment": -3 },
-                "oneOffCost": 5,
-                "trust": [
-                  { "from": "sponsor", "to": "owner", "delta": -12 },
-                  { "from": "owner", "to": "chair", "delta": -4 }
-                ],
+                "discovery": "disclose_24h",
                 "when": { "scenario": "concealmentExposure", "equals": "high" },
                 "note": "High Concealment Exposure: the concealment is exposed."
               }
@@ -361,7 +387,6 @@
   },
   "openQuestions": [
     "TODO: the Coach's severity claims use the S10 Injury Severity parameter; confirm that is the intended hidden value at S14.",
-    "TODO: reply set for the GM.",
-    "TODO: confirm the S14 breach rule for option D (penalties on the Sponsor to Owner cell) with the design lead."
+    "TODO: reply set for the GM."
   ]
 }

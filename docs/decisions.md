@@ -655,3 +655,41 @@ Source: product-owner handoff, 16 Dec 2026.
 - **Findings library.** F1–F10 are data in `content/system/findings.json`, with the authored thresholds, priority order, maximum of six findings, and at most two of F1/F2 combined. The selector is `src/engine/findings.ts`. Spectrum positions use people with at least three mapped samples. F6's two silent-window lines and F8's `[pattern]` display text remain TODO; the engine returns the context and does not improvise prose.
 - **Renderer spec.** Deck and individual-report geometry, type, palette and chart rules are recorded in `docs/render-spec.md`. Every value is a placeholder for the first renderer pass. The deck is 16:9, Arial, 28 pt titles, 18 pt body, with no red or green and native editable shapes.
 - **Session review sheet.** `npm run preview` renders a local HTML facilitator review sheet from a bot run, using the authored cards and outcomes and the renderer palette. It is a review artifact, not the participant app.
+
+## D46. Five product-owner decisions: tilts, S14, S15, S18 and tuning (16 Dec 2026)
+
+Source: product-owner review, 16 Dec 2026. All five are approved.
+
+### D46.1 Agenda tilts confirmed
+
+- Each of the 18 agendas carries a tilt of −1 (Star-central), 0 (neutral) or +1 (new era), using the D43.3 table.
+- Two roles clash by the absolute gap between their tilts; a combination's score is the sum over the 15 role pairs.
+- All 729 combinations are scored and the top third (243) is tagged Hot; the rest are Standard.
+- This is the product owner's judgement and is rechecked after the pilot. It remains the replacement for the fixed clash-matrix thresholds.
+
+### D46.2 S14 breach rule
+
+- At S14 entry the contract duty `disclose_24h` is created automatically for the chair, due at S18. When the Sponsor chairs, the GM decides and the duty is the GM's (D38 recusal).
+- Partial disclosure and concealment break the duty, including when chosen through the option D delegate sub-menu. The breach is logged at once with `silent: true` and `foundOut: false`.
+- No trust penalty and no 5 Profit-unit cost apply at breach time.
+- If the concealment is exposed (high `concealmentExposure`), discovery marks the duty `foundOut: true` and applies the authored discovered trust deltas and the 5-unit one-off cost exactly once. If it is never exposed, the breach stays unseen and the F7 finding can surface it.
+
+### D46.3 S15 order variant
+
+- If the Owner's trust in the GM is below 35 when S15 is played, the demand becomes an order.
+- "Push back directly" (B) and "Let the Coach decide" (D) disappear; only "Comply" (A) and "Negotiate a middle path" (C) remain.
+- At 35 or above, B and D return. The gate applies to the base card and every path/agenda variant.
+
+### D46.4 S18 "leave as announced"
+
+- It is story only. Nobody leaves the game, and the Star keeps playing to the end.
+- If the Star announced his exit at S16 and the chair picks "Retain the Star" (A), the Star chooses Stay or Leave as announced.
+- Stay is option A as written.
+- Leave halves A's gains with the remaining half rounded up: Star Brand +3 becomes +2, Fan Sentiment +2 becomes +1, and the Star-to-chair +4 becomes 0. The reply applies a −4 against A's +4, so the net Star-to-chair change is 0.
+- The option stays tagged `keep_star`.
+
+### D46.5 Placeholder numbers and tuning
+
+- The authored placeholder numbers are approved as starting values.
+- Balance work may tune any effect by up to 25% on its own to hit the bot-balance targets. A larger change comes back to the product owner.
+- Every autonomous tune is recorded in the commit message and the balance notes so the change can be reviewed.

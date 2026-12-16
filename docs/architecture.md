@@ -57,7 +57,7 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `resolve.ts` — card option and reply resolution, trust/effect pipeline, outcomes.
 - `delayed.ts` — lands scheduled effects at their due situation.
 - `phase.ts` — league block results, phase-end couplings, KPI snapshots, situation and phase advance.
-- `commitments.ts` — promise ledger, kept/broken/renegotiated trust.
+- `commitments.ts` — promise ledger, kept/broken/renegotiated trust, silent breaches and discovery penalties.
 - `situations.ts` — situation id arithmetic and the 18-slot bound.
 - `state.ts` — initial state from a batch config.
 - `rng.ts` — mulberry32 seeded PRNG and shuffle.
@@ -84,7 +84,7 @@ Still to add: the browser PPTX/PDF renderers and facilitator review, the remaini
 - `run-record.ts` — JSON action record format with hash verification.
 - `content-source.ts` — shared deck loading: validated content or the 18-slot smoke fixture.
 - `run.ts` — bot-run CLI: simulate, save/replay, print the four corners and final state.
-- `balance.ts` — sweep aggregation: path counts, ranges and means for wins, corners, meters and role KPIs.
+- `balance.ts` — sweep aggregation: path counts, ranges and means for wins, corners, meters and role KPIs. Tuning policy (D46.5): placeholder values are starting points, autonomous changes are capped at 25% per effect, and larger changes need product-owner sign-off.
 - `balance-cli.ts` — sweep CLI over strategies and consecutive seeds, with optional replay verification and JSON output.
 - `demo.ts` — seeded initial state, meters, biased trust cells, role KPIs, four corners, league preview.
 - `validate.ts` — content validation CLI.

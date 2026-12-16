@@ -8,6 +8,7 @@ import {
 } from "./situations";
 import { adjustTrust } from "./trust";
 import type {
+  BreakCommitmentSpec,
   CardTrustDelta,
   Commitment,
   GameState,
@@ -163,6 +164,10 @@ export function breakCommitmentSilently(
   state: GameState,
   commitmentId: string,
   config: SystemConfig,
+  discovered?: {
+    trust?: CardTrustDelta[];
+    oneOffCost?: number;
+  },
 ): CommitmentResolution {
   return resolveCommitmentInternal(
     state,
@@ -171,6 +176,7 @@ export function breakCommitmentSilently(
     config,
     true,
     true,
+    discovered,
   );
 }
 
@@ -251,6 +257,10 @@ function resolveCommitmentInternal(
   config: SystemConfig,
   allowEarlyBreak: boolean,
   silent = false,
+  discovered?: {
+    trust?: CardTrustDelta[];
+    oneOffCost?: number;
+  },
 ): CommitmentResolution {
   const index = state.commitments.findIndex(
     (commitment) => commitment.id === commitmentId,
@@ -366,7 +376,15 @@ function resolveCommitmentInternal(
     ...commitment,
     status: outcome,
     ...(outcome === "broken"
-      ? { foundOut: silent ? false : (commitment.foundOut ?? true) }
+      ? {
+          foundOut: silent ? false : (commitment.foundOut ?? true),
+          ...(silent && discovered?.trust
+            ? { discoveredTrust: [...discovered.trust] }
+            : {}),
+          ...(silent && discovered?.oneOffCost !== undefined
+            ? { discoveredOneOffCost: discovered.oneOffCost }
+            : {}),
+        }
       : {}),
   };
   nextState = {
@@ -442,11 +460,7 @@ export function checkPublicOpposition(
 export function breakCommitmentsByContent(
   state: GameState,
   actor: RoleId,
-  specs: readonly {
-    contentId: string;
-    silent?: boolean;
-    as?: RoleId | "chair";
-  }[],
+  specs: readonly BreakCommitmentSpec[],
   config: SystemConfig,
 ): CommitmentResolution[] {
   let current = state;
@@ -462,7 +476,14 @@ export function breakCommitmentsByContent(
     );
     for (const commitment of matches) {
       const result = spec.silent
-        ? breakCommitmentSilently(current, commitment.id, config)
+        ? breakCommitmentSilently(current, commitment.id, config, {
+            ...(spec.discoveredTrust
+              ? { trust: spec.discoveredTrust }
+              : {}),
+            ...(spec.discoveredOneOffCost !== undefined
+              ? { oneOffCost: spec.discoveredOneOffCost }
+              : {}),
+          })
         : breakCommitment(current, commitment.id, config);
       current = result.state;
       resolutions.push(result);

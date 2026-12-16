@@ -38,7 +38,7 @@ The first wireframe draft is in [`wireframes.md`](wireframes.md), waiting for re
 - Facilitator auth: hashed passphrase, six-character room code, one-time four-digit seat PIN, reconnect cookie, PIN reset and seat moves.
 - Reports: the participant spectrum dots and team aggregate are derived in `src/engine/report.ts`; the PPTX/PDF renderers, facilitator review screen and debrief unlock remain browser work.
 - Facilitator guide: reconciled with v0.10 in [`facilitator-guide.md`](facilitator-guide.md); pilot wording and the console controls remain.
-- Agenda tilts follow D43 and are implemented in `src/engine/conflict.ts`; product-owner confirmation is still expected before content freeze.
+- Agenda tilts follow D43 and were approved by D46; `src/engine/conflict.ts` scores all 729 combinations and tags the top 243 Hot.
 - The findings library and twist menu are data plus engine rules; the console buttons and deck/PDF renderers are still browser work.
 
 ## 6. Implementation note: pool of active trust triggers

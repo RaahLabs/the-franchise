@@ -76,7 +76,12 @@
         "properties": {
           "contentId": { "type": "string", "minLength": 1 },
           "silent": { "type": "boolean" },
-          "as": { "$ref": "#/definitions/roleOrChair" }
+          "as": { "$ref": "#/definitions/roleOrChair" },
+          "discoveredTrust": {
+            "type": "array",
+            "items": { "$ref": "#/definitions/trustDelta" }
+          },
+          "discoveredOneOffCost": { "type": "number" }
         }
       }
     },
