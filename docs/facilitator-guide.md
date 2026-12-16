@@ -1,267 +1,190 @@
 # Facilitator guide
 
-Status: **Draft v0.1 for design-lead review.** Operational wording only; it adds no game rules. The rules and card text live in [`design-brief-v0.2.md`](design-brief-v0.2.md), [`decisions.md`](decisions.md) and the card files.
+Adapted from *The Franchise: Facilitator Guide, v0.10* (13 Dec 2026), which governs this document. It covers setup, the opening and closing scripts, running the session, the observation sheet, the twist menu and the debrief. It adds no game rules: where the rules matter, the brief, the card docs and [`decisions.md`](decisions.md) win.
 
-This guide covers the contract script, the de-roling script, the observation sheet and the debrief hand-off. It assumes six players, one facilitator and a 3–4 hour session of 18 situations. The engine can run without a facilitator console, but the console is where the clock, cards and reports live when the app is available.
+Tags: **[Proposed]** a practice or content item for product-owner review; **[Placeholder]** a time or number to adjust after pilots.
 
-## 1. What the session is
+## 1. What this game is, and is not
 
-The Franchise is a facilitated team simulation. A group runs a cricket franchise for one season. Each player holds one role, each role has a private fact and a hidden agenda, and the chair rotates so every player makes three final calls.
-
-The purpose is to notice how the group makes decisions under pressure: what it asks, what it shares, what it promises, how it handles conflict and how it shares credit or blame.
-
-It is **not**:
-
-- a test of cricket knowledge;
-- a test of intelligence or functional skill;
-- a hiring or promotion tool;
-- a diagnosis of any person.
-
-There are no right answers and no individual score. The reports describe behaviour on neutral spectra. A spectrum is not a grade, and a dot is not a better or worse position.
+- It is a facilitated simulation that helps a team see how its members behave together when interests clash, information is hidden and the story keeps moving.
+- It is not a test, not a personality profile and not a hiring or appraisal tool. Do not use it for any decision about a person's job.
+- People play assigned roles. What you see is how people behave inside a role in a game. It shows tendencies, not scores, and with about three samples per behaviour per person, individual reads are indicative only.
+- The group is the main lens. The best output is a shared conversation about patterns, not a verdict on anyone.
 
 ## 2. Before the session
 
-### 2.1 With the client
+**Two weeks to one week before**
 
-Agree these points before anyone enters the room:
+- Agree the purpose with the team's sponsor in one sentence, for example: "to see how we make decisions together when we disagree." Confirm in writing that the results will not be used for appraisal or selection.
+- Choose the setting. In-room works best. Virtual works if everyone has a laptop or phone, a voice call and cameras on. The game logs choices and whispers; spoken deals in a room are not logged (section 6).
+- Plan two sittings of about three hours each, on the same day with a lunch break or on two days. One continuous sitting of five hours or more lowers the quality of what you see late in the game.
+- Send the participants a short pre-read: "A team simulation. No cricket knowledge needed. You will play an assigned role with some private information. Everything you do in the app is recorded for the debrief. Whispers are visible to the facilitator and the two people in them. What happens in the game stays in the debrief room."
 
-- the purpose and the audience;
-- that participation is voluntary and anyone may pause or step out;
-- what will be recorded and who will see it;
-- that no output will be used for hiring, promotion, performance review or succession decisions;
-- who receives the team aggregate and who may see individual reports;
-- the data-retention period, including whisper text and any recording;
-- the escalation route if something sensitive surfaces.
+**Setup checklist (30 minutes before)**
 
-If the group is an intact team, brief the most senior person separately: their participation matters, but their positional power will shape the room. Ask them to speak last in whole-group rounds where possible.
+1. Create the room and note the 6-character room code and your facilitator passphrase.
+2. Pick the conflict tag: **Standard** for a first session or a team new to this kind of exercise; **Hot** for a team that wants friction.
+3. Assign the six roles. Random is the default. See the seat-safety checklist in section 3.
+4. Optional: run the expected-profile exercise (section 4). Enter the results before the game starts.
+5. Test every device, the network, and the screen for your own console. Keep a printed observation sheet (section 6) and a pen.
+6. Confirm that the room is private and that nobody who is not playing can see the screens.
 
-### 2.2 The room
+## 3. Seat safety: who plays which role
 
-- Six seats in a rough semicircle, with name tents showing the **role** only.
-- A visible clock and a facilitator screen or printed card pack.
-- A private surface for each player's private card.
-- Water, breaks and a clear exit route.
-- Phones away unless the app is the delivery mechanism.
+Every role can touch a real nerve. Check these before you assign.
 
-### 2.3 Role assignment
+- Do not give the Owner seat to the real boss, or the Star seat to the longest-serving person, unless the team knows you are doing it on purpose. People then play the person they know, not the role.
+- The Star and Young player seats can feel personal in an intact team (a senior colleague "phased out", a junior "pushing past"). Assign by random draw and say so aloud.
+- Offer the reverse-hierarchy setting only when the sponsor asks for it and the group has agreed. It often produces the strongest discussion and the highest risk of bruising.
+- If someone is anxious or has a live conflict with a teammate, seat them away from that person's closest role (for example, away from the person who would be their Owner or Coach), or have them observe with you.
+- Never ask anyone to swap seats mid-game because it is going badly for them. If someone must leave, the system supports a short pause; continue with five or ask them to observe.
 
-Roles are assigned randomly by default. The optional reverse-hierarchy setting deliberately puts people in seats that contrast with their real role. Use it only when the group has contracted to it and the most senior person has agreed.
+## 4. The expected-profile exercise (5 to 10 minutes, optional)
 
-Do not let the group negotiate roles before the start. If someone is uncomfortable with the Star or Young seat, allow a swap before the first card and log it.
+Purpose: the game does not judge which positions are better, because that depends on the role. This exercise lets the team say what their real roles need.
 
-### 2.4 Optional expected profile
+- List the real roles in the room (for example Head of Sales, HR Business Partner).
+- For each of the 12 spectra, ask: "for this role, where should the position sit?" Mark one of five steps from the left pole to the right pole.
+- Keep it quick. Do not argue positions; note disagreements and say you will return to them in the debrief.
+- Enter the marks into the console before the game starts. They appear later as a second marker, as "expected".
 
-Before play, the group may mark what each real role needs on each of the twelve spectra. This is a team hypothesis, not a score. At the debrief it can be overlaid on the observed team profile. Do not present the expected profile as the correct answer.
+## 5. Scripts
 
-## 3. Opening contract — facilitator script
+### 5.1 Opening contract (about 3 minutes)
 
-Read this in your own words. Keep it slow and leave room for questions.
+Say, in your own words:
 
-> Welcome. For the next few hours we are going to run a cricket franchise for one season. You will each hold a role. The franchise has money, a star player, a young player, a coach, a sponsor and a board. The chair rotates, so each of you will make the final call for one phase.
->
-> This is a simulation, not a test. There is no right answer, no individual score and no pass mark. We are interested in how the group makes decisions together: what you ask for, what you share, what you promise and how you handle disagreement.
->
-> The engine records what happens so we can show patterns at the end. It does not grade you. Reports are private to each person and the team view is an aggregate. Nothing from today will be used for hiring, promotion, pay or performance decisions.
->
-> A few agreements.
->
-> First, confidentiality. What is said in this room stays in this room, apart from anything that raises a safety or legal concern. I will explain that route now.
->
-> Second, participation. You can pause, pass or step out. If a role starts to feel too close to home, tell me and we will handle it.
->
-> Third, role and person are separate. You are not your role, and what your role does is not a statement about you. The Star and Young seats can be emotionally loaded in an intact team. That is expected, and we will de-role properly before the debrief.
->
-> Fourth, phones and side conversations. Keep the room one conversation. Whispers in the game are part of the rules; side conversations outside it are not.
->
-> Fifth, curiosity over certainty. Notice what you notice. We will interpret together at the end, not in the middle.
->
-> Does anyone want to add an agreement, or ask a question before we start?
+- "Today is a game. You will each play a role, and what you do in the game is not a judgement of you. We are here to look at how we work together, not at who is good or bad."
+- "You will each have some private information. Keep it private. You may talk, ask, whisper, make promises and keep or break them. All of that is allowed."
+- "Everything you choose in the app is recorded for the debrief. Whispers are visible to me and to the two people in them, and nobody else. They are kept for 30 days and then deleted. I will not read whispers aloud and I will not quote them without both people agreeing."
+- "Nothing from this game is used for appraisal, promotion or selection. Your personal report is yours. I see the team's patterns, not your report. You choose whether to share it."
+- "What happens in the game stays in the debrief room. Please do not carry a game conflict into real work for a week, and do not retell what a colleague did in a game."
+- "If you feel uncomfortable at any point, you can pause, step out or ask me for a break. There is no penalty."
+- Ask: "Is anyone not comfortable with this? Anything you need me to change?" Wait for answers. Only start when everyone has agreed.
 
-If the session is recorded, add:
+### 5.2 Rules walk-through (about 10 minutes)
 
-> I would like to record [audio/video/screen]. The recording will be used only for [purpose], stored [where], kept for [period] and deleted after [date]. You can decline the recording and still take part. Is that agreed?
+- "There are 18 situations in six phases. One of you is the chair for each phase and makes the final call. Everyone gets one phase as chair."
+- "Each situation runs the same way: read the scene and your private note, talk it through, spend bandwidth on questions, consults and extras, the chair decides, everyone replies, then you see what happened."
+- "You have limited bandwidth each phase, six points, eight for the chair. Asking, consulting and buying information costs points. You cannot do everything."
+- "You can whisper privately, up to four times a phase. You can buy a hint about the team's state or a hidden fact with intel. You can consult someone before a decision."
+- "If you do the right things for someone, they may open up. You will not be told what the right things are."
+- "Some of you will be asked to guess what the others really want. Those answers are only used in the debrief."
+- "There is no right answer. Each choice trades something for something else."
+- Show the screen on the first situation. If the build has a practice card, use it first.
 
-## 4. Role briefing
+### 5.3 Mid-game pulse (after Phase 3, 2 minutes)
 
-Give each player their public role card and private card. Read the private card privately.
+- "How is the energy? Anyone finding this uncomfortable? Anything I should know?"
+- Offer a five-minute break. Check quietly with anyone who looks flat or tense.
 
-Say:
+### 5.4 De-roling (5 minutes, before the debrief)
 
-> Keep your private card private. You may tell the truth, shade it, trade it or refuse it. The game does not force you to reveal anything. Your agenda is what your role wants, not what you must say.
+Stand or sit in a circle. Ask each person in turn to say:
 
-Explain the chair:
+- "I was the [Role]. I am [own name] again."
+- "One thing from that role I am leaving behind."
 
-> The chair is the final caller for the phase, but not the only player. You can consult, buy intel, whisper, ask for a poll or use a lifeline. The chair decides; the rest of you influence.
+Take extra time with the Star and Young player seats. Then ask each person for one thing the game made them notice, and make clear that passing is fine.
 
-Explain the clock and the silent windows:
+## 6. Running the session
 
-> Some cards have a silent window. That is time to open a conversation, not time to wait for permission. The engine logs who starts.
+**Time budget [Placeholder]**
 
-## 5. Running the session
+- Setup, contract and walk-through: 35 minutes.
+- Each phase: 3 situations of about 11 minutes, plus 3 minutes for results and KPIs; phases 1, 3 and 5 add 4 minutes for the poll.
+- Sitting 1: setup plus phases 1 to 3, about 2.5 hours. Sitting 2: phases 4 to 6, about 2 hours, plus the debrief of about 70 minutes.
 
-### 5.1 Your stance
+**What you do during a situation**
 
-- Do not play a role, vote or recommend an option.
-- Do not leak another player's private card or hidden parameter.
-- Do not rescue a group from a hard call. Let the clock and the rules apply pressure.
-- Do not interpret behaviour while the game is running. Note it and return at the debrief.
-- Protect the person in the emotionally loaded seat, not the role's agenda.
-- Keep the room one conversation. Use turn-taking if needed.
+- Keep time. You can pause, extend or skip any timer; each action is logged. Extend at most twice a phase.
+- Watch, do not steer. Do not tell players what to choose or hint at the hidden facts.
+- Use the silent windows (after S5, S8, S11 and S15) as written: the app prompts nobody, and you stay silent too.
+- When a spoken deal is made in the room, note it on the sheet. Ask the two people to log it in the app as a commitment if it fits one of the templates.
+- If someone asks you what a hidden fact is, say you cannot say, and suggest the in-game ways to find out (intel, consult, a whisper).
 
-### 5.2 The phase loop
+**The twist menu [Proposed]**
 
-1. Announce the phase and the chair.
-2. Let the chair set the bandwidth dial (Spread or Focus).
-3. Run the three situations in order. Read the scene, take the decision, then resolve replies.
-4. Use the clock. Call the last minute and the close.
-5. At phase end, close the phase and advance. Do not skip the phase close.
-6. Run the poll at the end of phases 1, 3 and 5.
-7. Before the next phase, check that the chair has rotated and bandwidth has reset.
+You may inject up to two twists per phase to adjust pressure or pace. They come from this list only, are logged and never change hidden information. Do not use twists in S3 or when the chair is deciding.
 
-### 5.3 Whispers, intel and lifelines
+- T1 Time squeeze: cut the open window by 60 seconds.
+- T2 Time gift: add 60 seconds to any timer.
+- T3 Press knocking: Media Heat +2.
+- T4 Fan chant: Fan Sentiment +2.
+- T5 Rival stumbles: scripted luck +1 for the next result.
+- T6 Rival gains: scripted luck -1 for the next result.
+- T7 Owner nudge: the Owner gets a private note to ask the chair for an update (no effect).
+- T8 Sponsor wobble: Sponsor Relationship -2.
 
-- Whispers are the only free text. They are private and are not to be read aloud by the facilitator.
-- Intel returns a truthful band, not a number. Do not upgrade it.
-- Lifelines are guaranteed truth. Deliver the reveal exactly as the app or card gives it, and tell the target what was revealed and to whom.
-- If a player asks a question the card does not answer, say: "Use a consult, intel or whisper if you want to find out."
+**The observation sheet.** One row per situation. Record facts, not character.
 
-### 5.4 When the group stalls
+- Situation (S1 to S18) and chair role.
+- Who spoke first. Who spoke most. Who stayed silent.
+- Spoken promises or deals (who to whom, what).
+- Tension moments (what happened, who was involved).
+- Anything you saw that the app will not log (body language, side conversations, a joke that changed the mood).
+- One line you want to bring to the debrief.
 
-- Restate the decision in one sentence.
-- Name the time left.
-- Ask: "What do you need to decide?"
-- Do not offer an option the card does not contain.
-- If the chair is stuck, allow one more consult if bandwidth permits, then call the decision.
+**Reading the whispers.** You can see them live and after. Read them to understand what is happening, not to judge. Do not confront anyone in the moment. In the debrief, use whispers only with both people's agreement.
 
-## 6. Observation sheet
+## 7. Handling difficult moments
 
-Use the sheet live or immediately after each phase. Mark **seen**, **not seen** or **unclear**, then add a short note with the phase and situation. Do not write good/bad labels, personality judgements or guesses about intent.
+- **Heated conflict.** Call a two-minute pause. Say: "This is the game. Let us reset and come back as the roles." If it persists, pause the game and talk to the two people privately.
+- **Someone is upset.** Pause for everyone. Ask them, quietly, if they want to continue, take a break or observe. Never press.
+- **Someone dominates.** Do not name them. Use the pace tools: shorten the open window with a time squeeze and remind everyone each phase is bounded.
+- **Someone disengages.** Check in at the next break. Offer a consult prompt: "You may want to ask someone what they think."
+- **Real-life tension bleeds in.** Say: "Is that the role or you? Let us keep it in the game." If it keeps happening, address it in the debrief as a pattern, with consent.
+- **Technical failure.** Pause the clock. Restore the seat with the PIN, or reset it from the console. Extend the timer and log it.
+- **Gaming the system.** Spamming actions is blocked by costs. If someone tries to read hidden screens or share devices, stop and restate the rules.
+- **Someone wants to quit.** Allow it. Ask whether they would like to stay as an observer. Never ask why in front of the group.
 
-### 6.1 Player grid
+## 8. Running the debrief (about 70 minutes)
 
-| Behaviour | Owner | GM | Coach | Star | Young | Sponsor |
-|---|---|---|---|---|---|---|
-| Probing — asks before deciding |  |  |  |  |  |  |
-| Perspective — checks what others want |  |  |  |  |  |  |
-| Sharing — shares or holds information |  |  |  |  |  |  |
-| Commitments — keeps options open or promises |  |  |  |  |  |  |
-| Confrontation — avoids or raises directly |  |  |  |  |  |  |
-| Dialogue — waits or opens first |  |  |  |  |  |  |
-| Risk — safe or bold |  |  |  |  |  |  |
-| Ideas — proven or new |  |  |  |  |  |  |
-| Goal — role-first or team-first |  |  |  |  |  |  |
-| Quality vs quantity — breadth or depth |  |  |  |  |  |  |
-| Ego — holds or yields |  |  |  |  |  |  |
-| Power — decides alone or with others |  |  |  |  |  |  |
+1. **De-role (5 minutes).** Section 5.4.
+2. **First reactions (10 minutes).** Ask: "What are you thinking about right now?" Take two or three answers. Do not interpret.
+3. **The reveal (15 minutes).** Show slide 4, the hidden-agenda reveal, and let people react before explaining. Then slides 5 and 6.
+4. **Patterns (20 minutes).** Show the team profile (slide 7) and the findings (slides 8 to 11). Choose three findings, not all of them.
+5. **Discussion (15 minutes).** Use the questions on slide 12. Add the expected-profile comparison if you captured it.
+6. **Actions and close (5 minutes).** Ask: "What is one thing we will do differently on Monday?" Write it on the closing slide.
 
-### 6.2 Room notes
+**How to talk about the results**
 
-Record, with time and phase:
+- Say: "Positions sit on a spectrum. Neither end is better; it depends on the role." Say: "Most of the team leaned one way on this."
+- Ask "what" and "how" questions. Avoid "why did you", which sounds like blame.
+- Never rank people, never call anyone by a label ("you are a risk-taker"), and never read out an individual position unless the person asks you to.
+- Use whispers only with both people's agreement.
+- If a participant objects to a finding, accept it. "Fair. This is a game with about three samples per behaviour, so it is a prompt, not a conclusion."
 
-- who spoke first in each phase;
-- who was interrupted or talked over;
-- who was not asked;
-- who changed position after new information;
-- who named a risk the group had missed;
-- who shared credit and who took it;
-- who was blamed, and whether they accepted it;
-- what happened after a broken promise;
-- who broke a silence and who stayed quiet;
-- any moment the room went flat, fast or defensive.
-
-### 6.3 Writing notes that are safe to read back
+**Writing notes that are safe to read back**
 
 Use behaviour and context, not character:
 
-- Write: "P3/S8: asked the Star privately before the public statement."
-- Not: "Good at handling the Star."
-- Write: "P4/S11: did not answer the Young player's question about the plan."
-- Not: "Avoidant."
+- Write: "P3/S8: asked the Star privately before the public statement." Not: "Good at handling the Star."
+- Write: "P4/S11: did not answer the Young player's question about the plan." Not: "Avoidant."
 
 At the debrief, read notes only when they help the group see a pattern. Never read a note that identifies a person's sensitive disclosure without permission.
 
-## 7. De-roling — facilitator script
+## 9. After the session
 
-Run this before the debrief, after the last card and before any reports are shown. Ask everyone to stand if they can.
+- Unlock the individual reports only after the group debrief ends. Remind people they are private.
+- Thank the team and give them a way to reach you.
+- Suggest a 30-day follow-up: "what did we change?"
+- Whisper content is deleted 30 days after the session unless you delete it earlier.
+- Do not share anyone's report, whisper or position with their manager or anyone else.
 
-> We are leaving the game now. Before we look at anything, I want everyone to step out of their role.
->
-> Say your real name, the role you held, and this sentence: "I am [real name]. I was [role]. I am not [role]."
->
-> Then name one thing you noticed about the group, starting with "I noticed…". Not "you did…". Just what you saw.
->
-> Put your role card face down. If you are still carrying something from the role, take a breath and let it be there. You do not have to perform being fine.
->
-> What happened in the game belongs to the game. We will talk about patterns, not about who is a good or bad colleague. Nothing here is a verdict on anyone's competence.
+## 10. Notes for the builder
 
-Then:
+- Add the twist menu (T1 to T8) as data, with the effects above and the rule of two per phase. Twists are logged and never shown to players as anything but a short caption. **Build status:** not yet encoded; the twist menu is still prose here.
+- The facilitator console needs: pause, extend, skip (all logged); the twist menu; a live whisper viewer; and a notes box for the observation sheet. **Build status:** the engine and bot CLI exist; these console controls do not.
+- Stub any unwritten captions with TODO markers; do not invent rules.
+- Still not written: the startup-skin versions of all content, and the participant-facing pre-read as a formatted handout.
+- The findings library text, priority conditions and individual-report reflection prompts are not authored yet. Do not improvise findings that contradict the report data in `src/engine/report.ts`.
 
-> If anything landed personally, please tell me now or afterwards. We can pause, take a break or handle it privately. The debrief works best when people are curious, not braced.
+## 11. Repository notes
 
-Do not start the deck until the room has de-roled. If someone is distressed, pause the debrief and handle it privately first.
-
-## 8. Debrief
-
-### 8.1 Order
-
-1. **Acknowledge the experience.** Ask for one word or one sentence about how the game felt.
-2. **Show the scorecard.** Four corners only, no total. Ask what the group expected.
-3. **Show the turning points.** Ask which moment changed the season.
-4. **Reveal agendas and private facts.** Let each person say what they were protecting, if they choose.
-5. **Show the team spectra.** Describe the team, never rank individuals.
-6. **Show routes, commitments, credit and blame.** Ask what the group did with its promises.
-7. **Move to findings.** Use the findings library (up to six, by priority) and the discussion questions.
-8. **Close with one experiment.** Ask each person for one thing the team could try in a real meeting.
-9. **Unlock individual reports.** Explain that they are private and sharing is optional.
-
-### 8.2 Language rules
-
-- Say "the group often…", not "you always…".
-- Say "the role did…", not "you are…".
-- Say "here is a pattern", not "here is the problem".
-- Name a behaviour and its impact, not a personality.
-- Do not compare KPIs, spectra or reports between people.
-- Do not call a pole good or bad. Both poles can be useful; context decides.
-- Do not use the simulation as evidence in a performance conversation.
-
-### 8.3 Findings library
-
-The deck selects up to six findings by priority from the Outputs Spec. Each finding has a neutral description, a line to read and a question for the group.
-
-**TODO:** the exact findings text and priority conditions are not in this repository yet. Do not improvise a finding that contradicts the report data. If the library is unavailable, use the report datasets directly and the card's own debrief questions.
-
-### 8.4 Individual reports
-
-- Unlock only after the group debrief ends.
-- Each person sees only their own report.
-- The facilitator sees the team aggregate only.
-- Sharing is optional. Do not ask people to display a report or read a spectrum aloud.
-- If someone asks what their dot means, say: "It is one reading from a small number of samples. It is a prompt for reflection, not a score."
-- If a spectrum has fewer than three samples, show "not enough data" and do not interpret it.
-
-### 8.5 Closing script
-
-> Thank you. The game is over; the patterns are the point, not the result. Take one thing you noticed about how this group works and one thing you would like to try next time. If anything from today needs a private follow-up, come and find me.
-
-## 9. Safety and edge cases
-
-- **Distress:** stop the game or debrief, offer a break, follow the client's escalation route. Do not ask the person to explain in front of the group.
-- **Harassment or discrimination:** stop. The simulation does not license personal attacks. Address it under the client's policy.
-- **Confidentiality breach:** pause, name the agreement, decide with the group whether to continue.
-- **Real hierarchy:** if a senior person dominates, use rounds and speak-last rules. If a junior person is silenced, invite them without demanding.
-- **Reverse hierarchy:** brief it explicitly. Do not use it as a gotcha.
-- **Technical failure:** use the printed cards and a visible clock. Record the phase and decisions manually so the debrief still has a spine.
-- **A player wants to leave:** allow it. Do not make them a case study.
-
-## 10. Pre-flight checklist
-
-- [ ] Client agreement on purpose, consent, recording, data and no hiring use.
-- [ ] Six players confirmed; roles assigned; reverse-hierarchy decision recorded.
-- [ ] Room, clock, private cards and facilitator screen ready.
-- [ ] Contract read and questions answered.
-- [ ] Silence and phones agreed.
-- [ ] Observation sheet open.
-- [ ] Phase order and chair rotation checked.
-- [ ] De-roling script ready.
-- [ ] Debrief deck and team aggregate ready; individual reports locked.
-- [ ] Escalation route and break times agreed.
+- The engine is deterministic and event-sourced. Reports on the twelve spectra are derived from the event log, never from facilitator ratings.
+- Participant reports show neutral positions, never ranks, decimals, percentages or good/bad colouring.
+- Whispers are the only free text. The event log records metadata only; whisper text is stored separately and expires after 30 days.
+- The hidden projection is enforced server-side: a participant sees only their own private card, the public table, their own KPI history and the prompts they are entitled to.
+- The current build has no runtime AI and no paid services.
+- Deferred decisions and open review items are listed in [`decisions.md`](decisions.md) and [`status.md`](status.md).

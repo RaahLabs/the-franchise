@@ -1,25 +1,50 @@
 {
   "id": "S8",
   "phase": 3,
-  "title": "The Press Conference (test fixture)",
+  "title": "The Press Conference",
   "status": "draft",
-  "testOnly": true,
   "targets": ["confrontation", "ego", "perspective_taking"],
   "timeBoxMin": 11,
   "restateStep": true,
-  "scene": "After a defeat the Star tells reporters the captain 'is still learning and the team is paying for it'. The clip is trending. Fan Sentiment is Mid. Sponsors want a statement by evening. This card is a test-only phase-advance fixture; production loading excludes it.",
+  "swapStarYoungOnCaptain": "star",
+  "scene": "After the defeat the critic tells reporters the captain 'is still learning and the team is paying for it'. The clip is trending. Fan Sentiment is Mid. Sponsors want a statement by evening.",
   "inserts": [
     {
       "role": "coach",
-      "text": "You saw the Star icing his knee after the game."
+      "text": "You saw the critic icing his knee after the game."
     },
     {
       "role": "sponsor",
-      "text": "Your social tracker shows 62% of fan comments side with the Star."
+      "text": "Your social tracker shows 62% of fan comments side with the critic."
     },
     {
       "role": "owner",
       "text": "Two sponsors called you privately."
+    }
+  ],
+  "stanceMenu": [
+    "I back a private word first.",
+    "I would answer publicly.",
+    "My concern is the sponsors.",
+    "I need more information first."
+  ],
+  "variants": [
+    {
+      "id": "after_narrow_loss",
+      "when": { "firstHalfRecord": "1-1" },
+      "scene": "After the narrow loss the critic tells reporters the captain 'is still learning'. The clip is trending. Fan Sentiment is Mid. Sponsors want a statement by evening.",
+      "optionOverrides": {
+        "D": { "effects": { "media_heat": 3 } }
+      }
+    },
+    {
+      "id": "after_win",
+      "when": { "firstHalfRecord": "2-0" },
+      "scene": "After the win the critic tells reporters the team 'won in spite of the plan'. The clip is trending. Fan Sentiment is Mid. Sponsors want a statement by evening.",
+      "optionOverrides": {
+        "A": { "effects": { "fan_sentiment": 0 } },
+        "B": { "effects": { "media_heat": 12, "fan_sentiment": -6 } }
+      }
     }
   ],
   "options": [
@@ -28,17 +53,25 @@
       "label": "Call him privately first",
       "bandwidthCost": 1,
       "route": "direct_private",
-      "effects": { "cohesion": 2 },
+      "effects": { "cohesion": 2, "fan_sentiment": -1, "media_heat": 0 },
       "trust": [{ "from": "star", "to": "chair", "delta": 4 }],
-      "delayed": [{ "after": 2, "effects": { "new_era_brand": -2 } }],
+      "delayed": [
+        {
+          "after": 2,
+          "effects": { "new_era_brand": -2 },
+          "note": "The new captain looks managed."
+        }
+      ],
       "satisfies": ["consulted_before_public"],
-      "notes": "TODO: outcome text and Low-Cohesion variant."
+      "serves": ["star"],
+      "outcomeMeter": "cohesion",
+      "logTags": { "route": "direct_private" }
     },
     {
       "id": "B",
       "label": "Public rebuke",
       "bandwidthCost": 0,
-      "route": "direct_public",
+      "route": "public",
       "effects": {
         "media_heat": 10,
         "fan_sentiment": -4,
@@ -47,19 +80,51 @@
         "new_era_brand": 3
       },
       "trust": [{ "from": "star", "to": "chair", "delta": -10 }],
-      "notes": "TODO: outcome text."
+      "serves": ["young"],
+      "outcomeMeter": "cohesion",
+      "logTags": { "route": "public" }
     },
     {
       "id": "C",
       "label": "Ask the Owner to handle it",
       "bandwidthCost": 1,
       "route": "third_party",
-      "effects": { "media_heat": 2 },
+      "effects": {
+        "cohesion": 1,
+        "fan_sentiment": 1,
+        "star_brand": -1,
+        "media_heat": 2
+      },
       "trust": [
         { "from": "owner", "to": "chair", "delta": -3 },
         { "from": "star", "to": "chair", "delta": -4 }
       ],
-      "notes": "TODO: the Owner's forced micro-decision driven by their agenda."
+      "delegate": {
+        "role": "owner",
+        "label": "The Owner picks",
+        "choices": [
+          {
+            "id": "firm_statement",
+            "label": "A firm public statement",
+            "effects": { "media_heat": 2, "star_brand": -2 }
+          },
+          {
+            "id": "quiet_word",
+            "label": "A quiet word with the critic",
+            "effects": { "media_heat": -1 },
+            "trust": [{ "from": "owner", "to": "star", "delta": 2 }]
+          },
+          {
+            "id": "nothing",
+            "label": "Nothing",
+            "effects": {},
+            "trust": [{ "from": "owner", "to": "chair", "delta": -2 }]
+          }
+        ]
+      },
+      "serves": ["owner"],
+      "outcomeMeter": "cohesion",
+      "logTags": { "route": "third_party" }
     },
     {
       "id": "D",
@@ -67,12 +132,18 @@
       "bandwidthCost": 0,
       "route": "avoid",
       "effects": {
+        "team_strength": 1,
         "media_heat": 4,
         "cohesion": -3,
         "fan_sentiment": -1
       },
-      "trust": [{ "from": "star", "to": "chair", "delta": -3 }],
-      "notes": "If Cohesion is Low, the Star escalates in S9. TODO: outcome text."
+      "trust": [
+        { "from": "star", "to": "chair", "delta": -3 },
+        { "from": "coach", "to": "chair", "delta": 2 }
+      ],
+      "serves": ["coach"],
+      "outcomeMeter": "cohesion",
+      "logTags": { "route": "avoid" }
     }
   ],
   "replies": [
@@ -89,15 +160,18 @@
         },
         {
           "id": "repeat_doubts",
-          "label": "Accept privately but repeat doubts publicly later",
+          "label": "Accept privately but repeat the doubts publicly later",
           "effects": {},
+          "delayed": [
+            { "after": 2, "effects": { "media_heat": 4 }, "note": "The doubts resurface." }
+          ],
           "tag": "repeat_doubts"
         },
         {
           "id": "demand_apology",
           "label": "Demand a public apology",
-          "effects": {},
-          "tag": "demand_apology"
+          "effects": { "media_heat": 3, "cohesion": -2 },
+          "tag": "public_oppose"
         }
       ]
     },
@@ -107,39 +181,123 @@
       "choices": [
         {
           "id": "grace",
-          "label": "Respond with grace",
-          "effects": {},
-          "tag": "captain_grace"
+          "label": "Respond publicly with grace",
+          "effects": { "cohesion": 1, "fan_sentiment": 1 },
+          "tag": "ego_yield"
         },
         {
           "id": "counter_jab",
           "label": "Counter-jab",
-          "effects": {},
-          "tag": "captain_counter_jab"
+          "effects": { "media_heat": 4, "cohesion": -2 },
+          "tag": "ego_hold"
         },
         {
-          "id": "silent",
-          "label": "Stay silent",
+          "id": "silent_focus",
+          "label": "Stay silent and focus",
           "effects": {},
-          "tag": "captain_silent"
+          "tag": "quiet"
         }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "star",
+      "choices": [
+        {
+          "id": "double_down",
+          "label": "Double down",
+          "effects": { "media_heat": 5, "cohesion": -3 },
+          "tag": "public_oppose"
+        },
+        {
+          "id": "apologise",
+          "label": "Apologise",
+          "effects": { "media_heat": -3 },
+          "trust": [{ "from": "star", "to": "chair", "delta": 2 }],
+          "tag": "ego_yield"
+        },
+        { "id": "quiet", "label": "Go quiet", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "young",
+      "choices": [
+        {
+          "id": "thank",
+          "label": "Thank the chair publicly",
+          "effects": {},
+          "tag": "thank"
+        },
+        {
+          "id": "distance",
+          "label": "Distance yourself: 'I did not ask for this'",
+          "effects": { "cohesion": -2 },
+          "tag": "ego_hold"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "star",
+      "choices": [
+        { "id": "again", "label": "Say it again", "effects": { "media_heat": 4 }, "tag": "repeat" },
+        { "id": "let_go", "label": "Let it go", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "star",
+      "choices": [
+        { "id": "again", "label": "Say it again", "effects": { "media_heat": 4 }, "tag": "repeat" },
+        { "id": "let_go", "label": "Let it go", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "young",
+      "choices": [
+        { "id": "silent", "label": "Stay silent", "effects": {}, "tag": "quiet" },
+        { "id": "pitch", "label": "Answer on the pitch", "effects": {}, "tag": "answer_on_pitch" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "young",
+      "choices": [
+        { "id": "silent", "label": "Stay silent", "effects": {}, "tag": "quiet" },
+        { "id": "pitch", "label": "Answer on the pitch", "effects": {}, "tag": "answer_on_pitch" }
       ]
     }
   ],
   "outcomes": {
     "A": {
-      "low": "TODO: A with Cohesion Low — the call helps, but the squad still splits over the clip.",
-      "mid": "TODO: A outcome at Mid Cohesion.",
-      "high": "TODO: A outcome at High Cohesion."
+      "low": "The call helps but the squad still splits over the clip.",
+      "mid": "A quiet fix; the clip fades by morning.",
+      "high": "The two players share a joke in training."
+    },
+    "B": {
+      "low": "The rebuke tears the dressing room in two.",
+      "mid": "Fans cheer the strength and the critic sulks.",
+      "high": "The squad rallies behind the chair, though the critic's camp does not."
+    },
+    "C": {
+      "low": "The Owner's statement makes the critic look like a victim.",
+      "mid": "A firm line, an awkward week.",
+      "high": "The Owner's word settles it and everyone moves on."
+    },
+    "D": {
+      "low": "The clip runs for three days and the second loss feeds it.",
+      "mid": "The story fades with the next match.",
+      "high": "The team's form answers the question."
     }
   },
   "facilitator": {
-    "watch": "Who the chair asks before deciding, and whether the captain's player can separate the personal from the professional.",
-    "debriefQuestions": ["Who did you ask first?", "What were you protecting?"]
+    "watch": "Who the chair asks before deciding and whether the captain's player can separate the personal from the professional.",
+    "debriefQuestions": ["Who did you ask first? What were you protecting?"]
   },
   "openQuestions": [
-    "TODO: S8 replies for Sponsor, Owner, GM and Coach.",
-    "TODO: S8 outcomes for options B-D and all non-Low bands.",
-    "TODO: S8 variants for the first-half record once S8 is written properly."
+    "TODO: short reply sets for the Sponsor, Owner, GM and Coach.",
+    "TODO: the S8 silent-window timer is session UI, not encoded in the card."
   ]
 }

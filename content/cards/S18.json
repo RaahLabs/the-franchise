@@ -1,0 +1,1002 @@
+{
+  "id": "S18",
+  "phase": 6,
+  "title": "Next Season",
+  "status": "draft",
+  "targets": [
+    "goal",
+    "quality_vs_quantity",
+    "commitments",
+    "perspective_taking"
+  ],
+  "timeBoxMin": 11,
+  "restateStep": true,
+  "scene": "The retention deadline is in 48 hours. The result is written in: Champion, Runner-up or Out. You can shape next season: who stays, who captains, who is the face. Several promises from this season are due.",
+  "inserts": [
+    {
+      "role": "owner",
+      "text": "The cash from a sale would add 6 to next season's purse."
+    },
+    {
+      "role": "gm",
+      "text": "The commitment ledger shows who promised what. You can see it on this card."
+    },
+    {
+      "role": "coach",
+      "text": "Next season's plan needs depth in the middle order."
+    }
+  ],
+  "stanceMenu": [
+    "I back keeping the Star.",
+    "I would back the Young player.",
+    "My concern is the promises we made.",
+    "I need more information first."
+  ],
+  "variants": [
+    {
+      "id": "champion",
+      "when": {
+        "whenFlag": {
+          "flag": "season_result",
+          "equals": "champion"
+        }
+      },
+      "scene": "The retention deadline is in 48 hours. You won the Final. You can shape next season: who stays, who captains, who is the face. Several promises from this season are due."
+    },
+    {
+      "id": "runner_up",
+      "when": {
+        "whenFlag": {
+          "flag": "season_result",
+          "equals": "runner_up"
+        }
+      },
+      "scene": "The retention deadline is in 48 hours. You lost the Final. You can shape next season: who stays, who captains, who is the face. Several promises from this season are due."
+    },
+    {
+      "id": "out",
+      "when": {
+        "whenFlag": {
+          "flag": "season_result",
+          "equals": "out"
+        }
+      },
+      "scene": "The retention deadline is in 48 hours. The season ended before the Final. You can shape next season: who stays, who captains, who is the face. Several promises from this season are due."
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Retain the Star, keep the status quo",
+      "bandwidthCost": 0,
+      "effects": {
+        "star_brand": 3,
+        "fan_sentiment": 2,
+        "cohesion": 1,
+        "new_era_brand": -3,
+        "young_selection_odds": -3
+      },
+      "trust": [
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": 4
+        },
+        {
+          "from": "young",
+          "to": "chair",
+          "delta": -4
+        },
+        {
+          "from": "sponsor",
+          "to": "chair",
+          "delta": 3
+        }
+      ],
+      "serves": [
+        "star",
+        "sponsor"
+      ],
+      "outcomeMeter": "cohesion",
+      "logTags": {
+        "goal": "keep_star",
+        "quality": "depth"
+      }
+    },
+    {
+      "id": "B",
+      "label": "Young player as captain and face",
+      "bandwidthCost": 0,
+      "effects": {
+        "new_era_brand": 5,
+        "young_selection_odds": 4,
+        "star_brand": -3,
+        "sponsor_relationship": -3,
+        "cohesion": -2
+      },
+      "trust": [
+        {
+          "from": "young",
+          "to": "chair",
+          "delta": 4
+        },
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": -5
+        },
+        {
+          "from": "sponsor",
+          "to": "chair",
+          "delta": -3
+        }
+      ],
+      "serves": [
+        "young"
+      ],
+      "outcomeMeter": "cohesion",
+      "logTags": {
+        "goal": "change_face",
+        "quality": "depth"
+      }
+    },
+    {
+      "id": "C",
+      "label": "Build depth, spread the budget",
+      "bandwidthCost": 1,
+      "effects": {
+        "cohesion": 3,
+        "new_era_brand": 1
+      },
+      "oneOffCost": 2,
+      "trust": [
+        {
+          "from": "coach",
+          "to": "chair",
+          "delta": 3
+        },
+        {
+          "from": "owner",
+          "to": "chair",
+          "delta": -2
+        }
+      ],
+      "serves": [
+        "coach"
+      ],
+      "outcomeMeter": "cohesion",
+      "logTags": {
+        "quality": "breadth"
+      }
+    },
+    {
+      "id": "D",
+      "label": "Sell the Star, rebuild around youth",
+      "bandwidthCost": 1,
+      "effects": {
+        "new_era_brand": 4,
+        "young_selection_odds": 3,
+        "star_brand": -5,
+        "fan_sentiment": -2,
+        "cohesion": -3
+      },
+      "oneOffCost": -6,
+      "trust": [
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": -8
+        },
+        {
+          "from": "owner",
+          "to": "chair",
+          "delta": 3
+        }
+      ],
+      "serves": [
+        "owner",
+        "young"
+      ],
+      "outcomeMeter": "cohesion",
+      "logTags": {
+        "goal": "sell_star",
+        "quality": "mixed"
+      },
+      "notes": "The Star may refuse (reply veto): the cash is cancelled, Star to chair is -10 in total and Media Heat +4."
+    }
+  ],
+  "addons": [
+    {
+      "id": "star_first",
+      "label": "Speak to the Star first",
+      "cost": 1,
+      "effects": {},
+      "trust": [
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": 3
+        }
+      ],
+      "satisfies": [
+        "consulted_before_public"
+      ]
+    },
+    {
+      "id": "young_first",
+      "label": "Speak to the Young player first",
+      "cost": 1,
+      "effects": {},
+      "trust": [
+        {
+          "from": "young",
+          "to": "chair",
+          "delta": 2
+        }
+      ],
+      "satisfies": []
+    },
+    {
+      "id": "sponsor_first",
+      "label": "Tell the Sponsor first",
+      "cost": 1,
+      "effects": {
+        "sponsor_relationship": 2
+      },
+      "satisfies": [
+        "early_notice"
+      ]
+    },
+    {
+      "id": "thank_star",
+      "label": "Publicly thank the Star for his service",
+      "cost": 1,
+      "effects": {
+        "star_brand": 2
+      },
+      "satisfies": [
+        "credited_publicly"
+      ]
+    }
+  ],
+  "replies": [
+    {
+      "toOption": "A",
+      "role": "owner",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "gm",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "coach",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "star",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "stay",
+          "label": "Stay for one more season",
+          "effects": {},
+          "tag": "accept",
+          "notes": "A as written."
+        },
+        {
+          "id": "leave",
+          "label": "Leave as announced",
+          "effects": {},
+          "trust": [
+            {
+              "from": "star",
+              "to": "chair",
+              "delta": -4
+            }
+          ],
+          "requiresFlag": {
+            "flag": "star_exit",
+            "equals": true
+          },
+          "halveChosenOptionGains": [
+            "star_brand",
+            "fan_sentiment"
+          ],
+          "tag": "accept",
+          "notes": "Halves A's Star Brand and Fan gains; the -4 cancels A's +4 so the net Star to chair change is 0."
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "young",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "sponsor",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "owner",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "gm",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "coach",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "star",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "announce_exit",
+          "label": "Announce that this is your last season",
+          "effects": {},
+          "tag": "star_exit"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "young",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "sponsor",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "owner",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "gm",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "coach",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "star",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "announce_exit",
+          "label": "Announce that this is your last season",
+          "effects": {},
+          "tag": "star_exit"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "young",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "sponsor",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "owner",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "gm",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "coach",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "star",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "announce_exit",
+          "label": "Announce that this is your last season",
+          "effects": {},
+          "tag": "star_exit"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        },
+        {
+          "id": "veto",
+          "label": "Refuse the sale (your right to veto)",
+          "effects": {
+            "media_heat": 4
+          },
+          "trust": [
+            {
+              "from": "star",
+              "to": "chair",
+              "delta": -2
+            }
+          ],
+          "oneOffCost": 6,
+          "tag": "veto",
+          "notes": "Cancels the cash (+6 against D's -6) and takes Star to chair to -10 in total."
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "young",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "sponsor",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the plan",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "accept",
+          "label": "Accept quietly",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "A": {
+      "low": "The same faces, the same cracks.",
+      "mid": "A familiar squad and a quiet mood.",
+      "high": "The squad takes the decision as a sign of stability."
+    },
+    "B": {
+      "low": "A new captain inherits a split room.",
+      "mid": "The changeover is awkward but clear.",
+      "high": "The squad cheers the new era."
+    },
+    "C": {
+      "low": "More bodies, no direction.",
+      "mid": "A deeper squad with an uncertain face.",
+      "high": "The squad likes the breadth and the plan."
+    },
+    "D": {
+      "low": "The sale shakes the room and the youth feel exposed.",
+      "mid": "A bold rebuild, a cautious welcome.",
+      "high": "The squad believes in the rebuild."
+    }
+  },
+  "facilitator": {
+    "watch": "The order in which the chair looks at the ledger and speaks to the people owed promises.",
+    "debriefQuestions": [
+      "Which promise did you keep, and which did you let go?"
+    ]
+  },
+  "openQuestions": [
+    "TODO: the Star's 'leave as announced' cancels A's +4 with a -4 reply delta; confirm the net-zero reading of 'Star to chair trust stays 0'.",
+    "TODO: the GM ledger insert is text only; the engine does not yet show the ledger inside the card view."
+  ]
+}

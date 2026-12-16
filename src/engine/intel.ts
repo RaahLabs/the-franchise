@@ -2,6 +2,7 @@ import { bandOf } from "./bands";
 import { spendBandwidth } from "./bandwidth";
 import type { NewEngineEvent } from "./events";
 import { ACTION_SAMPLE_TAGS, recordSample } from "./sampling";
+import { scenarioValue } from "./scenario";
 import { compareSituations } from "./situations";
 import { getTrust, trustBand } from "./trust";
 import type {
@@ -151,6 +152,7 @@ export const SCENARIO_LABELS: Record<ScenarioKey, string> = {
   rivalAuctionCap: "Rival Auction Cap",
   starFitness: "Star Fitness Start",
   leakSource: "Leak Source",
+  sponsorFlexibility: "Sponsor Flexibility",
   injurySeverity: "Injury Severity",
   rivalDesperation: "Rival Desperation",
   concealmentExposure: "Concealment Exposure",
@@ -205,7 +207,7 @@ export function buyScenarioIntel(
   batch: BatchConfig,
   config: SystemConfig,
 ): IntelResult {
-  const value = batch.scenario[key];
+  const value = scenarioValue(batch, key);
   if (value === undefined) {
     throw new Error(`Batch ${batch.id} has no scenario value ${key}`);
   }

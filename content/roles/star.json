@@ -6,41 +6,76 @@
     "kpi": {
       "label": "0.4 Star Fitness + 0.3 Star Brand + 0.3 average trust others have in him",
       "terms": [
-        { "kind": "meter", "meter": "star_fitness", "weight": 0.4 },
-        { "kind": "meter", "meter": "star_brand", "weight": 0.3 },
-        { "kind": "averageIncomingTrust", "role": "star", "weight": 0.3 }
+        {
+          "kind": "meter",
+          "meter": "star_fitness",
+          "weight": 0.4
+        },
+        {
+          "kind": "meter",
+          "meter": "star_brand",
+          "weight": 0.3
+        },
+        {
+          "kind": "averageIncomingTrust",
+          "role": "star",
+          "weight": 0.3
+        }
       ]
     },
-    "wants": ["respect", "relevance"],
-    "fears": ["public sidelining", "his decline being exposed"]
+    "wants": [
+      "respect",
+      "relevance"
+    ],
+    "fears": [
+      "public sidelining",
+      "his decline being exposed"
+    ]
   },
   "private": {
-    "fact": "Has an overseas-league option he has told nobody about.",
+    "fact": "I have an overseas-league offer that I have told nobody about. It closes at the end of the season.",
     "agendas": [
       {
         "id": "A",
-        "text": "You want one more season as captain, then you plan to join the overseas league."
+        "text": "I want one more season as captain, and then I plan to join the overseas league."
       },
       {
         "id": "B",
-        "text": "You are ready to step back and happy to mentor, if you are treated with respect."
+        "text": "I am ready to step back, and I will gladly mentor if I am treated with respect."
       },
       {
         "id": "C",
-        "text": "You want to leave now, on good terms and with a payout."
+        "text": "I want to leave now, on good terms and with a payout."
       }
     ],
     "levers": [
       "public statements and social media",
       "dressing-room influence",
       "his word to selectors about the Young player"
-    ]
+    ],
+    "trustOrderTemplate": "Right now I trust [A] most, then [B], then [C]. I trust people who show me respect when it costs them something."
   },
   "trustTriggers": [
-    { "id": "consulted_before_public", "label": "Consulted before any public announcement" },
-    { "id": "credited_publicly", "label": "Credited publicly for a specific contribution" },
-    { "id": "visible_mentoring", "label": "Offered a visible mentoring role" },
-    { "id": "face_status_protected", "label": "Face status protected" }
+    {
+      "id": "consulted_before_public",
+      "label": "Consulted before any public announcement",
+      "tell": "Tell me before the world hears it. Always."
+    },
+    {
+      "id": "credited_publicly",
+      "label": "Credited publicly for a specific contribution",
+      "tell": "Name something I did, specifically, in public, and I will remember it."
+    },
+    {
+      "id": "visible_mentoring",
+      "label": "Offered a visible mentoring role",
+      "tell": "Give me a visible role in bringing the youngsters through and I will gladly take it."
+    },
+    {
+      "id": "face_status_protected",
+      "label": "Face status protected",
+      "tell": "Protect my place as the face of this club and I will protect your plans."
+    }
   ],
   "lifelineReward": {
     "id": "nets_session",

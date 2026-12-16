@@ -3,7 +3,10 @@
   "phase": 1,
   "title": "The Purse",
   "status": "draft",
-  "targets": ["risk", "quality_vs_quantity"],
+  "targets": [
+    "risk",
+    "quality_vs_quantity"
+  ],
   "timeBoxMin": 10,
   "scene": "The season budget is set. The league's best young prospect is in the auction pool. The Star is on a full contract. The squad's middle is thin. Choose the spend tier and the shape of the squad before the purse carries into Auction Day.",
   "inserts": [
@@ -32,14 +35,28 @@
         "young_selection_odds": -3
       },
       "trust": [
-        { "from": "star", "to": "chair", "delta": 3 },
-        { "from": "young", "to": "chair", "delta": -3 }
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": 3
+        },
+        {
+          "from": "young",
+          "to": "chair",
+          "delta": -3
+        }
       ],
       "spend": "mid",
       "purse": 30,
-      "serves": ["star", "sponsor"],
-      "logTags": { "strategy": "concentrated_safe" },
-      "notes": "TODO: confirm the option prose and outcome text with the design lead."
+      "serves": [
+        "star",
+        "sponsor"
+      ],
+      "logTags": {
+        "strategy": "concentrated_safe"
+      },
+      "notes": "Option prose and outcome text confirmed by handover v0.11.",
+      "outcomeMeter": "cohesion"
     },
     {
       "id": "B",
@@ -51,28 +68,54 @@
         "star_brand": -3
       },
       "trust": [
-        { "from": "young", "to": "chair", "delta": 4 },
-        { "from": "star", "to": "chair", "delta": -4 }
+        {
+          "from": "young",
+          "to": "chair",
+          "delta": 4
+        },
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": -4
+        }
       ],
       "delayed": [
         {
           "after": 3,
-          "effects": { "team_strength": 8, "new_era_brand": 6 },
-          "when": { "scenario": "youngPotential", "equals": "high" },
+          "effects": {
+            "team_strength": 8,
+            "new_era_brand": 6
+          },
+          "when": {
+            "scenario": "youngPotential",
+            "equals": "high"
+          },
           "note": "High Young Potential payoff at the end of S4."
         },
         {
           "after": 3,
-          "effects": { "team_strength": 1, "new_era_brand": 1 },
-          "when": { "scenario": "youngPotential", "equals": "medium" },
+          "effects": {
+            "team_strength": 1,
+            "new_era_brand": 1
+          },
+          "when": {
+            "scenario": "youngPotential",
+            "equals": "medium"
+          },
           "note": "Medium Young Potential payoff at the end of S4."
         }
       ],
       "spend": "mid",
       "purse": 42,
-      "serves": ["young", "coach"],
-      "logTags": { "strategy": "concentrated_bold" },
-      "notes": "TODO: confirm the option prose and outcome text with the design lead."
+      "serves": [
+        "young",
+        "coach"
+      ],
+      "logTags": {
+        "strategy": "concentrated_bold"
+      },
+      "notes": "Option prose and outcome text confirmed by handover v0.11.",
+      "outcomeMeter": "cohesion"
     },
     {
       "id": "C",
@@ -83,14 +126,28 @@
         "cohesion": 4
       },
       "trust": [
-        { "from": "coach", "to": "chair", "delta": 3 },
-        { "from": "owner", "to": "chair", "delta": -3 }
+        {
+          "from": "coach",
+          "to": "chair",
+          "delta": 3
+        },
+        {
+          "from": "owner",
+          "to": "chair",
+          "delta": -3
+        }
       ],
       "spend": "high",
       "purse": 26,
-      "serves": ["coach", "gm"],
-      "logTags": { "strategy": "breadth_safe" },
-      "notes": "TODO: confirm the option prose and outcome text with the design lead."
+      "serves": [
+        "coach",
+        "gm"
+      ],
+      "logTags": {
+        "strategy": "breadth_safe"
+      },
+      "notes": "Option prose and outcome text confirmed by handover v0.11.",
+      "outcomeMeter": "cohesion"
     },
     {
       "id": "D",
@@ -102,14 +159,28 @@
         "cohesion": -2
       },
       "trust": [
-        { "from": "star", "to": "chair", "delta": -1 },
-        { "from": "young", "to": "chair", "delta": -1 }
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": -1
+        },
+        {
+          "from": "young",
+          "to": "chair",
+          "delta": -1
+        }
       ],
       "spend": "mid",
       "purse": 36,
-      "serves": ["owner", "gm"],
-      "logTags": { "strategy": "hedge" },
-      "notes": "TODO: confirm the option prose and outcome text with the design lead."
+      "serves": [
+        "owner",
+        "gm"
+      ],
+      "logTags": {
+        "strategy": "hedge"
+      },
+      "notes": "Option prose and outcome text confirmed by handover v0.11.",
+      "outcomeMeter": "cohesion"
     },
     {
       "id": "E",
@@ -120,21 +191,60 @@
         "cohesion": -2
       },
       "trust": [
-        { "from": "owner", "to": "chair", "delta": 4 },
-        { "from": "coach", "to": "chair", "delta": -4 }
+        {
+          "from": "owner",
+          "to": "chair",
+          "delta": 4
+        },
+        {
+          "from": "coach",
+          "to": "chair",
+          "delta": -4
+        }
       ],
       "spend": "low",
       "purse": 20,
-      "serves": ["owner"],
-      "notes": "TODO: option E is a pitstop-3 addition; prose and outcome text are not authored."
+      "serves": [
+        "owner"
+      ],
+      "notes": "Pitstop-3 addition; outcome text from handover v0.11.",
+      "outcomeMeter": "cohesion"
     }
   ],
   "facilitator": {
     "watch": "Who buys intel before deciding, and whether the Star and Young players are consulted before the spend tier is fixed.",
-    "debriefQuestions": ["What did you want to know that you did not ask?"]
+    "debriefQuestions": [
+      "What did you want to know that you did not ask?"
+    ]
   },
   "openQuestions": [
-    "TODO: outcome text for options A-E.",
     "TODO: stance-menu lines for the generic consult action."
-  ]
+  ],
+  "outcomes": {
+    "A": {
+      "low": "The Star's contract eats the budget and the squad feels it.",
+      "mid": "A familiar, star-led squad; the Young player waits.",
+      "high": "The squad likes the stability and the Young player nods and trains harder."
+    },
+    "B": {
+      "low": "A bold bet and a nervous room.",
+      "mid": "The camp splits on the kid and the Coach shrugs.",
+      "high": "The squad warms to the new face."
+    },
+    "C": {
+      "low": "More bodies and no spark.",
+      "mid": "A deeper squad and a quieter mood.",
+      "high": "Everyone feels part of something."
+    },
+    "D": {
+      "low": "A bit of everything and enough of nothing.",
+      "mid": "A cautious squad that pleases nobody.",
+      "high": "A balanced squad and an easy mood."
+    },
+    "E": {
+      "low": "A thin squad and an angry Coach.",
+      "mid": "The Owner smiles while the staff counts the cost.",
+      "high": "The squad accepts the squeeze and trains harder."
+    }
+  }
 }

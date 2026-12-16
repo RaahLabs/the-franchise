@@ -53,6 +53,7 @@ export function landDelayedEffects(
   const dueIds = new Set(due.map((pending) => pending.id));
   let meters = state.meters;
   let trust: TrustMatrix = state.trust;
+  let oneOffCosts = state.oneOffCosts;
   const changes: MeterChange[] = [];
   const trustChanges: TrustChange[] = [];
   const events: NewEngineEvent[] = [];
@@ -89,8 +90,22 @@ export function landDelayedEffects(
         sourceCard: pending.sourceCard,
         dueSituation: pending.dueSituation,
         landedAt: situation,
+        ...(pending.oneOffCost ? { oneOffCost: pending.oneOffCost } : {}),
       },
     });
+
+    if (pending.oneOffCost) {
+      oneOffCosts += pending.oneOffCost;
+      events.push({
+        type: "one_off_cost_applied",
+        actor: "system",
+        payload: {
+          source: pending.id,
+          amount: pending.oneOffCost,
+          total: oneOffCosts,
+        },
+      });
+    }
 
     const applied = applyMeterEffects(meters, pending.effects, config);
     meters = applied.meters;
@@ -141,6 +156,7 @@ export function landDelayedEffects(
     ...state,
     meters,
     trust,
+    oneOffCosts,
     pendingEffects: state.pendingEffects.filter(
       (pending) => !dueIds.has(pending.id),
     ),

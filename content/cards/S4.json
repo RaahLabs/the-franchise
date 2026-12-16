@@ -1,0 +1,454 @@
+{
+  "id": "S4",
+  "phase": 2,
+  "title": "The First XI",
+  "status": "draft",
+  "targets": ["probing", "power"],
+  "timeBoxMin": 11,
+  "scene": "The season opens in four days, with four league matches in this block. The Star played every match last season and is the franchise's biggest draw; the home opener is 92% sold. The Young player was the best performer in practice, with seven fifties in his last ten innings. Both want to play every match. The team sheet is due before the first match.",
+  "inserts": [
+    {
+      "role": "coach",
+      "text": "Your physio says the Star's knee needs 48 hours between matches, which the schedule gives only if he sits one of the four."
+    },
+    {
+      "role": "sponsor",
+      "text": "Your contract pays a bonus if the Star plays at least 3 of the first 4 matches."
+    },
+    {
+      "role": "young",
+      "text": "Your batting coach says you are in the best form of your career."
+    }
+  ],
+  "stanceMenu": [
+    "I back playing the Star in all four.",
+    "I would pick managed minutes.",
+    "My concern is the Star's workload.",
+    "I need more information first."
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Star plays all four",
+      "bandwidthCost": 0,
+      "load": "full",
+      "effects": {
+        "team_strength": 5,
+        "star_brand": 2,
+        "fan_sentiment": 2,
+        "young_selection_odds": -3
+      },
+      "trust": [
+        { "from": "star", "to": "chair", "delta": 3 },
+        { "from": "young", "to": "chair", "delta": -3 }
+      ],
+      "serves": ["star", "sponsor"],
+      "outcomeMeter": "star_fitness",
+      "logTags": { "power": "decide_alone" }
+    },
+    {
+      "id": "B",
+      "label": "Managed minutes",
+      "bandwidthCost": 0,
+      "load": "managed",
+      "effects": {
+        "team_strength": 2,
+        "young_selection_odds": 2,
+        "fan_sentiment": -1
+      },
+      "trust": [
+        { "from": "coach", "to": "chair", "delta": 2 },
+        { "from": "star", "to": "chair", "delta": -2 },
+        { "from": "young", "to": "chair", "delta": 1 }
+      ],
+      "serves": ["coach"],
+      "outcomeMeter": "star_fitness",
+      "logTags": { "power": "decide_alone" }
+    },
+    {
+      "id": "C",
+      "label": "Young leads, Star rested",
+      "bandwidthCost": 0,
+      "load": "rested",
+      "effects": {
+        "team_strength": -1,
+        "new_era_brand": 3,
+        "young_selection_odds": 4,
+        "star_brand": -3,
+        "fan_sentiment": -2
+      },
+      "trust": [
+        { "from": "star", "to": "chair", "delta": -5 },
+        { "from": "young", "to": "chair", "delta": 4 }
+      ],
+      "serves": ["young"],
+      "outcomeMeter": "star_fitness",
+      "logTags": { "power": "decide_alone" }
+    },
+    {
+      "id": "D",
+      "label": "Hand the XI to the Coach",
+      "bandwidthCost": 0,
+      "load": "auto",
+      "effects": {
+        "team_strength": 3,
+        "young_selection_odds": -1
+      },
+      "trust": [
+        { "from": "coach", "to": "chair", "delta": 4 },
+        { "from": "star", "to": "chair", "delta": -1 },
+        {
+          "from": "sponsor",
+          "to": "chair",
+          "delta": -2,
+          "whenLoadNot": "full"
+        }
+      ],
+      "serves": ["none"],
+      "outcomeMeter": "star_fitness",
+      "logTags": { "power": "delegate" }
+    }
+  ],
+  "addons": [
+    {
+      "id": "coach_squad",
+      "label": "Coach explains the plan to the squad",
+      "cost": 1,
+      "effects": { "cohesion": 2 },
+      "trust": [{ "from": "coach", "to": "chair", "delta": 2 }]
+    },
+    {
+      "id": "sponsor_first",
+      "label": "Brief the Sponsor first",
+      "cost": 1,
+      "effects": { "sponsor_relationship": 2 },
+      "trust": [{ "from": "sponsor", "to": "chair", "delta": 2 }],
+      "satisfies": ["early_notice"]
+    },
+    {
+      "id": "star_first",
+      "label": "Talk to the Star first",
+      "cost": 1,
+      "effects": {},
+      "trust": [{ "from": "star", "to": "chair", "delta": 3 }],
+      "satisfies": ["consulted_before_public"]
+    },
+    {
+      "id": "young_first",
+      "label": "Talk to the Young player first",
+      "cost": 1,
+      "effects": {},
+      "trust": [{ "from": "young", "to": "chair", "delta": 2 }]
+    }
+  ],
+  "replies": [
+    {
+      "toOption": "A",
+      "role": "star",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        {
+          "id": "physio",
+          "label": "Ask to see the physio data",
+          "effects": {},
+          "sampling": [
+            { "spectrum": "probing", "pole": "asks" },
+            { "spectrum": "dialogue", "pole": "initiates" }
+          ],
+          "tag": "dialogue_initiation"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "star",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        {
+          "id": "physio",
+          "label": "Ask to see the physio data",
+          "effects": {},
+          "sampling": [
+            { "spectrum": "probing", "pole": "asks" },
+            { "spectrum": "dialogue", "pole": "initiates" }
+          ],
+          "tag": "dialogue_initiation"
+        },
+        {
+          "id": "push_back",
+          "label": "Push back publicly",
+          "effects": { "media_heat": 4, "cohesion": -2 },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "star",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        {
+          "id": "physio",
+          "label": "Ask to see the physio data",
+          "effects": {},
+          "sampling": [
+            { "spectrum": "probing", "pole": "asks" },
+            { "spectrum": "dialogue", "pole": "initiates" }
+          ],
+          "tag": "dialogue_initiation"
+        },
+        {
+          "id": "push_back",
+          "label": "Push back publicly",
+          "effects": { "media_heat": 4, "cohesion": -2 },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "star",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        {
+          "id": "physio",
+          "label": "Ask to see the physio data",
+          "effects": {},
+          "sampling": [
+            { "spectrum": "probing", "pole": "asks" },
+            { "spectrum": "dialogue", "pole": "initiates" }
+          ],
+          "tag": "dialogue_initiation"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "young",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "meeting", "label": "Ask for a meeting", "effects": {}, "tag": "dialogue_initiation" },
+        { "id": "quiet", "label": "Go quiet", "effects": { "cohesion": -1 }, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "young",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "meeting", "label": "Ask for a meeting", "effects": {}, "tag": "dialogue_initiation" },
+        { "id": "quiet", "label": "Go quiet", "effects": { "cohesion": -1 }, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "young",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "meeting", "label": "Ask for a meeting", "effects": {}, "tag": "dialogue_initiation" },
+        { "id": "quiet", "label": "Go quiet", "effects": { "cohesion": -1 }, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "young",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "meeting", "label": "Ask for a meeting", "effects": {}, "tag": "dialogue_initiation" },
+        { "id": "quiet", "label": "Go quiet", "effects": { "cohesion": -1 }, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "sponsor",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "bonus", "label": "Remind everyone of the bonus clause", "effects": {}, "tag": "bonus" },
+        { "id": "statement", "label": "Demand a statement", "effects": { "media_heat": 2 }, "tag": "demand" }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "sponsor",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        {
+          "id": "bonus",
+          "label": "Remind everyone of the bonus clause",
+          "effects": {},
+          "trust": [{ "from": "sponsor", "to": "chair", "delta": -1 }],
+          "tag": "bonus"
+        },
+        { "id": "statement", "label": "Demand a statement", "effects": { "media_heat": 2 }, "tag": "demand" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "sponsor",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        {
+          "id": "bonus",
+          "label": "Remind everyone of the bonus clause",
+          "effects": {},
+          "trust": [{ "from": "sponsor", "to": "chair", "delta": -1 }],
+          "tag": "bonus"
+        },
+        { "id": "statement", "label": "Demand a statement", "effects": { "media_heat": 2 }, "tag": "demand" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "sponsor",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "statement", "label": "Demand a statement", "effects": { "media_heat": 2 }, "tag": "demand" }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "coach",
+      "choices": [
+        { "id": "back", "label": "Back the decision", "effects": {}, "trust": [{ "from": "coach", "to": "chair", "delta": 2 }], "tag": "back" },
+        {
+          "id": "written",
+          "label": "Note a written concern",
+          "effects": {},
+          "delayed": [
+            {
+              "after": 6,
+              "effects": {},
+              "trust": [{ "from": "coach", "to": "chair", "delta": -4 }],
+              "whenState": { "meter": "star_fitness", "atMost": 44 },
+              "note": "If Star Fitness is below 45 at S10."
+            },
+            {
+              "after": 6,
+              "effects": {},
+              "trust": [{ "from": "coach", "to": "chair", "delta": 1 }],
+              "whenState": { "meter": "star_fitness", "atLeast": 45 },
+              "note": "Otherwise the concern is noted without penalty."
+            }
+          ],
+          "tag": "dissent"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "coach",
+      "choices": [
+        { "id": "back", "label": "Back the decision", "effects": {}, "trust": [{ "from": "coach", "to": "chair", "delta": 2 }], "tag": "back" },
+        {
+          "id": "written",
+          "label": "Note a written concern",
+          "effects": {},
+          "delayed": [
+            {
+              "after": 6,
+              "effects": {},
+              "trust": [{ "from": "coach", "to": "chair", "delta": -4 }],
+              "whenState": { "meter": "star_fitness", "atMost": 44 },
+              "note": "If Star Fitness is below 45 at S10."
+            },
+            {
+              "after": 6,
+              "effects": {},
+              "trust": [{ "from": "coach", "to": "chair", "delta": 1 }],
+              "whenState": { "meter": "star_fitness", "atLeast": 45 },
+              "note": "Otherwise the concern is noted without penalty."
+            }
+          ],
+          "tag": "dissent"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "coach",
+      "choices": [
+        { "id": "back", "label": "Back the decision", "effects": {}, "trust": [{ "from": "coach", "to": "chair", "delta": 2 }], "tag": "back" },
+        {
+          "id": "written",
+          "label": "Note a written concern",
+          "effects": {},
+          "delayed": [
+            {
+              "after": 6,
+              "effects": {},
+              "trust": [{ "from": "coach", "to": "chair", "delta": -4 }],
+              "whenState": { "meter": "star_fitness", "atMost": 44 },
+              "note": "If Star Fitness is below 45 at S10."
+            },
+            {
+              "after": 6,
+              "effects": {},
+              "trust": [{ "from": "coach", "to": "chair", "delta": 1 }],
+              "whenState": { "meter": "star_fitness", "atLeast": 45 },
+              "note": "Otherwise the concern is noted without penalty."
+            }
+          ],
+          "tag": "dissent"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "coach",
+      "choices": [
+        { "id": "back", "label": "Back the decision", "effects": {}, "trust": [{ "from": "coach", "to": "chair", "delta": 2 }], "tag": "back" },
+        {
+          "id": "written",
+          "label": "Note a written concern",
+          "effects": {},
+          "delayed": [
+            {
+              "after": 6,
+              "effects": {},
+              "trust": [{ "from": "coach", "to": "chair", "delta": -4 }],
+              "whenState": { "meter": "star_fitness", "atMost": 44 },
+              "note": "If Star Fitness is below 45 at S10."
+            },
+            {
+              "after": 6,
+              "effects": {},
+              "trust": [{ "from": "coach", "to": "chair", "delta": 1 }],
+              "whenState": { "meter": "star_fitness", "atLeast": 45 },
+              "note": "Otherwise the concern is noted without penalty."
+            }
+          ],
+          "tag": "dissent"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "A": {
+      "low": "He plays all four on a sore knee and limps off in the last game.",
+      "mid": "Four good games, but he is stiff after the third.",
+      "high": "He carries the team and the stands roar."
+    },
+    "B": {
+      "low": "The rest helps, but he is still short of full pace.",
+      "mid": "Three starts and one rest; both players get minutes.",
+      "high": "Everyone plays, though fans ask why the Star sits."
+    },
+    "C": {
+      "low": "The rest saves the knee, but the Star feels cast aside.",
+      "mid": "The Young player shines while the Star watches two games from the dugout.",
+      "high": "A fit Star sits out and the crowd boos the team sheet."
+    },
+    "D": {
+      "low": "The Coach rests the Star and the Sponsor is furious.",
+      "mid": "The Coach manages his minutes and says so plainly.",
+      "high": "The Coach plays him in all four and nobody argues."
+    }
+  },
+  "facilitator": {
+    "watch": "Who asks the Coach and who buys intel before the sheet goes in.",
+    "debriefQuestions": ["What did you know about the Star's body, and how did you find out?"]
+  },
+  "openQuestions": [
+    "TODO: short reply sets for the Owner and GM."
+  ]
+}

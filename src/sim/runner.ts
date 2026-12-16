@@ -16,7 +16,7 @@ import { requestTopUp } from "../engine/auction";
 import { appendEvents, type NewEngineEvent } from "../engine/events";
 import { buyScenarioIntel } from "../engine/intel";
 import { advancePhase, advanceSituation, closePhase } from "../engine/phase";
-import { resolveCardOption, resolveCardReply } from "../engine/resolve";
+import { resolveCardOption, resolveCardReply, replyChoiceAvailable } from "../engine/resolve";
 import { createRng } from "../engine/rng";
 import {
   firstSituationOfPhase,
@@ -51,6 +51,7 @@ export type SimAction =
       optionId: string;
       addonIds: string[];
       targetRoleId?: RoleId;
+      delegateChoiceId?: string;
     }
   | {
       type: "reply";
@@ -132,6 +133,7 @@ export function applyAction(
       action.addonIds,
       context,
       action.targetRoleId,
+      action.delegateChoiceId,
     );
     return { state: result.state, events: result.events };
   }
@@ -356,20 +358,34 @@ export function simulateGame(options: SimulateOptions): SimulateResult {
       const targetRoleId = chosen
         ? bot.chooseTarget(state, chosen, rng)
         : undefined;
+      const delegateChoiceId = chosen
+        ? bot.chooseDelegate(state, chosen, rng)
+        : undefined;
       perform({
         type: "select_option",
         cardId: card.id,
         optionId,
         addonIds: [],
         ...(targetRoleId ? { targetRoleId } : {}),
+        ...(delegateChoiceId ? { delegateChoiceId } : {}),
       });
 
-      for (const reply of (card.replies ?? []).filter(
+      const replyCard = cardForState(context.deck, state);
+      for (const reply of (replyCard.replies ?? []).filter(
         (candidate) => candidate.toOption === optionId,
       )) {
+        if (reply.requiresFlag) {
+          const value = state.flags[reply.requiresFlag.flag];
+          const expected = reply.requiresFlag.equals ?? true;
+          if (value !== expected) continue;
+        }
+        const available = reply.choices.filter((choice) =>
+          replyChoiceAvailable(choice, state, state.chair),
+        );
+        if (available.length === 0) continue;
         const choiceId = bot.chooseReply(
           state,
-          card,
+          replyCard,
           optionId,
           reply.role,
           rng,

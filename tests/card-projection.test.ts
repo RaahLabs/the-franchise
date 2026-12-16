@@ -119,6 +119,32 @@ test("after the call, the viewer sees their reply choices and then the answer is
   assert.equal(after.reply, null);
 });
 
+test("a participant never sees a reply or choice whose flag gate is closed", () => {
+  const card = cardWithHiddenDetails();
+  card.replies![0]!.requiresFlag = { flag: "captain", equals: "young" };
+  card.replies![0]!.choices.push({
+    id: "R2",
+    label: "Only when injured",
+    effects: {},
+    requiresFlag: { flag: "injured", equals: "star" },
+  });
+  const resolved = resolveCardOption(state, card, "A", [], context);
+
+  const closed = projectCard(resolved.state, card, "star");
+  assert.equal(closed.kind, "participant");
+  if (closed.kind !== "participant") return;
+  assert.equal(closed.reply, null);
+
+  const openState = {
+    ...resolved.state,
+    flags: { ...resolved.state.flags, captain: "young" },
+  };
+  const open = projectCard(openState, card, "star");
+  assert.equal(open.kind, "participant");
+  if (open.kind !== "participant") return;
+  assert.deepEqual(open.reply, { choices: [{ id: "R1", label: "Back it" }] });
+});
+
 test("the coach does not see the star's insert or reply choices", () => {
   const card = cardWithHiddenDetails();
   const resolved = resolveCardOption(state, card, "A", [], context);

@@ -173,7 +173,7 @@ export function consultRole(
   if (card.id !== state.situation) {
     throw new Error(`Card ${card.id} is not the current situation`);
   }
-  const menu = card.stanceMenu ?? [];
+  const menu = card.consultMenus?.[target] ?? card.stanceMenu ?? [];
   if (menu.length === 0) {
     throw new Error(`Card ${card.id} has no stance menu to consult`);
   }

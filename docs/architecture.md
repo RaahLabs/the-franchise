@@ -65,7 +65,7 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `events.ts` — append-only event helpers.
 - `replay.ts` — state and log hashes.
 
-Still to add: S4–S18 authored content, the browser PPTX/PDF renderers and facilitator review, the findings library text, the facilitator guide, and the session/server layer.
+Still to add: the browser PPTX/PDF renderers and facilitator review, the findings-library text, the twist-menu data, the facilitator console and the session/server layer. All 18 cards and Content Pack 1 are encoded.
 
 ### `src/session`
 
@@ -151,15 +151,15 @@ The client never receives the full state "to be safe". Reports are generated fro
 - An integration slice covering intel, whisper, poll, S1→S2→S3 with a delayed landing, card resolution, phase close and phase advance, replayed to identical state and event hashes.
 - Bot tests: deck completeness, strategy choices, a full 18-situation run for each strategy, action-script replay and reply handling.
 - Balance tests: path counts, min/max/mean aggregation, a verified multi-strategy sweep over consecutive seeds, and rejected sweep settings.
-- Next: per-card reducer tests once content exists, balance runs across a real deck, snapshot tests for report generation.
+- Next: snapshot tests for report generation, then the browser renderers once the wireframes are approved.
 - `npm run check` is the local gate.
 
 ## 9. Next slices
 
-1. Finish the remaining Q1–Q8 details, L9 and L10; record decisions.
-2. Encode S1–S3 and S8 as `status: "draft"` cards; run the linter and fix content contradictions.
-3. Run the bot simulator across the real deck and tune placeholder numbers; check no strategy tops all four corners.
-4. Build the unified action reducer and per-situation turn order (L3).
-5. Add the lifeline reward flow (Q8), then the idea slot and bandwidth dial if approved.
-6. Score the knockout exits, wire the bracket into phase close and finish the trophy mapping (Q7).
-7. Review the wireframes, then build M1 (participant app + facilitator console) on the free stack.
+1. Resolve the remaining product-owner approvals listed in v0.11 section E and `docs/status.md`.
+2. Encode the facilitator twist menu T1–T8 as data and add the console controls.
+3. Add snapshot tests for the report contract and deck data.
+4. Review the wireframes, then build M1 (participant app + facilitator console) on the free stack.
+5. Build the PPTX/PDF renderers, findings library and individual-report prompts.
+6. Write the L8 poll baseline and settle the L10 Profit Index definition.
+7. Run the v0.12 pilot stages and record the validation evidence.

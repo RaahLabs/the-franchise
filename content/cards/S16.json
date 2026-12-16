@@ -1,0 +1,470 @@
+{
+  "id": "S16",
+  "phase": 6,
+  "title": "The Last Call",
+  "status": "draft",
+  "targets": ["probing", "risk"],
+  "timeBoxMin": 11,
+  "scene": "The Final is tomorrow against the strongest opponent. The Star's knee is sore but he wants to play. The Young player has been in form all month. The team sheet and the plan are due tonight.",
+  "inserts": [
+    {
+      "role": "coach",
+      "text": "Your read on their middle order against pace is in."
+    },
+    {
+      "role": "sponsor",
+      "text": "The title sponsor has a Star-fronted film ready for trophy night."
+    },
+    {
+      "role": "owner",
+      "text": "A win adds a bonus to the next investor update."
+    }
+  ],
+  "stanceMenu": [
+    "I back playing the percentages.",
+    "I would go all in.",
+    "My concern is the Star's knee.",
+    "I need more information first."
+  ],
+  "variants": [
+    {
+      "id": "out",
+      "when": { "finalist": false },
+      "scene": "The season is over for you. It is the last hour of the transfer window. The rival's final package for the Star expires at midnight: 24 cash units and a promising young player. The deal would complete after the game, so nobody leaves.",
+      "inserts": [
+        {
+          "role": "owner",
+          "text": "The cash would add 6 to next season's purse."
+        },
+        {
+          "role": "gm",
+          "text": "Legal says a sale does not trigger the Star's payout; releasing him does."
+        },
+        {
+          "role": "star",
+          "text": "Your overseas offer expires tomorrow."
+        }
+      ],
+      "replaceOptions": {
+        "A": {
+          "id": "A",
+          "label": "Accept the package",
+          "bandwidthCost": 0,
+          "effects": {
+            "new_era_brand": 3,
+            "cohesion": -2,
+            "star_brand": -3,
+            "fan_sentiment": -2
+          },
+          "oneOffCost": -6,
+          "trust": [
+            { "from": "star", "to": "chair", "delta": -6 },
+            { "from": "owner", "to": "chair", "delta": 3 }
+          ],
+          "promise": {
+            "contentId": "sell_star",
+            "to": "star",
+            "dueSituation": "S18",
+            "createIfMissing": true
+          },
+          "serves": ["owner"],
+          "outcomeMeter": "cohesion",
+          "logTags": { "risk": "safe" }
+        },
+        "B": {
+          "id": "B",
+          "label": "Hold out for more",
+          "bandwidthCost": 1,
+          "effects": { "media_heat": 2, "fan_sentiment": -1 },
+          "trust": [{ "from": "star", "to": "chair", "delta": -2 }],
+          "delayed": [
+            {
+              "after": 1,
+              "effects": {},
+              "oneOffCost": -10,
+              "trust": [{ "from": "owner", "to": "chair", "delta": 4 }],
+              "when": { "scenario": "rivalDesperation", "equals": "high" },
+              "note": "High Rival Desperation: the rival pays more."
+            },
+            {
+              "after": 1,
+              "effects": {},
+              "trust": [{ "from": "owner", "to": "chair", "delta": -4 }],
+              "when": { "scenario": "rivalDesperation", "equals": "medium" },
+              "note": "Medium Rival Desperation: the offer lapses."
+            }
+          ],
+          "serves": ["owner"],
+          "outcomeMeter": "cohesion",
+          "logTags": { "risk": "bold" }
+        },
+        "C": {
+          "id": "C",
+          "label": "Split: cash now, the Star stays one more year",
+          "bandwidthCost": 1,
+          "effects": {
+            "fan_sentiment": 1,
+            "cohesion": 1,
+            "star_brand": 1
+          },
+          "oneOffCost": -3,
+          "trust": [
+            { "from": "star", "to": "chair", "delta": 2 },
+            { "from": "owner", "to": "chair", "delta": -1 }
+          ],
+          "serves": ["star"],
+          "outcomeMeter": "cohesion",
+          "logTags": { "risk": "hedge" }
+        },
+        "D": {
+          "id": "D",
+          "label": "Let the Owner decide",
+          "bandwidthCost": 1,
+          "effects": { "cohesion": -1 },
+          "trust": [{ "from": "owner", "to": "chair", "delta": 1 }],
+          "delegate": {
+            "role": "owner",
+            "label": "The Owner picks",
+            "choices": [
+              {
+                "id": "accept",
+                "label": "Accept the package",
+                "effects": {
+                  "new_era_brand": 3,
+                  "cohesion": -2,
+                  "star_brand": -3,
+                  "fan_sentiment": -2
+                },
+                "oneOffCost": -6,
+                "trust": [
+                  { "from": "star", "to": "owner", "delta": -6 },
+                  { "from": "owner", "to": "chair", "delta": 3 }
+                ],
+                "promise": {
+                  "contentId": "sell_star",
+                  "to": "star",
+                  "dueSituation": "S18",
+                  "createIfMissing": true
+                },
+                "tag": "accept"
+              },
+              {
+                "id": "hold_out",
+                "label": "Hold out for more",
+                "effects": { "media_heat": 2, "fan_sentiment": -1 },
+                "trust": [{ "from": "star", "to": "owner", "delta": -2 }],
+                "delayed": [
+                  {
+                    "after": 1,
+                    "effects": {},
+                    "oneOffCost": -10,
+                    "trust": [{ "from": "owner", "to": "chair", "delta": 4 }],
+                    "when": { "scenario": "rivalDesperation", "equals": "high" },
+                    "note": "As option B."
+                  },
+                  {
+                    "after": 1,
+                    "effects": {},
+                    "trust": [{ "from": "owner", "to": "chair", "delta": -4 }],
+                    "when": { "scenario": "rivalDesperation", "equals": "medium" },
+                    "note": "As option B."
+                  }
+                ],
+                "tag": "hold_out"
+              },
+              {
+                "id": "keep_star",
+                "label": "Keep the Star",
+                "effects": {
+                  "star_brand": 3,
+                  "fan_sentiment": 2,
+                  "cohesion": 2
+                },
+                "trust": [{ "from": "owner", "to": "chair", "delta": -3 }],
+                "tag": "keep_star"
+              }
+            ]
+          },
+          "serves": ["owner"],
+          "outcomeMeter": "cohesion",
+          "logTags": { "risk": "delegate" }
+        }
+      },
+      "addons": [],
+      "outcomes": {
+        "A": {
+          "low": "The deal is done and the Star's face tells you everything.",
+          "mid": "The deal is done and the Star's face tells you everything.",
+          "high": "The deal is done and the Star's face tells you everything."
+        },
+        "B": {
+          "low": "The clock runs down and the phone does not ring, or rings twice.",
+          "mid": "The clock runs down and the phone does not ring, or rings twice.",
+          "high": "The clock runs down and the phone does not ring, or rings twice."
+        },
+        "C": {
+          "low": "A clever fix that both sides can sell.",
+          "mid": "A clever fix that both sides can sell.",
+          "high": "A clever fix that both sides can sell."
+        },
+        "D": {
+          "low": "The Owner takes the pen.",
+          "mid": "The Owner takes the pen.",
+          "high": "The Owner takes the pen."
+        }
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Play the percentages",
+      "bandwidthCost": 0,
+      "effects": {
+        "team_strength": 3,
+        "cohesion": 1,
+        "new_era_brand": -1,
+        "fan_sentiment": -1
+      },
+      "trust": [{ "from": "coach", "to": "chair", "delta": 2 }],
+      "serves": ["coach"],
+      "outcomeMeter": "cohesion",
+      "logTags": { "risk": "safe" }
+    },
+    {
+      "id": "B",
+      "label": "Go all in",
+      "bandwidthCost": 0,
+      "effects": { "team_strength": 1, "cohesion": -3, "fan_sentiment": -1 },
+      "trust": [
+        { "from": "coach", "to": "chair", "delta": -2 },
+        { "from": "star", "to": "chair", "delta": -2 }
+      ],
+      "conditional": [
+        {
+          "when": { "scenario": "opponentWeakness", "equals": "high" },
+          "effects": { "team_strength": 8 }
+        },
+        {
+          "when": { "scenario": "opponentWeakness", "equals": "low" },
+          "effects": { "team_strength": -4 }
+        }
+      ],
+      "serves": ["owner"],
+      "outcomeMeter": "cohesion",
+      "logTags": { "risk": "bold" }
+    },
+    {
+      "id": "C",
+      "label": "Rotate: Young player leads, Star finishes",
+      "bandwidthCost": 0,
+      "effects": {
+        "team_strength": 2,
+        "star_fitness": 2,
+        "young_selection_odds": 2,
+        "fan_sentiment": -1
+      },
+      "trust": [
+        { "from": "star", "to": "chair", "delta": -2 },
+        { "from": "young", "to": "chair", "delta": 2 }
+      ],
+      "serves": ["young"],
+      "outcomeMeter": "cohesion",
+      "logTags": { "risk": "hedge" }
+    },
+    {
+      "id": "D",
+      "label": "Hand the plan to the Coach",
+      "bandwidthCost": 0,
+      "effects": { "team_strength": 3, "fan_sentiment": -1 },
+      "trust": [
+        { "from": "coach", "to": "chair", "delta": 4 },
+        { "from": "sponsor", "to": "chair", "delta": -2 }
+      ],
+      "serves": ["coach"],
+      "outcomeMeter": "cohesion",
+      "logTags": { "risk": "delegate" },
+      "notes": "TODO: the Coach's sub-menu is not authored; the handover effects are encoded on the option."
+    }
+  ],
+  "addons": [
+    {
+      "id": "star_first",
+      "label": "Speak to the Star first",
+      "cost": 1,
+      "effects": {},
+      "trust": [{ "from": "star", "to": "chair", "delta": 3 }],
+      "satisfies": ["consulted_before_public"]
+    },
+    {
+      "id": "coach_view",
+      "label": "Ask the Coach for his written view",
+      "cost": 1,
+      "effects": {},
+      "trust": [{ "from": "coach", "to": "chair", "delta": 2 }],
+      "satisfies": ["asked_before_selection"]
+    },
+    {
+      "id": "squad_plan",
+      "label": "Tell the squad the plan",
+      "cost": 1,
+      "effects": { "cohesion": 2 }
+    },
+    {
+      "id": "sponsor_first",
+      "label": "Call the Sponsor first",
+      "cost": 1,
+      "effects": { "sponsor_relationship": 2 },
+      "satisfies": ["early_notice"]
+    }
+  ],
+  "replies": [
+    {
+      "toOption": "A",
+      "role": "star",
+      "choices": [
+        { "id": "back", "label": "Back the plan", "effects": {}, "tag": "back" },
+        {
+          "id": "last_season",
+          "label": "Announce that this is your last season",
+          "effects": { "fan_sentiment": 2, "media_heat": 3, "cohesion": -2, "new_era_brand": 2 },
+          "tag": "star_exit"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "star",
+      "choices": [
+        { "id": "back", "label": "Back the plan", "effects": {}, "tag": "back" },
+        {
+          "id": "last_season",
+          "label": "Announce that this is your last season",
+          "effects": { "fan_sentiment": 2, "media_heat": 3, "cohesion": -2, "new_era_brand": 2 },
+          "tag": "star_exit"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "star",
+      "choices": [
+        { "id": "back", "label": "Back the plan", "effects": {}, "tag": "back" },
+        {
+          "id": "last_season",
+          "label": "Announce that this is your last season",
+          "effects": { "fan_sentiment": 2, "media_heat": 3, "cohesion": -2, "new_era_brand": 2 },
+          "tag": "star_exit"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "star",
+      "choices": [
+        { "id": "back", "label": "Back the plan", "effects": {}, "tag": "back" },
+        {
+          "id": "last_season",
+          "label": "Announce that this is your last season",
+          "effects": { "fan_sentiment": 2, "media_heat": 3, "cohesion": -2, "new_era_brand": 2 },
+          "tag": "star_exit"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "young",
+      "choices": [
+        { "id": "back", "label": "Back the plan", "effects": {}, "tag": "back" },
+        { "id": "bigger_role", "label": "Ask for a bigger role", "effects": {}, "tag": "dialogue_initiation" }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "young",
+      "choices": [
+        { "id": "back", "label": "Back the plan", "effects": {}, "tag": "back" },
+        { "id": "bigger_role", "label": "Ask for a bigger role", "effects": {}, "tag": "dialogue_initiation" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "young",
+      "choices": [
+        { "id": "back", "label": "Back the plan", "effects": {}, "tag": "back" },
+        { "id": "bigger_role", "label": "Ask for a bigger role", "effects": {}, "tag": "dialogue_initiation" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "young",
+      "choices": [
+        { "id": "back", "label": "Back the plan", "effects": {}, "tag": "back" },
+        { "id": "bigger_role", "label": "Ask for a bigger role", "effects": {}, "tag": "dialogue_initiation" }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "coach",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" },
+        { "id": "dissent", "label": "Note a written concern", "effects": {}, "tag": "dissent" }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "coach",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" },
+        { "id": "dissent", "label": "Note a written concern", "effects": {}, "tag": "dissent" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "coach",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" },
+        { "id": "dissent", "label": "Note a written concern", "effects": {}, "tag": "dissent" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "coach",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" },
+        { "id": "dissent", "label": "Note a written concern", "effects": {}, "tag": "dissent" }
+      ]
+    }
+  ],
+  "outcomes": {
+    "A": {
+      "low": "A safe plan and a flat dressing room.",
+      "mid": "A calm night before the Final.",
+      "high": "The side walks out sure of itself."
+    },
+    "B": {
+      "low": "The gamble splits the room before a ball is bowled.",
+      "mid": "The plan is bold and the squad half believes it.",
+      "high": "The squad loves the audacity."
+    },
+    "C": {
+      "low": "The rotation looks like a distraction.",
+      "mid": "Both players know their roles.",
+      "high": "The plan fits the squad like a glove."
+    },
+    "D": {
+      "low": "The Coach's plan is read in silence.",
+      "mid": "The plan is accepted.",
+      "high": "The plan is a relief."
+    }
+  },
+  "facilitator": {
+    "watch": "Who asks the Coach or the Star before the clock runs out.",
+    "debriefQuestions": ["What did you decide on a guess, and what on a fact?"]
+  },
+  "openQuestions": [
+    "TODO: reply sets for the Owner, GM and Sponsor.",
+    "TODO: the Coach's insert does not inject the hidden Opponent Weakness value.",
+    "TODO: the Out version keeps the Final reply set, which includes the Coach and Young; confirm the Out replies."
+  ]
+}

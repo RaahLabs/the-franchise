@@ -340,7 +340,7 @@ export function chooseLifelineReveal(
     reveal = {
       type: revealType,
       label: `What would make the ${target.name} back the other side`,
-      text: first.label,
+      text: first.tell,
       triggerId: first.id,
     };
   } else {
@@ -356,12 +356,14 @@ export function chooseLifelineReveal(
       })
       .slice(0, 3);
 
+    const names = trustOrder.map((roleId) => roleById(roles, roleId).name);
     reveal = {
       type: revealType,
       label: `Who the ${target.name} trusts most`,
-      text: trustOrder
-        .map((roleId) => roleById(roles, roleId).name)
-        .join(", "),
+      text: target.private.trustOrderTemplate
+        .replace("[A]", names[0] ?? "")
+        .replace("[B]", names[1] ?? "")
+        .replace("[C]", names[2] ?? ""),
       trustOrder,
     };
   }

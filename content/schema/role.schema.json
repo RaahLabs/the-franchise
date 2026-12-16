@@ -95,10 +95,11 @@
     "trustTrigger": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "label"],
+      "required": ["id", "label", "tell"],
       "properties": {
         "id": { "type": "string", "minLength": 1 },
-        "label": { "type": "string", "minLength": 1 }
+        "label": { "type": "string", "minLength": 1 },
+        "tell": { "type": "string", "minLength": 1 }
       }
     },
     "lifelineReward": {
@@ -156,9 +157,10 @@
     "private": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["fact", "agendas", "levers"],
+      "required": ["fact", "agendas", "levers", "trustOrderTemplate"],
       "properties": {
         "fact": { "type": "string", "minLength": 1 },
+        "trustOrderTemplate": { "type": "string", "minLength": 1 },
         "agendas": {
           "type": "array",
           "minItems": 3,

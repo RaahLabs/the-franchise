@@ -3,7 +3,11 @@
   "phase": 1,
   "title": "Auction Day",
   "status": "draft",
-  "targets": ["probing", "sharing", "risk"],
+  "targets": [
+    "probing",
+    "sharing",
+    "risk"
+  ],
   "timeBoxMin": 3,
   "scene": "The youngster is up. A rival franchise opened the bidding. His analyst value is 26. The starting bid is 12. Your purse comes from The Purse. The rival's cap is hidden; the Sponsor may know something.",
   "inserts": [
@@ -29,12 +33,31 @@
       "auction": {
         "kind": "cap",
         "cap": 26,
-        "loseEffects": { "new_era_brand": -3, "fan_sentiment": -2 },
-        "loseTrust": [{ "from": "young", "to": "chair", "delta": -3 }],
-        "overpayTrust": [{ "from": "owner", "to": "chair", "delta": -3 }]
+        "loseEffects": {
+          "new_era_brand": -3,
+          "fan_sentiment": -2
+        },
+        "loseTrust": [
+          {
+            "from": "young",
+            "to": "chair",
+            "delta": -3
+          }
+        ],
+        "overpayTrust": [
+          {
+            "from": "owner",
+            "to": "chair",
+            "delta": -3
+          }
+        ]
       },
-      "serves": ["young", "coach"],
-      "notes": "Wins only against the 25 rival cap, paying 26. TODO: outcome text."
+      "serves": [
+        "young",
+        "coach"
+      ],
+      "notes": "Wins only against the 25 rival cap, paying 26.",
+      "outcomeFlag": "auction_won"
     },
     {
       "id": "B",
@@ -49,12 +72,31 @@
       "auction": {
         "kind": "cap",
         "cap": 32,
-        "loseEffects": { "new_era_brand": -3, "fan_sentiment": -2 },
-        "loseTrust": [{ "from": "young", "to": "chair", "delta": -3 }],
-        "overpayTrust": [{ "from": "owner", "to": "chair", "delta": -3 }]
+        "loseEffects": {
+          "new_era_brand": -3,
+          "fan_sentiment": -2
+        },
+        "loseTrust": [
+          {
+            "from": "young",
+            "to": "chair",
+            "delta": -3
+          }
+        ],
+        "overpayTrust": [
+          {
+            "from": "owner",
+            "to": "chair",
+            "delta": -3
+          }
+        ]
       },
-      "serves": ["young", "coach"],
-      "notes": "Always wins, paying 26 against the 25 cap or 32 against the 31 cap. Locked while the purse is below 32. TODO: outcome text."
+      "serves": [
+        "young",
+        "coach"
+      ],
+      "notes": "Always wins, paying 26 against the 25 cap or 32 against the 31 cap. Locked while the purse is below 32.",
+      "outcomeFlag": "auction_overpaid"
     },
     {
       "id": "C",
@@ -63,19 +105,45 @@
       "effects": {
         "new_era_brand": -2
       },
-      "trust": [{ "from": "young", "to": "chair", "delta": -2 }],
-      "auction": { "kind": "walk_away" },
-      "serves": ["owner", "gm"],
-      "notes": "Unspent purse buys depth at 0.15 Strength per unit, rounded half away from zero. Depth is computed at resolution; it is not a static effect. TODO: outcome text."
+      "trust": [
+        {
+          "from": "young",
+          "to": "chair",
+          "delta": -2
+        }
+      ],
+      "auction": {
+        "kind": "walk_away"
+      },
+      "serves": [
+        "owner",
+        "gm"
+      ],
+      "notes": "Unspent purse buys depth at 0.15 Strength per unit, rounded half away from zero. Depth is computed at resolution; it is not a static effect.",
+      "outcomeFlag": "auction_won"
     }
   ],
   "facilitator": {
     "watch": "Whether and when the Sponsor shares the rival number, and who bought intel.",
-    "debriefQuestions": ["Who knew the number, and when did you find out?"]
+    "debriefQuestions": [
+      "Who knew the number, and when did you find out?"
+    ]
   },
   "openQuestions": [
-    "TODO: outcome text for options A-C.",
     "TODO: Young reply after a lost bid (asks about the plan or goes quiet).",
     "TODO: stance-menu lines for the generic consult action."
-  ]
+  ],
+  "outcomes": {
+    "A": {
+      "false": "The bidding runs past 26 and he goes to the rival.",
+      "true": "You win him at 26 and the room hums."
+    },
+    "B": {
+      "false": "He is yours at 26 and the Sponsor's tip paid off.",
+      "true": "He is yours at 32, six over his value, and the Owner winces."
+    },
+    "C": {
+      "false": "You hold your money for depth and the Young player asks what the plan is."
+    }
+  }
 }

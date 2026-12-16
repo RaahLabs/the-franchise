@@ -5,6 +5,7 @@ import type {
   GameState,
   RoleId,
 } from "../engine/types";
+import { replyChoiceAvailable } from "../engine/resolve";
 import type { Rng } from "../engine/rng";
 
 export const BOT_STRATEGIES = [
@@ -74,6 +75,12 @@ export interface Bot {
     option: CardOption,
     rng: Rng,
   ): RoleId | undefined;
+  /** Picks an item from an option's delegated sub-menu, if it has one. */
+  chooseDelegate(
+    state: GameState,
+    option: CardOption,
+    rng: Rng,
+  ): string | undefined;
   chooseReply(
     state: GameState,
     card: Card,
@@ -126,6 +133,15 @@ export function createBot(strategy: BotStrategyId): Bot {
       }
       return candidates[rng.int(candidates.length)]!;
     },
+    chooseDelegate(_state, option, rng) {
+      if (!option.delegate) return undefined;
+      return chooseId(
+        option.delegate.choices,
+        strategy,
+        (choice) => scoreForStrategy(choice, strategy as never),
+        rng,
+      );
+    },
     chooseReply(_state, card, optionId, role, rng) {
       const reply = (card.replies ?? []).find(
         (candidate) => candidate.toOption === optionId && candidate.role === role,
@@ -133,8 +149,11 @@ export function createBot(strategy: BotStrategyId): Bot {
       if (!reply) {
         throw new Error(`Card ${card.id} has no ${role} reply to ${optionId}`);
       }
+      const choices = reply.choices.filter((choice) =>
+        replyChoiceAvailable(choice, _state, _state.chair),
+      );
       return chooseId(
-        reply.choices,
+        choices,
         strategy,
         (choice) => scoreForStrategy(choice, strategy as never),
         rng,

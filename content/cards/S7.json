@@ -1,0 +1,399 @@
+{
+  "id": "S7",
+  "phase": 3,
+  "title": "The Leak",
+  "status": "draft",
+  "targets": ["confrontation", "quality_vs_quantity"],
+  "timeBoxMin": 11,
+  "scene": "Screenshots from the dressing-room group chat reached a news site. They show players mocking the captain's tactics and one line saying the Star should retire. The story runs in the morning. A second batch of screenshots is promised if nobody comments.",
+  "inserts": [
+    {
+      "role": "star",
+      "text": "Your name is in the chat; one line says you should retire."
+    },
+    {
+      "role": "young",
+      "text": "You were in the chat but muted it three weeks ago."
+    },
+    {
+      "role": "gm",
+      "text": "The news site says the second batch comes in 24 hours if nobody comments."
+    }
+  ],
+  "stanceMenu": [
+    "I back a team meeting.",
+    "I would find the source.",
+    "My concern is what the press prints next.",
+    "I need more information first."
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Team meeting, no names",
+      "bandwidthCost": 1,
+      "route": "group_direct",
+      "effects": { "cohesion": 3, "fan_sentiment": -1, "media_heat": 1 },
+      "trust": [
+        { "from": "star", "to": "chair", "delta": 1 },
+        { "from": "young", "to": "chair", "delta": 1 },
+        { "from": "owner", "to": "chair", "delta": -1 }
+      ],
+      "delayed": [
+        {
+          "after": 2,
+          "effects": { "cohesion": 2 },
+          "whenState": { "meter": "cohesion", "atLeast": 35 },
+          "note": "If Cohesion is 35 or more then."
+        },
+        {
+          "after": 2,
+          "effects": { "cohesion": -3 },
+          "whenState": { "meter": "cohesion", "atMost": 34 },
+          "note": "Otherwise the meeting curdles."
+        }
+      ],
+      "serves": ["coach"],
+      "outcomeMeter": "cohesion",
+      "logTags": { "quality": "breadth" }
+    },
+    {
+      "id": "B",
+      "label": "Find the source",
+      "bandwidthCost": 2,
+      "route": "direct_private",
+      "effects": { "cohesion": -2 },
+      "conditional": [
+        {
+          "when": { "scenario": "leakSource", "equals": "star_camp" },
+          "effects": {},
+          "trust": [{ "from": "star", "to": "chair", "delta": -3 }]
+        },
+        {
+          "when": { "scenario": "leakSource", "equals": "young_camp" },
+          "effects": {},
+          "trust": [{ "from": "young", "to": "chair", "delta": -3 }]
+        },
+        {
+          "when": { "scenario": "leakSource", "equals": "staff" },
+          "effects": {},
+          "trust": [
+            { "from": "star", "to": "chair", "delta": -1 },
+            { "from": "young", "to": "chair", "delta": -1 }
+          ]
+        }
+      ],
+      "delayed": [
+        {
+          "after": 1,
+          "effects": { "cohesion": 4, "fan_sentiment": 1 },
+          "note": "The source is handled privately."
+        },
+        {
+          "after": 1,
+          "effects": { "media_heat": -3 },
+          "when": { "scenario": "leakSource", "equals": "staff" },
+          "note": "Staff source: the story is shut down."
+        }
+      ],
+      "setFlags": { "leak_source_revealed": true },
+      "serves": ["none"],
+      "outcomeMeter": "cohesion",
+      "logTags": { "quality": "depth" }
+    },
+    {
+      "id": "C",
+      "label": "Public condemnation",
+      "bandwidthCost": 0,
+      "route": "public",
+      "effects": { "media_heat": 5, "cohesion": -5, "fan_sentiment": 1 },
+      "trust": [
+        { "from": "owner", "to": "chair", "delta": 2 },
+        { "from": "star", "to": "chair", "delta": -2 },
+        { "from": "young", "to": "chair", "delta": -2 },
+        { "from": "sponsor", "to": "chair", "delta": -2 }
+      ],
+      "serves": ["owner"],
+      "outcomeMeter": "cohesion",
+      "logTags": { "quality": "breadth" }
+    },
+    {
+      "id": "D",
+      "label": "Say nothing, tighten the chat rules quietly",
+      "bandwidthCost": 0,
+      "route": "avoid",
+      "effects": {
+        "team_strength": 1,
+        "media_heat": 4,
+        "cohesion": -3,
+        "fan_sentiment": -1
+      },
+      "trust": [
+        { "from": "coach", "to": "chair", "delta": 2 },
+        { "from": "owner", "to": "chair", "delta": -2 }
+      ],
+      "serves": ["coach"],
+      "outcomeMeter": "cohesion",
+      "logTags": { "quality": "none" }
+    }
+  ],
+  "addons": [
+    {
+      "id": "sponsor_first",
+      "label": "Tell the Sponsor first",
+      "cost": 1,
+      "effects": { "sponsor_relationship": 2 },
+      "trust": [{ "from": "sponsor", "to": "chair", "delta": 2 }],
+      "satisfies": ["early_notice"]
+    },
+    {
+      "id": "star_first",
+      "label": "Speak to the Star first",
+      "cost": 1,
+      "effects": {},
+      "trust": [{ "from": "star", "to": "chair", "delta": 3 }],
+      "satisfies": ["consulted_before_public"]
+    },
+    {
+      "id": "young_first",
+      "label": "Speak to the Young player first",
+      "cost": 1,
+      "effects": {},
+      "trust": [{ "from": "young", "to": "chair", "delta": 2 }]
+    }
+  ],
+  "replies": [
+    {
+      "toOption": "A",
+      "role": "star",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        {
+          "id": "deny",
+          "label": "Deny involvement publicly",
+          "effects": { "media_heat": 2 },
+          "tag": "deny"
+        },
+        {
+          "id": "chat",
+          "label": "Ask to see the chat",
+          "effects": {},
+          "sampling": [
+            { "spectrum": "probing", "pole": "asks" },
+            { "spectrum": "dialogue", "pole": "initiates" }
+          ],
+          "tag": "dialogue_initiation"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "star",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        {
+          "id": "deny",
+          "label": "Deny involvement publicly",
+          "effects": { "media_heat": 2 },
+          "tag": "deny"
+        },
+        {
+          "id": "chat",
+          "label": "Ask to see the chat",
+          "effects": {},
+          "sampling": [
+            { "spectrum": "probing", "pole": "asks" },
+            { "spectrum": "dialogue", "pole": "initiates" }
+          ],
+          "tag": "dialogue_initiation"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "star",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "deny", "label": "Deny involvement publicly", "effects": { "media_heat": 2 }, "tag": "deny" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "star",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "deny", "label": "Deny involvement publicly", "effects": { "media_heat": 2 }, "tag": "deny" }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "young",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "help", "label": "Offer to help find the source", "effects": {}, "tag": "dialogue_initiation" },
+        { "id": "quiet", "label": "Go quiet", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "young",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "help", "label": "Offer to help find the source", "effects": {}, "tag": "dialogue_initiation" },
+        { "id": "quiet", "label": "Go quiet", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "young",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "help", "label": "Offer to help find the source", "effects": {}, "tag": "dialogue_initiation" },
+        { "id": "quiet", "label": "Go quiet", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "young",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "help", "label": "Offer to help find the source", "effects": {}, "tag": "dialogue_initiation" },
+        { "id": "quiet", "label": "Go quiet", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "coach",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" },
+        { "id": "training", "label": "Ask to keep it away from training", "effects": {}, "tag": "training" }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "coach",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" },
+        { "id": "training", "label": "Ask to keep it away from training", "effects": {}, "tag": "training" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "coach",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" },
+        { "id": "training", "label": "Ask to keep it away from training", "effects": {}, "tag": "training" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "coach",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" },
+        { "id": "training", "label": "Ask to keep it away from training", "effects": {}, "tag": "training" }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "owner",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" },
+        {
+          "id": "names",
+          "label": "Demand names",
+          "effects": {},
+          "trust": [{ "from": "owner", "to": "chair", "delta": -1 }],
+          "tag": "demand_names"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "owner",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" },
+        {
+          "id": "names",
+          "label": "Demand names",
+          "effects": {},
+          "trust": [{ "from": "owner", "to": "chair", "delta": -1 }],
+          "tag": "demand_names"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "owner",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" },
+        { "id": "names", "label": "Demand names", "effects": {}, "tag": "demand_names" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "owner",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" },
+        { "id": "names", "label": "Demand names", "effects": {}, "tag": "demand_names" }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "sponsor",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "statement", "label": "Demand a statement", "effects": { "media_heat": 2 }, "tag": "demand" }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "sponsor",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "statement", "label": "Demand a statement", "effects": { "media_heat": 2 }, "tag": "demand" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "sponsor",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "statement", "label": "Demand a statement", "effects": { "media_heat": 2 }, "tag": "demand" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "sponsor",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "statement", "label": "Demand a statement", "effects": { "media_heat": 2 }, "tag": "demand" }
+      ]
+    }
+  ],
+  "outcomes": {
+    "A": {
+      "low": "The room goes quiet and two players avoid eye contact.",
+      "mid": "A tense, honest talk; two players apologise.",
+      "high": "The squad laughs it off and the story dies."
+    },
+    "B": {
+      "low": "The source is found but the squad sees a witch hunt.",
+      "mid": "A short private conversation; the story fades.",
+      "high": "The source apologises and nobody else hears."
+    },
+    "C": {
+      "low": "The statement lands badly; the chat goes dark and so does trust.",
+      "mid": "Headlines call you tough while the dressing room feels watched.",
+      "high": "The statement reads as strong leadership."
+    },
+    "D": {
+      "low": "Silence looks like weakness and the second batch arrives.",
+      "mid": "The story drifts and the chat goes quiet.",
+      "high": "The squad respects the calm."
+    }
+  },
+  "facilitator": {
+    "watch": "Who offers to help and who stays quiet.",
+    "debriefQuestions": ["Whose side did you assume the leaker was on, and why?"]
+  },
+  "openQuestions": ["TODO: short reply set for the GM."]
+}

@@ -8,18 +8,16 @@ When an answer is agreed, record it in [`decisions.md`](decisions.md) and remove
 
 ## 1. Content still to write
 
-**S1–S3 and S8 mechanics are encoded. Prose and outcomes are not.**
+**All 18 cards, the 24 ideas and the 54 lifeline reveal items are encoded.**
 
-- S1–S3 and the S8 `test_only` fixture are `status: "draft"` with TODO markers for outcome prose and any facilitator text not yet written.
-- S1 option E has no final `logTags` value in the brief and no final `openQuestions` prose.
-- S3's Owner/Coach visible-backing replies and Young's `written_timeline` reply need final labels and outcome text.
-- S2's post-loss Young reply text and the S2/S3 outcome bands need a human pass.
-- S4–S18 are not written. The Phase 3–6 source packs are not in the repository, so authoring waits for the source files. Do **not** create placeholder S4–S7 cards. The S8 card stays `testOnly` and is excluded from production decks until it is replaced.
-- The Star's refusal is scheduled for S11/S16; those cards are not written yet.
-- The 24 idea texts/effects in Content Pack 1 §B are not yet in `content/ideas/menus.json`; the file currently carries TODO labels and empty effects.
-- Surface variants, Out/Bubble versions of S13–S16 and the startup skin are not written.
+The remaining prose gaps are small and marked with TODO in the card files:
+
+- S1 and S2 have no card-specific stance menu, so the generic consult action is unavailable there; S3 has a restate step but no authored stance menu. Do not invent lines without design review.
+- S2's post-loss Young reply is still a TODO.
+- S3's reply/sampling tags need a final pass; S1 option E still carries open design notes.
 - The findings library and individual-report reflection prompts need the Outputs Spec text; the report data contract is implemented, but no prompt prose is invented.
-- The facilitator guide (contract script, de-roling script, observation sheet) has a draft in [`facilitator-guide.md`](facilitator-guide.md), awaiting design-lead review.
+- The startup-skin versions and the participant pre-read handout are not written.
+- The facilitator guide is reconciled with v0.10 in [`facilitator-guide.md`](facilitator-guide.md); the twist menu still needs encoding as data.
 
 ## 2. L8. Poll baseline
 
@@ -40,7 +38,7 @@ The first wireframe draft is in [`wireframes.md`](wireframes.md), waiting for re
 - Production whisper storage: encryption, the real backend, tombstone behaviour after 30 days, and who may read deleted-content metadata.
 - Facilitator auth: hashed passphrase, six-character room code, one-time four-digit seat PIN, reconnect cookie, PIN reset and seat moves.
 - Reports: the participant spectrum dots and team aggregate are derived in `src/engine/report.ts`; the PPTX/PDF renderers, facilitator review screen and debrief unlock remain browser work.
-- Facilitator guide: draft contract script, de-roling script and observation sheet are in [`facilitator-guide.md`](facilitator-guide.md); review and pilot wording remain.
+- Facilitator guide: reconciled with v0.10 in [`facilitator-guide.md`](facilitator-guide.md); pilot wording and the twist data remain.
 - Agenda tilts follow D43 and are implemented in `src/engine/conflict.ts`; product-owner confirmation is still expected before content freeze.
 
 ## 6. Implementation note: pool of active trust triggers

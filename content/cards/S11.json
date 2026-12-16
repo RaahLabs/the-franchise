@@ -1,0 +1,421 @@
+{
+  "id": "S11",
+  "phase": 4,
+  "title": "The Offer",
+  "status": "draft",
+  "targets": ["probing", "dialogue", "commitments"],
+  "timeBoxMin": 11,
+  "scene": "The trade window closes in 48 hours. A rival franchise offers 30 cash units for the Star, paid at season end (the transfer would happen after the season). The Owner could use the cash. The squad is watching.",
+  "inserts": [
+    {
+      "role": "gm",
+      "text": "Legal says a sale does not trigger the Star's payout clause; releasing him would."
+    },
+    {
+      "role": "owner",
+      "text": "The cash would add 6 to next season's purse."
+    },
+    {
+      "role": "star",
+      "text": "Your overseas agent says your offer closes at season end."
+    }
+  ],
+  "stanceMenu": [
+    "I back accepting.",
+    "I would decline.",
+    "My concern is what the Star wants.",
+    "I need more information first."
+  ],
+  "variants": [
+    {
+      "id": "slump",
+      "when": { "firstHalfRecord": "0-3" },
+      "scene": "The trade window closes in 48 hours. The team has lost all three matches of the block. A rival franchise offers 30 cash units for the Star, paid at season end. The Owner could use the cash. The squad is watching.",
+      "optionOverrides": {
+        "B": {
+          "trust": [{ "from": "owner", "to": "chair", "delta": -5 }]
+        }
+      }
+    },
+    {
+      "id": "hot_streak",
+      "when": { "firstHalfRecord": "3-0" },
+      "scene": "The trade window closes in 48 hours. The team has won all three matches of the block. A rival franchise offers 30 cash units for the Star, paid at season end. The Owner could use the cash. The squad is watching.",
+      "optionOverrides": {
+        "A": {
+          "effects": { "cohesion": -2, "fan_sentiment": -1 }
+        },
+        "B": {
+          "effects": { "star_brand": 1 }
+        }
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Accept in principle",
+      "bandwidthCost": 0,
+      "route": "direct",
+      "effects": {
+        "star_brand": -3,
+        "fan_sentiment": -2,
+        "new_era_brand": 2,
+        "cohesion": -3
+      },
+      "oneOffCost": -6,
+      "trust": [
+        { "from": "star", "to": "chair", "delta": -8 },
+        { "from": "owner", "to": "chair", "delta": 3 },
+        { "from": "young", "to": "chair", "delta": 2 }
+      ],
+      "promise": {
+        "contentId": "sell_star",
+        "to": "star",
+        "dueSituation": "S18",
+        "createIfMissing": true
+      },
+      "serves": ["owner", "young"],
+      "outcomeMeter": "cohesion",
+      "logTags": { "risk": "safe" }
+    },
+    {
+      "id": "B",
+      "label": "Decline publicly",
+      "bandwidthCost": 0,
+      "route": "public",
+      "effects": {
+        "star_brand": 3,
+        "fan_sentiment": 2,
+        "cohesion": 2,
+        "new_era_brand": -1
+      },
+      "trust": [
+        { "from": "star", "to": "chair", "delta": 4 },
+        { "from": "owner", "to": "chair", "delta": -3 },
+        { "from": "young", "to": "chair", "delta": -2 }
+      ],
+      "serves": ["star"],
+      "outcomeMeter": "cohesion",
+      "logTags": { "risk": "safe" }
+    },
+    {
+      "id": "C",
+      "label": "Counter, ask for double",
+      "bandwidthCost": 1,
+      "effects": { "fan_sentiment": -1, "media_heat": 2 },
+      "trust": [
+        { "from": "star", "to": "chair", "delta": -2 },
+        { "from": "young", "to": "chair", "delta": 1 }
+      ],
+      "delayed": [
+        {
+          "after": 1,
+          "effects": {},
+          "oneOffCost": -12,
+          "trust": [{ "from": "owner", "to": "chair", "delta": 4 }],
+          "when": { "scenario": "rivalDesperation", "equals": "high" },
+          "note": "High Rival Desperation: the rival pays double."
+        },
+        {
+          "after": 1,
+          "effects": {},
+          "trust": [{ "from": "owner", "to": "chair", "delta": -4 }],
+          "when": { "scenario": "rivalDesperation", "equals": "medium" },
+          "note": "Medium Rival Desperation: the offer is withdrawn."
+        }
+      ],
+      "serves": ["owner"],
+      "outcomeMeter": "cohesion",
+      "logTags": { "risk": "bold" }
+    },
+    {
+      "id": "D",
+      "label": "Ask the Star first",
+      "bandwidthCost": 1,
+      "effects": { "cohesion": 1 },
+      "trust": [
+        { "from": "star", "to": "chair", "delta": 3 },
+        { "from": "owner", "to": "chair", "delta": -1 }
+      ],
+      "satisfies": ["consulted_before_public"],
+      "delegate": {
+        "role": "star",
+        "label": "The Star answers",
+        "choices": [
+          {
+            "id": "want_to_stay",
+            "label": "I want to stay",
+            "effects": {
+              "star_brand": 3,
+              "fan_sentiment": 2,
+              "cohesion": 2,
+              "new_era_brand": -1
+            },
+            "trust": [
+              { "from": "star", "to": "chair", "delta": 6 },
+              { "from": "owner", "to": "chair", "delta": -3 },
+              { "from": "young", "to": "chair", "delta": -2 }
+            ],
+            "tag": "stay",
+            "notes": "As option B, with Star to chair +6 instead of +4. The option's own +3 for asking is added on top."
+          },
+          {
+            "id": "right_terms",
+            "label": "I would go for the right terms",
+            "effects": {
+              "star_brand": -3,
+              "fan_sentiment": -2,
+              "new_era_brand": 2,
+              "cohesion": -3
+            },
+            "trust": [
+              { "from": "star", "to": "chair", "delta": 2 },
+              { "from": "owner", "to": "chair", "delta": 3 },
+              { "from": "young", "to": "chair", "delta": 2 }
+            ],
+            "oneOffCost": -6,
+            "promise": {
+              "contentId": "sell_star",
+              "to": "star",
+              "dueSituation": "S18",
+              "createIfMissing": true
+            },
+            "tag": "go",
+            "notes": "As option A, with Star to chair +2 instead of -8. The option's own +3 for asking is added on top."
+          },
+          {
+            "id": "your_call",
+            "label": "Your call",
+            "effects": {
+              "star_brand": 3,
+              "fan_sentiment": 2,
+              "cohesion": 2,
+              "new_era_brand": -1
+            },
+            "trust": [
+              { "from": "owner", "to": "chair", "delta": -3 },
+              { "from": "young", "to": "chair", "delta": -2 }
+            ],
+            "tag": "your_call",
+            "notes": "Counts as option B with Star to chair 0."
+          }
+        ]
+      },
+      "serves": ["star"],
+      "outcomeMeter": "cohesion",
+      "logTags": { "risk": "hedge" }
+    }
+  ],
+  "addons": [
+    {
+      "id": "sponsor_first",
+      "label": "Warn the Sponsor first",
+      "cost": 1,
+      "effects": { "sponsor_relationship": 2 },
+      "trust": [{ "from": "sponsor", "to": "chair", "delta": 3 }],
+      "satisfies": ["early_notice"]
+    },
+    {
+      "id": "squad_first",
+      "label": "Tell the squad before the press does",
+      "cost": 1,
+      "effects": { "cohesion": 2 }
+    },
+    {
+      "id": "young_captaincy",
+      "label": "Tell the Young player what it means for the captaincy",
+      "cost": 1,
+      "effects": {},
+      "trust": [{ "from": "young", "to": "chair", "delta": 3 }],
+      "logTags": { "dialogue": "dialogue_initiation" }
+    }
+  ],
+  "replies": [
+    {
+      "toOption": "A",
+      "role": "star",
+      "choices": [
+        {
+          "id": "accept_move",
+          "label": "Accept the move",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "refuse_move",
+          "label": "Refuse to move",
+          "effects": { "media_heat": 4, "cohesion": -2 },
+          "oneOffCost": 6,
+          "trust": [
+            { "from": "star", "to": "chair", "delta": -2 },
+            { "from": "owner", "to": "chair", "delta": -3 }
+          ],
+          "breakCommitments": [{ "contentId": "sell_star", "silent": true }],
+          "tag": "veto",
+          "notes": "Option A already charged Star to chair -8; this -2 makes the veto -10 in total. TODO: confirm the total with the design lead."
+        },
+        {
+          "id": "better_terms",
+          "label": "Ask for better terms",
+          "effects": {},
+          "tag": "dialogue_initiation"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "star",
+      "choices": [
+        { "id": "thank", "label": "Thank the chair", "effects": {}, "tag": "thank" },
+        { "id": "plan", "label": "Ask what the plan is", "effects": {}, "tag": "dialogue_initiation" },
+        { "id": "quiet", "label": "Stay quiet", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "star",
+      "choices": [
+        { "id": "thank", "label": "Thank the chair", "effects": {}, "tag": "thank" },
+        { "id": "plan", "label": "Ask what the plan is", "effects": {}, "tag": "dialogue_initiation" },
+        { "id": "quiet", "label": "Stay quiet", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "star",
+      "choices": [
+        { "id": "thank", "label": "Thank the chair", "effects": {}, "tag": "thank" },
+        { "id": "plan", "label": "Ask what the plan is", "effects": {}, "tag": "dialogue_initiation" },
+        { "id": "quiet", "label": "Stay quiet", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "young",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "captaincy", "label": "Ask what it means for the captaincy", "effects": {}, "tag": "dialogue_initiation" },
+        { "id": "welcome", "label": "Welcome the news publicly", "effects": { "media_heat": 2, "cohesion": -2 }, "tag": "public_support" }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "young",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "captaincy", "label": "Ask what it means for the captaincy", "effects": {}, "tag": "dialogue_initiation" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "young",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "captaincy", "label": "Ask what it means for the captaincy", "effects": {}, "tag": "dialogue_initiation" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "young",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "captaincy", "label": "Ask what it means for the captaincy", "effects": {}, "tag": "dialogue_initiation" }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "sponsor",
+      "choices": [
+        {
+          "id": "review_warning",
+          "label": "Warn that the Star leaving triggers your review",
+          "effects": { "sponsor_relationship": -3 },
+          "tag": "warn"
+        },
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "sponsor",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "sponsor",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "sponsor",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "owner",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "owner",
+      "choices": [
+        { "id": "urge", "label": "Urge acceptance", "effects": {}, "trust": [{ "from": "owner", "to": "chair", "delta": -1 }], "tag": "urge" },
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "owner",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "owner",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" }
+      ]
+    }
+  ],
+  "outcomes": {
+    "A": {
+      "low": "The news leaks and the squad splits into camps.",
+      "mid": "The deal is agreed and the dressing room goes quiet.",
+      "high": "The squad takes it in stride and bets on the future."
+    },
+    "B": {
+      "low": "Fans cheer while the squad shrugs.",
+      "mid": "The Star nods; the Owner does not.",
+      "high": "The refusal becomes a rallying cry."
+    },
+    "C": {
+      "low": "The counter looks like greed.",
+      "mid": "The rival goes quiet for a day.",
+      "high": "The rival blinks."
+    },
+    "D": {
+      "low": "Asking him looks like a dodge.",
+      "mid": "He answers honestly and the room hears about it.",
+      "high": "The Star's answer settles the room."
+    }
+  },
+  "facilitator": {
+    "watch": "Who talks to the Star before the chair decides.",
+    "debriefQuestions": ["Who did you assume wanted what?"]
+  },
+  "openQuestions": [
+    "TODO: reply sets for the Coach and GM.",
+    "TODO: confirm whether the Star's D answers replace or add to the option's +3 consult trust.",
+    "TODO: model the Star veto's 'cancels the cash and promise' as an engine rule rather than reply effects."
+  ]
+}

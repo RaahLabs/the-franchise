@@ -6,40 +6,70 @@
     "kpi": {
       "label": "0.7 Trophy-to-date + 0.3 Coach Authority",
       "terms": [
-        { "kind": "derived", "derived": "trophy_to_date", "weight": 0.7 },
-        { "kind": "derived", "derived": "coach_authority", "weight": 0.3 }
+        {
+          "kind": "derived",
+          "derived": "trophy_to_date",
+          "weight": 0.7
+        },
+        {
+          "kind": "derived",
+          "derived": "coach_authority",
+          "weight": 0.3
+        }
       ]
     },
-    "wants": ["selection autonomy"],
-    "fears": ["commercial pressure on the XI", "being scapegoated"]
+    "wants": [
+      "selection autonomy"
+    ],
+    "fears": [
+      "commercial pressure on the XI",
+      "being scapegoated"
+    ]
   },
   "private": {
-    "fact": "Holds fitness data showing the Star declining faster than his public form suggests (the only role that sees exact Star Fitness).",
+    "fact": "My fitness data says the Star is declining faster than his form shows. Only I see the exact numbers, and I have not told everyone.",
     "agendas": [
       {
         "id": "A",
-        "text": "You want to win now, so you back the Star while he is still performing."
+        "text": "I want to win now, so I back the Star while he is still performing."
       },
       {
         "id": "B",
-        "text": "You think the Young player is the better future, but you will not say it openly."
+        "text": "I think the Young player is the better future. I will not say it openly, but I lean that way."
       },
       {
         "id": "C",
-        "text": "You want a trophy this year and will back whoever gives the best chance."
+        "text": "I want a trophy this year, and I will back whoever gives the best chance."
       }
     ],
     "levers": [
       "XI recommendation",
       "training load",
       "dugout statements"
-    ]
+    ],
+    "trustOrderTemplate": "Right now I trust [A] most, then [B], then [C]. I trust people who let me do my job."
   },
   "trustTriggers": [
-    { "id": "asked_before_selection", "label": "Asked before selection" },
-    { "id": "selection_protected", "label": "Selection protected from commercial pressure" },
-    { "id": "data_respected", "label": "Data respected" },
-    { "id": "honest_feedback", "label": "Honest feedback" }
+    {
+      "id": "asked_before_selection",
+      "label": "Asked before selection",
+      "tell": "Ask me before you pick the XI, not after."
+    },
+    {
+      "id": "selection_protected",
+      "label": "Selection protected from commercial pressure",
+      "tell": "Protect the XI from the sponsors and I will go a long way for you."
+    },
+    {
+      "id": "data_respected",
+      "label": "Data respected",
+      "tell": "Respect my data. If I show you the numbers, read them."
+    },
+    {
+      "id": "honest_feedback",
+      "label": "Honest feedback",
+      "tell": "Be honest with me, even when it is bad news."
+    }
   ],
   "lifelineReward": {
     "id": "free_dugout_read",

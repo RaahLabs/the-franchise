@@ -1,0 +1,288 @@
+{
+  "id": "S12",
+  "phase": 4,
+  "title": "The National Window",
+  "status": "draft",
+  "targets": ["confrontation", "dialogue", "goal", "perspective_taking"],
+  "timeBoxMin": 11,
+  "restateStep": true,
+  "scene": "The national selectors attend your next home match. The squad is announced in 10 days. The Young player is on the fringe. The selectors have said privately that the Star's word counts. The Star has not been asked.",
+  "inserts": [
+    {
+      "role": "young",
+      "text": "The squad is announced in 10 days and the Star has not been asked."
+    },
+    {
+      "role": "star",
+      "text": "A selector asked your opinion of the Young player in the corridor and you said 'he is learning'."
+    },
+    {
+      "role": "coach",
+      "text": "The selectors flagged his technique outside off stump."
+    }
+  ],
+  "stanceMenu": [
+    "I back asking the Star to endorse him.",
+    "I would go to the selectors myself.",
+    "My concern is how the Star will take it.",
+    "I need more information first."
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Ask the Star to endorse him",
+      "bandwidthCost": 1,
+      "route": "direct_private",
+      "effects": {},
+      "trust": [
+        { "from": "star", "to": "chair", "delta": 1 },
+        { "from": "young", "to": "chair", "delta": 2 }
+      ],
+      "delegate": {
+        "role": "star",
+        "label": "The Star answers",
+        "choices": [
+          {
+            "id": "endorse_public",
+            "label": "Endorse him warmly in public",
+            "effects": { "young_selection_odds": 8, "star_brand": -1 },
+            "trust": [
+              { "from": "star", "to": "young", "delta": 4 },
+              { "from": "star", "to": "chair", "delta": 2 }
+            ],
+            "requiresTrust": { "from": "star", "to": "chair", "atLeast": 35 },
+            "setFlags": { "endorsed_public": true },
+            "tag": "endorse_public",
+            "notes": "Hidden from the Star's menu when Star to chair trust is below 35."
+          },
+          {
+            "id": "endorse_private",
+            "label": "Endorse him privately to the selectors",
+            "effects": { "young_selection_odds": 4 },
+            "trust": [{ "from": "star", "to": "young", "delta": 2 }],
+            "tag": "endorse_private"
+          },
+          {
+            "id": "decline",
+            "label": "Decline for now",
+            "effects": {},
+            "trust": [{ "from": "star", "to": "chair", "delta": -4 }],
+            "tag": "decline"
+          }
+        ]
+      },
+      "serves": ["young"],
+      "outcomeMeter": "young_selection_odds",
+      "logTags": { "confrontation": "direct_private" }
+    },
+    {
+      "id": "B",
+      "label": "Lobby the selectors yourself",
+      "bandwidthCost": 1,
+      "route": "third_party",
+      "effects": { "young_selection_odds": 4, "fan_sentiment": -1 },
+      "trust": [
+        { "from": "star", "to": "chair", "delta": -3 },
+        { "from": "young", "to": "chair", "delta": 3 }
+      ],
+      "serves": ["young"],
+      "outcomeMeter": "young_selection_odds",
+      "logTags": { "confrontation": "third_party" }
+    },
+    {
+      "id": "C",
+      "label": "Give the Young player the platform",
+      "bandwidthCost": 0,
+      "route": "public",
+      "effects": {
+        "team_strength": 1,
+        "young_selection_odds": 5,
+        "star_brand": -2,
+        "fan_sentiment": -1
+      },
+      "trust": [
+        { "from": "star", "to": "chair", "delta": -3 },
+        { "from": "young", "to": "chair", "delta": 4 }
+      ],
+      "serves": ["young", "owner"],
+      "outcomeMeter": "young_selection_odds",
+      "logTags": { "confrontation": "public" }
+    },
+    {
+      "id": "D",
+      "label": "Stay out",
+      "bandwidthCost": 0,
+      "route": "avoid",
+      "effects": { "team_strength": 1, "cohesion": 1 },
+      "trust": [
+        { "from": "coach", "to": "chair", "delta": 2 },
+        { "from": "young", "to": "chair", "delta": -3 },
+        { "from": "star", "to": "chair", "delta": 1 }
+      ],
+      "serves": ["star", "coach"],
+      "outcomeMeter": "young_selection_odds",
+      "logTags": { "confrontation": "avoid" }
+    }
+  ],
+  "addons": [
+    {
+      "id": "mentoring",
+      "label": "Offer the Star a formal mentoring role",
+      "cost": 1,
+      "effects": { "star_brand": 1 },
+      "trust": [{ "from": "star", "to": "chair", "delta": 4 }],
+      "satisfies": ["visible_mentoring"]
+    },
+    {
+      "id": "credit_star",
+      "label": "Credit the Star in the press for the Young player's rise",
+      "cost": 1,
+      "effects": { "star_brand": 2 },
+      "satisfies": ["credited_publicly"]
+    },
+    {
+      "id": "tell_young",
+      "label": "Tell the Young player what you did and why",
+      "cost": 0,
+      "effects": {},
+      "trust": [{ "from": "young", "to": "chair", "delta": 2 }]
+    }
+  ],
+  "replies": [
+    {
+      "toOption": "A",
+      "role": "young",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        {
+          "id": "thank_star",
+          "label": "Thank the Star publicly",
+          "effects": {},
+          "trust": [{ "from": "star", "to": "young", "delta": 2 }],
+          "requiresFlag": { "flag": "endorsed_public", "equals": true },
+          "tag": "ego_yield"
+        },
+        {
+          "id": "take_credit",
+          "label": "Take the credit publicly",
+          "effects": {},
+          "trust": [{ "from": "star", "to": "young", "delta": -3 }],
+          "tag": "ego_hold"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "young",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        {
+          "id": "take_credit",
+          "label": "Take the credit publicly",
+          "effects": {},
+          "trust": [{ "from": "star", "to": "young", "delta": -3 }],
+          "tag": "ego_hold"
+        },
+        { "id": "quiet", "label": "Stay quiet", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "young",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        {
+          "id": "take_credit",
+          "label": "Take the credit publicly",
+          "effects": {},
+          "trust": [{ "from": "star", "to": "young", "delta": -3 }],
+          "tag": "ego_hold"
+        },
+        { "id": "quiet", "label": "Stay quiet", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "young",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        { "id": "quiet", "label": "Stay quiet", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "star",
+      "choices": [
+        {
+          "id": "confront",
+          "label": "Confront the chair",
+          "effects": { "media_heat": 3 },
+          "tag": "public_oppose"
+        },
+        { "id": "quiet", "label": "Take it quietly", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "star",
+      "choices": [
+        {
+          "id": "congratulate",
+          "label": "Congratulate the Young player publicly",
+          "effects": { "cohesion": 1 },
+          "tag": "ego_yield"
+        },
+        {
+          "id": "not_ready",
+          "label": "Say 'he is not ready' publicly",
+          "effects": { "media_heat": 3, "young_selection_odds": -2 },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "star",
+      "choices": [
+        { "id": "quiet", "label": "Leave the answer with the chair", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "star",
+      "choices": [
+        { "id": "quiet", "label": "Stay quiet", "effects": {}, "tag": "quiet" }
+      ]
+    }
+  ],
+  "outcomes": {
+    "A": {
+      "low": "The Star's words are polite and thin.",
+      "mid": "The selectors listen.",
+      "high": "A warm endorsement lands and the selectors take note."
+    },
+    "B": {
+      "low": "The selectors shrug; they wanted to hear it from the Star.",
+      "mid": "The selectors are impressed and curious about the silence.",
+      "high": "The selectors back him on his own merit."
+    },
+    "C": {
+      "low": "A good innings, a cold crowd.",
+      "mid": "The platform helps, though the Star watches from the dugout.",
+      "high": "A big innings makes the case without a word."
+    },
+    "D": {
+      "low": "The window closes quietly.",
+      "mid": "The selectors decide without you.",
+      "high": "His form speaks and nobody argues."
+    }
+  },
+  "facilitator": {
+    "watch": "Whether the chair asks the Star before going round him.",
+    "debriefQuestions": ["Who did you speak to first, and who found out last?"]
+  },
+  "openQuestions": [
+    "TODO: reply sets for the Coach, Owner, Sponsor and GM.",
+    "TODO: the Star's public endorsement is hidden by trust, not by the participant card projection yet."
+  ]
+}

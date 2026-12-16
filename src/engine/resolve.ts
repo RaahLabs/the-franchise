@@ -6,6 +6,7 @@ import { applyMeterBundle, applySetupDelta, applyTrustBundle } from "./effects";
 import { recordTriggerSatisfactions } from "./lifelines";
 import { meetsRequirement, topUpProfitCost, walkAwayStrength } from "./auction";
 import { recordSamples } from "./sampling";
+import { scenarioValue } from "./scenario";
 import { dueSituation } from "./situations";
 import { getTrust, setTrust } from "./trust";
 import {
@@ -16,10 +17,11 @@ import {
 } from "./commitments";
 import {
   ROLE_IDS,
-  type Band,
   type BatchConfig,
   type Card,
   type CardAddon,
+  type CardDelayedEffect,
+  type CardDelegateChoice,
   type CardOption,
   type CardReply,
   type CardReplyChoice,
@@ -52,8 +54,12 @@ export interface ResolveContext {
 
 export interface OutcomeResult {
   optionId: string;
-  meter: MeterId;
-  band: Band;
+  meter?: MeterId;
+  band: string;
+  /** Hidden batch parameter used to pick the outcome, if any. */
+  scenario?: string;
+  /** State flag used to pick the outcome, if any. */
+  flag?: string;
   text?: string;
 }
 
@@ -77,7 +83,7 @@ interface Working {
 
 function loadForFitness(fitness: number): StarLoad {
   if (fitness >= 60) return "full";
-  if (fitness >= 40) return "managed";
+  if (fitness >= 45) return "managed";
   return "rested";
 }
 
@@ -147,32 +153,33 @@ export function optionAvailable(
   return true;
 }
 
+function trustRequirementMet(
+  requirement: NonNullable<CardDelegateChoice["requiresTrust"]>,
+  state: GameState,
+  chair: RoleId,
+  target?: RoleId,
+): boolean {
+  const value = trustCell(state, requirement.from, requirement.to, chair, target);
+  if (requirement.atLeast !== undefined && value < requirement.atLeast) {
+    return false;
+  }
+  if (requirement.below !== undefined && value >= requirement.below) {
+    return false;
+  }
+  return true;
+}
+
 export function replyChoiceAvailable(
   choice: CardReplyChoice,
   state: GameState,
   chair: RoleId,
   target?: RoleId,
 ): boolean {
-  if (choice.requiresTrust) {
-    const value = trustCell(
-      state,
-      choice.requiresTrust.from,
-      choice.requiresTrust.to,
-      chair,
-      target,
-    );
-    if (
-      choice.requiresTrust.atLeast !== undefined &&
-      value < choice.requiresTrust.atLeast
-    ) {
-      return false;
-    }
-    if (
-      choice.requiresTrust.below !== undefined &&
-      value >= choice.requiresTrust.below
-    ) {
-      return false;
-    }
+  if (
+    choice.requiresTrust &&
+    !trustRequirementMet(choice.requiresTrust, state, chair, target)
+  ) {
+    return false;
   }
   if (choice.requiresFlag) {
     const value = state.flags[choice.requiresFlag.flag];
@@ -313,8 +320,25 @@ function matchesWhen(
   batch: BatchConfig,
 ): boolean {
   if (!delayed.when) return true;
-  const scenario = batch.scenario as Record<string, unknown>;
-  return scenario[delayed.when.scenario] === delayed.when.equals;
+  return scenarioValue(batch, delayed.when.scenario) === delayed.when.equals;
+}
+
+function matchesConditional(
+  branch: NonNullable<CardOption["conditional"]>[number],
+  batch: BatchConfig,
+  state: GameState,
+): boolean {
+  if (branch.when) {
+    if (scenarioValue(batch, branch.when.scenario) !== branch.when.equals) {
+      return false;
+    }
+  }
+  if (branch.whenFlag) {
+    const value = state.flags[branch.whenFlag.flag];
+    const expected = branch.whenFlag.equals ?? true;
+    if (value !== expected) return false;
+  }
+  return true;
 }
 
 function scheduleDelayed(
@@ -328,13 +352,16 @@ function scheduleDelayed(
   events: NewEngineEvent[],
   active: boolean,
   target?: RoleId,
+  extraDelayed: readonly CardDelayedEffect[] = [],
+  idTag = "",
 ): void {
   if (!active) return;
 
-  for (const [index, delayed] of (option.delayed ?? []).entries()) {
+  const delayedEffects = [...(option.delayed ?? []), ...extraDelayed];
+  for (const [index, delayed] of delayedEffects.entries()) {
     if (!matchesWhen(delayed, batch)) continue;
     const due = dueSituation(card.id, delayed.after);
-    const id = `D${card.id}-${option.id}-${index + 1}`;
+    const id = `D${card.id}-${option.id}${idTag}-${index + 1}`;
     const resolveRef = (ref: CardTrustDelta["from"]): RoleId => {
       if (ref === "chair") return chair;
       if (ref === "target") {
@@ -360,6 +387,9 @@ function scheduleDelayed(
       sourceCard: card.id,
       effects: variantBlock({ ...delayed.effects }, card),
       ...(trust.length > 0 ? { trust } : {}),
+      ...(delayed.oneOffCost !== undefined
+        ? { oneOffCost: delayed.oneOffCost }
+        : {}),
       ...(delayed.note ? { note: delayed.note } : {}),
       ...(delayed.whenState ? { whenState: delayed.whenState } : {}),
       ...(delayed.discovery ? { discovery: delayed.discovery } : {}),
@@ -389,6 +419,7 @@ export function resolveCardOption(
   addonIds: readonly string[],
   context: ResolveContext,
   targetRoleId?: RoleId,
+  delegateChoiceId?: string,
 ): ResolveOptionResult {
   if (state.status !== "in_progress") {
     throw new Error(`Cannot resolve a card while the game is ${state.status}`);
@@ -432,6 +463,37 @@ export function resolveCardOption(
     throw new Error(`Option ${option.id} has no target sub-menu`);
   }
 
+  const delegate = option.delegate;
+  let pickedDelegate: NonNullable<typeof delegate>["choices"][number] | undefined;
+  if (delegate) {
+    if (!delegateChoiceId) {
+      throw new Error(`Option ${option.id} needs the ${delegate.label}`);
+    }
+    pickedDelegate = delegate.choices.find(
+      (choice) => choice.id === delegateChoiceId,
+    );
+    if (!pickedDelegate) {
+      throw new Error(
+        `Option ${option.id} has no delegate choice ${delegateChoiceId}`,
+      );
+    }
+    if (
+      pickedDelegate.requiresTrust &&
+      !trustRequirementMet(
+        pickedDelegate.requiresTrust,
+        state,
+        cardActor(state),
+        pickedTarget,
+      )
+    ) {
+      throw new Error(
+        `Delegate choice ${delegateChoiceId} is not available to ${delegate.role}`,
+      );
+    }
+  } else if (delegateChoiceId !== undefined) {
+    throw new Error(`Option ${option.id} has no delegate sub-menu`);
+  }
+
   if (addonIds.length > MAX_ADDONS) {
     throw new Error(`An option can take at most ${MAX_ADDONS} add-ons`);
   }
@@ -448,6 +510,11 @@ export function resolveCardOption(
   checkRequirement(option.requires, state, context, `Option ${option.id}`);
   for (const addon of addons) {
     checkRequirement(addon.requires, state, context, `Add-on ${addon.id}`);
+    if (addon.excludesOptions?.includes(option.id)) {
+      throw new Error(
+        `Add-on ${addon.id} cannot be taken with option ${option.id}`,
+      );
+    }
     if (
       addon.excludesPromise &&
       state.commitments.some(
@@ -483,9 +550,13 @@ export function resolveCardOption(
     ...(option.logTags ?? {}),
     ...(target?.logTag ? { target: target.logTag } : {}),
     ...Object.assign({}, ...addons.map((addon) => addon.logTags ?? {})),
+    ...(pickedDelegate?.logTags ?? {}),
   };
   if (pickedTarget && target?.logTag) {
     logTags[target.logTag] = pickedTarget;
+  }
+  if (pickedDelegate?.tag) {
+    logTags.delegate = pickedDelegate.tag;
   }
 
   events.push({
@@ -499,6 +570,13 @@ export function resolveCardOption(
       freeAddons: (option.freeAddons ?? 0) > 0,
       route: option.route ?? null,
       ...(pickedTarget ? { target: pickedTarget } : {}),
+      ...(pickedDelegate && delegate
+        ? {
+            delegateRole: delegate.role,
+            delegateChoiceId: pickedDelegate.id,
+            delegateLabel: pickedDelegate.label,
+          }
+        : {}),
       logTags,
     },
   });
@@ -576,12 +654,25 @@ export function resolveCardOption(
     }
   }
 
+  const conditional = (option.conditional ?? []).filter((branch) =>
+    matchesConditional(branch, context.batch, state),
+  );
+  const delegateConditional = (pickedDelegate?.conditional ?? []).filter(
+    (branch) => matchesConditional(branch, context.batch, state),
+  );
   let blocks: Partial<GameState["meters"]>[] = [
     option.effects,
+    ...conditional.flatMap((branch) =>
+      branch.effects ? [branch.effects] : [],
+    ),
     ...(target?.effects ? [target.effects] : []),
     ...(pickedTarget && target?.effectsWhenTarget?.[pickedTarget]
       ? [target.effectsWhenTarget[pickedTarget]!]
       : []),
+    ...(pickedDelegate ? [pickedDelegate.effects] : []),
+    ...delegateConditional.flatMap((branch) =>
+      branch.effects ? [branch.effects] : [],
+    ),
     ...addons.map((addon) => addon.effects),
   ].map((block) => variantBlock(block, card));
   let starLoad = nextState.starLoad;
@@ -597,12 +688,22 @@ export function resolveCardOption(
   const face = option.face ?? nextState.face;
   let trustDeltas: CardTrustDelta[] = [
     ...resolveOptionTrust(option, cardActor(state), pickedTarget, context.config),
+    ...conditional.flatMap((branch) => branch.trust ?? []),
+    ...(pickedDelegate?.trust ?? []),
+    ...delegateConditional.flatMap((branch) => branch.trust ?? []),
     ...addons.flatMap((addon) => addon.trust ?? []),
   ].filter((delta) => trustApplies(delta, starLoad, face));
 
   let purse = nextState.purse;
-  let oneOffCosts = nextState.oneOffCosts + (option.oneOffCost ?? 0);
-  let flags = { ...nextState.flags, ...(option.setFlags ?? {}) };
+  let oneOffCosts =
+    nextState.oneOffCosts +
+    (option.oneOffCost ?? 0) +
+    (pickedDelegate?.oneOffCost ?? 0);
+  let flags = {
+    ...nextState.flags,
+    ...(option.setFlags ?? {}),
+    ...(pickedDelegate?.setFlags ?? {}),
+  };
   for (const flag of option.clearFlags ?? []) delete flags[flag];
   let scheduled = true;
 
@@ -652,6 +753,7 @@ export function resolveCardOption(
       flags = {
         ...flags,
         auction_won: true,
+        auction_overpaid: price > context.config.auction.overpayAbove,
         auction_price: price,
         top_up_units_used: unitsUsed,
       };
@@ -669,7 +771,12 @@ export function resolveCardOption(
         flags.overpay_trust_applied = true;
       }
     } else {
-      flags = { ...flags, auction_won: false, auction_price: 0 };
+      flags = {
+        ...flags,
+        auction_won: false,
+        auction_overpaid: false,
+        auction_price: 0,
+      };
     }
 
     working.events.push({
@@ -712,7 +819,12 @@ export function resolveCardOption(
       actor: cardActor(state),
       payload: { cardId: card.id, purse, depth },
     });
-    flags = { ...flags, auction_won: false, auction_price: 0 };
+    flags = {
+      ...flags,
+      auction_won: false,
+      auction_overpaid: false,
+      auction_price: 0,
+    };
   }
 
   const bundle = applyMeterBundle(working.meters, blocks, context.config, {
@@ -774,6 +886,22 @@ export function resolveCardOption(
     scheduled,
     pickedTarget,
   );
+  if (pickedDelegate?.delayed?.length) {
+    scheduleDelayed(
+      option,
+      card,
+      cardActor(state),
+      starLoad,
+      face,
+      context.batch,
+      pendingEffects,
+      working.events,
+      scheduled,
+      pickedTarget,
+      pickedDelegate.delayed,
+      `-delegate-${pickedDelegate.id}`,
+    );
+  }
 
   if (option.purse !== undefined) purse = option.purse;
 
@@ -796,6 +924,7 @@ export function resolveCardOption(
         cardId: card.id,
         optionId: option.id,
         addonIds: [...addonIds],
+        ...(pickedDelegate ? { delegateChoiceId: pickedDelegate.id } : {}),
         ...(Object.keys(logTags).length > 0 ? { logTags } : {}),
       },
     ],
@@ -807,7 +936,13 @@ export function resolveCardOption(
   for (const resolution of breakCommitmentsByContent(
     effectsState,
     cardActor(state),
-    option.breakCommitments ?? [],
+    [
+      ...(option.breakCommitments ?? []),
+      ...(pickedDelegate?.breakCommitments ?? []).map((spec) => ({
+        ...spec,
+        as: spec.as ?? delegate!.role,
+      })),
+    ],
     context.config,
   )) {
     effectsState = resolution.state;
@@ -815,18 +950,50 @@ export function resolveCardOption(
   }
 
   const promises = [
-    ...(option.promise ? [{ promise: option.promise, source: "option" }] : []),
+    ...(option.promise
+      ? [{ promise: option.promise, defaultFrom: cardActor(state) }]
+      : []),
     ...addons.flatMap((addon) =>
-      addon.promise ? [{ promise: addon.promise, source: `addon:${addon.id}` }] : [],
+      addon.promise
+        ? [{ promise: addon.promise, defaultFrom: cardActor(state) }]
+        : [],
     ),
+    ...(pickedDelegate?.promise && delegate
+      ? [{ promise: pickedDelegate.promise, defaultFrom: delegate.role }]
+      : []),
   ];
-  for (const { promise: promiseTag } of promises) {
-    const promise = createCommitment(effectsState, {
-      from:
-        promiseTag.from === undefined || promiseTag.from === "chair"
+  for (const { promise: promiseTag, defaultFrom } of promises) {
+    const from =
+      promiseTag.from === undefined || promiseTag.from === "chair"
+        ? defaultFrom
+        : promiseTag.from;
+    let to =
+      promiseTag.to === "chair" ? cardActor(state) : promiseTag.to;
+    if (to === from && promiseTag.toFallback) {
+      to =
+        promiseTag.toFallback === "chair"
           ? cardActor(state)
-          : promiseTag.from,
-      to: promiseTag.to === "chair" ? cardActor(state) : promiseTag.to,
+          : promiseTag.toFallback;
+    }
+    if (to === from) {
+      throw new Error(
+        `Promise ${promiseTag.contentId} needs a different role to make it to`,
+      );
+    }
+    if (
+      promiseTag.createIfMissing &&
+      effectsState.commitments.some(
+        (commitment) =>
+          commitment.from === from &&
+          commitment.contentId === promiseTag.contentId &&
+          commitment.status === "open",
+      )
+    ) {
+      continue;
+    }
+    const promise = createCommitment(effectsState, {
+      from,
+      to,
       contentId: promiseTag.contentId,
       dueSituation: promiseTag.dueSituation,
       optionId: option.id,
@@ -848,6 +1015,18 @@ export function resolveCardOption(
     effectsState = resolution.state;
     effectEvents.push(...resolution.events);
   }
+  if (pickedDelegate && delegate) {
+    const delegateBroken = checkPromiseTagBreaks(
+      effectsState,
+      delegate.role,
+      logTags,
+      context.config,
+    );
+    for (const resolution of delegateBroken) {
+      effectsState = resolution.state;
+      effectEvents.push(...resolution.events);
+    }
+  }
 
   const samples = [
     ...(option.sampling ?? []).map((tag) => ({
@@ -866,6 +1045,15 @@ export function resolveCardOption(
         source: "secondary" as const,
       })),
     ),
+    ...((pickedDelegate && delegate ? pickedDelegate.sampling ?? [] : []).map(
+      (tag) => ({
+        player: delegate!.role,
+        cardId: card.id,
+        situation: card.id,
+        tag,
+        source: "primary" as const,
+      }),
+    )),
   ];
   const sampled = recordSamples(effectsState.samples, samples);
   effectsState = { ...effectsState, samples: sampled.samples };
@@ -883,15 +1071,21 @@ export function resolveCardOption(
   );
 
   let outcome: OutcomeResult | undefined;
-  if (option.outcomeMeter) {
-    const band = bandOf(
-      triggerResult.state.meters[option.outcomeMeter],
-      context.config.bands,
-    );
+  if (option.outcomeMeter || option.outcomeScenario || option.outcomeFlag) {
+    const band = option.outcomeFlag
+      ? String(triggerResult.state.flags[option.outcomeFlag] ?? false)
+      : option.outcomeScenario
+        ? String(scenarioValue(context.batch, option.outcomeScenario))
+        : bandOf(
+            triggerResult.state.meters[option.outcomeMeter!],
+            context.config.bands,
+          );
     const text = card.outcomes?.[option.id]?.[band];
     outcome = {
       optionId: option.id,
-      meter: option.outcomeMeter,
+      ...(option.outcomeMeter ? { meter: option.outcomeMeter } : {}),
+      ...(option.outcomeScenario ? { scenario: option.outcomeScenario } : {}),
+      ...(option.outcomeFlag ? { flag: option.outcomeFlag } : {}),
       band,
       ...(text ? { text } : {}),
     };
@@ -901,7 +1095,9 @@ export function resolveCardOption(
       payload: {
         cardId: card.id,
         optionId: option.id,
-        meter: outcome.meter,
+        ...(outcome.meter ? { meter: outcome.meter } : {}),
+        ...(outcome.scenario ? { scenario: outcome.scenario } : {}),
+        ...(outcome.flag ? { flag: outcome.flag } : {}),
         band: outcome.band,
         ...(text ? { text } : {}),
       },
@@ -1001,6 +1197,7 @@ export function resolveCardReply(
     const tags = new Set<string>([
       ...Object.values(option?.logTags ?? {}),
       ...Object.values(card.logTags?.[optionId] ?? {}),
+      ...Object.values(choiceRecord?.logTags ?? {}),
     ]);
     for (const addonId of choiceRecord?.addonIds ?? []) {
       const addon = card.addons?.find((candidate) => candidate.id === addonId);
@@ -1012,10 +1209,21 @@ export function resolveCardReply(
       );
     }
   }
+  if (reply.requiresFlag) {
+    const value = state.flags[reply.requiresFlag.flag];
+    const expected = reply.requiresFlag.equals ?? true;
+    if (value !== expected) {
+      throw new Error(
+        `The ${role} reply opens only when ${reply.requiresFlag.flag} is ${String(expected)}`,
+      );
+    }
+  }
 
   const choice = reply.choices.find((candidate) => candidate.id === choiceId);
   if (!choice) {
-    throw new Error(`Reply ${reply.role} has no choice ${choiceId}`);
+    throw new Error(
+      `Reply ${reply.role} has no choice ${choiceId} on ${card.id}/${optionId} (has ${reply.choices.map((candidate) => candidate.id).join(", ")})`,
+    );
   }
   if (!replyChoiceAvailable(choice, state, cardActor(state))) {
     throw new Error(`Reply choice ${choiceId} is not available to ${role}`);

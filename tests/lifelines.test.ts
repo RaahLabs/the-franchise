@@ -174,6 +174,10 @@ test("a trust-order reveal ranks the owner's outgoing trust without numbers", ()
   // Owner trusts Sponsor at 60; every other cell starts at 50 and ties break
   // in ROLE_IDS order. Only the first three are shown.
   assert.deepEqual(result.reveal.trustOrder, ["sponsor", "gm", "coach"]);
+  assert.equal(
+    result.reveal.text,
+    "Right now I trust Lead Sponsor (brand head) most, then GM (Franchise Director), then Head Coach. Numbers earn my trust; promises do not.",
+  );
   assert.equal(result.reveal.text.includes("60"), false);
   assert.ok(result.event.payload.trustOrder);
 });
@@ -228,7 +232,10 @@ test("the back-the-other-side reveal names the first active trigger", () => {
     system,
   );
   assert.equal(result.reveal.triggerId, "revenue_linked_proposals");
-  assert.ok(result.reveal.text.length > 0);
+  assert.equal(
+    result.reveal.text,
+    "Bring me a proposal with a revenue line attached and I will listen to almost anything.",
+  );
 });
 
 test("an unknown lifeline fails fast", () => {

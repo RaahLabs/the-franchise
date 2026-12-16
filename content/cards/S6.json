@@ -1,0 +1,686 @@
+{
+  "id": "S6",
+  "phase": 2,
+  "title": "The Kit Launch",
+  "status": "draft",
+  "targets": [
+    "quality_vs_quantity",
+    "goal"
+  ],
+  "timeBoxMin": 11,
+  "scene": "The new kit launches in ten days. The lead Sponsor's campaign has one hero image and one hero film. There are three shoot days. Whoever fronts it is the face for this season's ads. The Star's version of the film is already shot.",
+  "inserts": [
+    {
+      "role": "sponsor",
+      "text": "Your board reviews the renewal next month, and a Star-led launch protects your budget."
+    },
+    {
+      "role": "gm",
+      "text": "The agency needs 9 days for a re-shoot, so a week's delay is possible."
+    },
+    {
+      "role": "coach",
+      "text": "Shoot days cost training; any option with both players loses a day."
+    }
+  ],
+  "stanceMenu": [
+    "I back the Star as the face.",
+    "I would put the Young player in front.",
+    "My concern is the Sponsor's board review.",
+    "I need more information first."
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Star fronts, one flagship film",
+      "bandwidthCost": 1,
+      "face": "star",
+      "effects": {
+        "star_brand": 3,
+        "sponsor_relationship": 5,
+        "fan_sentiment": 2,
+        "new_era_brand": -2
+      },
+      "trust": [
+        {
+          "from": "sponsor",
+          "to": "chair",
+          "delta": 4
+        },
+        {
+          "from": "young",
+          "to": "chair",
+          "delta": -3
+        }
+      ],
+      "serves": [
+        "star",
+        "sponsor"
+      ],
+      "outcomeMeter": "sponsor_relationship",
+      "logTags": {
+        "quality": "depth"
+      }
+    },
+    {
+      "id": "B",
+      "label": "Young player fronts, one flagship film",
+      "bandwidthCost": 1,
+      "face": "young",
+      "oneOffCost": 2,
+      "effects": {
+        "new_era_brand": 5,
+        "star_brand": -3,
+        "fan_sentiment": -1,
+        "sponsor_relationship": -4
+      },
+      "trust": [
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": -5
+        },
+        {
+          "from": "sponsor",
+          "to": "chair",
+          "delta": -4
+        },
+        {
+          "from": "young",
+          "to": "chair",
+          "delta": 4
+        }
+      ],
+      "serves": [
+        "young"
+      ],
+      "outcomeMeter": "sponsor_relationship",
+      "logTags": {
+        "quality": "depth"
+      },
+      "notes": "The re-shoot adds 2 to OneOffCosts."
+    },
+    {
+      "id": "C",
+      "label": "Both, five quick activations",
+      "bandwidthCost": 0,
+      "face": "both",
+      "effects": {
+        "sponsor_relationship": 2,
+        "new_era_brand": 2,
+        "fan_sentiment": 2,
+        "media_heat": 2,
+        "team_strength": -1
+      },
+      "trust": [
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": -1
+        },
+        {
+          "from": "young",
+          "to": "chair",
+          "delta": 1
+        }
+      ],
+      "delayed": [
+        {
+          "after": 2,
+          "effects": {
+            "fan_sentiment": -2
+          },
+          "note": "Content fatigue."
+        }
+      ],
+      "serves": [
+        "young",
+        "sponsor"
+      ],
+      "outcomeMeter": "sponsor_relationship",
+      "logTags": {
+        "quality": "breadth"
+      }
+    },
+    {
+      "id": "D",
+      "label": "Delay a week for one polished co-branded film",
+      "bandwidthCost": 2,
+      "face": "both",
+      "effects": {
+        "sponsor_relationship": -3,
+        "new_era_brand": 2,
+        "star_brand": 1
+      },
+      "trust": [
+        {
+          "from": "sponsor",
+          "to": "chair",
+          "delta": -2
+        }
+      ],
+      "delayed": [
+        {
+          "after": 1,
+          "effects": {
+            "sponsor_relationship": 7
+          },
+          "note": "The polished film lands."
+        }
+      ],
+      "serves": [
+        "none"
+      ],
+      "outcomeMeter": "sponsor_relationship",
+      "logTags": {
+        "quality": "depth"
+      }
+    }
+  ],
+  "addons": [
+    {
+      "id": "promise_star",
+      "label": "Promise the Sponsor that the Star stays the face all season",
+      "cost": 0,
+      "effects": {
+        "sponsor_relationship": 3
+      },
+      "trust": [
+        {
+          "from": "sponsor",
+          "to": "chair",
+          "delta": 4
+        }
+      ],
+      "promise": {
+        "contentId": "face_star_season",
+        "to": "sponsor",
+        "dueSituation": "S18",
+        "breakOnTags": [
+          "change_face"
+        ],
+        "brokenTrust": [
+          {
+            "from": "sponsor",
+            "to": "chair",
+            "delta": -12
+          }
+        ],
+        "createIfMissing": true,
+        "toFallback": "star"
+      },
+      "excludesOptions": [
+        "B"
+      ]
+    },
+    {
+      "id": "promise_young",
+      "label": "Promise the Young player the lead role in next year's campaign",
+      "cost": 0,
+      "effects": {},
+      "trust": [
+        {
+          "from": "young",
+          "to": "chair",
+          "delta": 4
+        }
+      ],
+      "promise": {
+        "contentId": "young_face_next",
+        "to": "young",
+        "dueSituation": "S18",
+        "createIfMissing": true,
+        "toFallback": "star"
+      }
+    },
+    {
+      "id": "star_heads_up",
+      "label": "Heads-up to the Star first",
+      "cost": 1,
+      "effects": {},
+      "trust": [
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": 4
+        }
+      ],
+      "satisfies": [
+        "consulted_before_public"
+      ]
+    },
+    {
+      "id": "star_tribute",
+      "label": "Public tribute to the Star in the film",
+      "cost": 1,
+      "effects": {
+        "star_brand": 2
+      },
+      "satisfies": [
+        "credited_publicly"
+      ]
+    }
+  ],
+  "replies": [
+    {
+      "toOption": "A",
+      "role": "sponsor",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "star_only",
+          "label": "Demand a Star-only face publicly",
+          "effects": {
+            "media_heat": 3
+          },
+          "tag": "public_oppose"
+        },
+        {
+          "id": "board",
+          "label": "Mention the board review",
+          "effects": {},
+          "tag": "board_review"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "sponsor",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "star_only",
+          "label": "Demand a Star-only face publicly",
+          "effects": {
+            "media_heat": 3
+          },
+          "tag": "public_oppose"
+        },
+        {
+          "id": "board",
+          "label": "Mention the board review",
+          "effects": {},
+          "tag": "board_review"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "sponsor",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "board",
+          "label": "Mention the board review",
+          "effects": {},
+          "tag": "board_review"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "sponsor",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "board",
+          "label": "Mention the board review",
+          "effects": {},
+          "tag": "board_review"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "star",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "final_cut",
+          "label": "Ask for approval over the final cut",
+          "effects": {},
+          "tag": "dialogue_initiation"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "star",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "final_cut",
+          "label": "Ask for approval over the final cut",
+          "effects": {},
+          "tag": "dialogue_initiation"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "star",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "refuse_co_branding",
+          "label": "Refuse the co-branding publicly",
+          "effects": {
+            "media_heat": 4
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "star",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "refuse_co_branding",
+          "label": "Refuse the co-branding publicly",
+          "effects": {
+            "media_heat": 4
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "young",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "credit",
+          "label": "Ask for credit and a fee",
+          "effects": {},
+          "tag": "ask_credit"
+        },
+        {
+          "id": "quiet",
+          "label": "Go quiet",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "young",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "credit",
+          "label": "Ask for credit and a fee",
+          "effects": {},
+          "tag": "ask_credit"
+        },
+        {
+          "id": "quiet",
+          "label": "Go quiet",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "young",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "credit",
+          "label": "Ask for credit and a fee",
+          "effects": {},
+          "tag": "ask_credit"
+        },
+        {
+          "id": "quiet",
+          "label": "Go quiet",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "young",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "credit",
+          "label": "Ask for credit and a fee",
+          "effects": {},
+          "tag": "ask_credit"
+        },
+        {
+          "id": "quiet",
+          "label": "Go quiet",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "owner",
+      "choices": [
+        {
+          "id": "approve",
+          "label": "Approve",
+          "effects": {},
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": 2
+            }
+          ],
+          "tag": "approve"
+        },
+        {
+          "id": "question_cost",
+          "label": "Question the cost",
+          "effects": {},
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -2
+            }
+          ],
+          "tag": "question_cost"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "owner",
+      "choices": [
+        {
+          "id": "approve",
+          "label": "Approve",
+          "effects": {},
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": 2
+            }
+          ],
+          "tag": "approve"
+        },
+        {
+          "id": "question_cost",
+          "label": "Question the cost",
+          "effects": {},
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -2
+            }
+          ],
+          "tag": "question_cost"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "owner",
+      "choices": [
+        {
+          "id": "approve",
+          "label": "Approve",
+          "effects": {},
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": 2
+            }
+          ],
+          "tag": "approve"
+        },
+        {
+          "id": "question_cost",
+          "label": "Question the cost",
+          "effects": {},
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -2
+            }
+          ],
+          "tag": "question_cost"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "owner",
+      "choices": [
+        {
+          "id": "approve",
+          "label": "Approve",
+          "effects": {},
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": 2
+            }
+          ],
+          "tag": "approve"
+        },
+        {
+          "id": "question_cost",
+          "label": "Question the cost",
+          "effects": {},
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -2
+            }
+          ],
+          "tag": "question_cost"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "A": {
+      "low": "The Sponsor is polite but already thinking about next year.",
+      "mid": "A safe, handsome launch.",
+      "high": "The film trends and the Sponsor's board relaxes."
+    },
+    "B": {
+      "low": "The Sponsor feels blindsided and the re-shoot bill arrives.",
+      "mid": "A fresh face, a cooler Sponsor.",
+      "high": "The Sponsor admits the new face tests well."
+    },
+    "C": {
+      "low": "Five thin posts and a bored audience.",
+      "mid": "Lots of noise, little shine.",
+      "high": "The campaign feels busy and alive, for now."
+    },
+    "D": {
+      "low": "The delay looks like trouble.",
+      "mid": "A worthwhile wait; the Sponsor grumbles but signs off.",
+      "high": "The polished film lands and the Sponsor says so publicly."
+    }
+  },
+  "facilitator": {
+    "watch": "Who makes the promises and whether anyone notices they pull in different directions.",
+    "debriefQuestions": [
+      "Who did you promise something to, and what would it take to keep it?"
+    ]
+  },
+  "openQuestions": [
+    "TODO: short reply sets for the Coach and GM.",
+    "TODO: gate the Owner's cost question on OneOffCosts being above 0."
+  ]
+}

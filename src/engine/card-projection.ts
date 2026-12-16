@@ -1,5 +1,7 @@
+import { replyChoiceAvailable } from "./resolve";
 import type {
   Card,
+  CardReply,
   GameState,
   RoleId,
 } from "./types";
@@ -54,6 +56,50 @@ export type CardViewer = RoleId | "facilitator";
  * other roles' private inserts. The card's facilitator notes are also hidden.
  * This projection is the only card shape a participant client should receive.
  */
+/**
+ * Mirrors the reply gates in `resolveCardReply` so a participant is never
+ * shown a reply that would fail when they choose it.
+ */
+function replyDefOpens(
+  reply: CardReply,
+  state: GameState,
+  card: Card,
+  optionId: string,
+  role: RoleId,
+): boolean {
+  if (reply.role !== role) return false;
+  if (
+    reply.requiresTag &&
+    !state.replyChoices.some(
+      (record) => record.cardId === card.id && record.tag === reply.requiresTag,
+    )
+  ) {
+    return false;
+  }
+  if (reply.requiresOptionTag) {
+    const option = card.options.find((candidate) => candidate.id === optionId);
+    const choiceRecord = state.cardChoices.find(
+      (record) => record.cardId === card.id,
+    );
+    const tags = new Set<string>([
+      ...Object.values(option?.logTags ?? {}),
+      ...Object.values(card.logTags?.[optionId] ?? {}),
+      ...Object.values(choiceRecord?.logTags ?? {}),
+    ]);
+    for (const addonId of choiceRecord?.addonIds ?? []) {
+      const addon = card.addons?.find((candidate) => candidate.id === addonId);
+      for (const tag of Object.values(addon?.logTags ?? {})) tags.add(tag);
+    }
+    if (!tags.has(reply.requiresOptionTag)) return false;
+  }
+  if (reply.requiresFlag) {
+    const value = state.flags[reply.requiresFlag.flag];
+    const expected = reply.requiresFlag.equals ?? true;
+    if (value !== expected) return false;
+  }
+  return true;
+}
+
 function participantCardView(
   state: GameState,
   card: Card,
@@ -72,13 +118,16 @@ function participantCardView(
       (candidate) =>
         candidate.toOption === choice.optionId && candidate.role === viewer,
     );
-    if (replyDef) {
-      reply = {
-        choices: replyDef.choices.map((candidate) => ({
+    if (replyDef && replyDefOpens(replyDef, state, card, choice.optionId, viewer)) {
+      const choices = replyDef.choices
+        .filter((candidate) =>
+          replyChoiceAvailable(candidate, state, state.chair),
+        )
+        .map((candidate) => ({
           id: candidate.id,
           label: candidate.label,
-        })),
-      };
+        }));
+      if (choices.length > 0) reply = { choices };
     }
   }
 

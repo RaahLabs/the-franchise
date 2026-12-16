@@ -6,27 +6,44 @@
     "kpi": {
       "label": "0.6 Profit Index + 0.4 average of the two brand values",
       "terms": [
-        { "kind": "derived", "derived": "profit_index", "weight": 0.6 },
-        { "kind": "averageMeters", "meters": ["star_brand", "new_era_brand"], "weight": 0.4 }
+        {
+          "kind": "derived",
+          "derived": "profit_index",
+          "weight": 0.6
+        },
+        {
+          "kind": "averageMeters",
+          "meters": [
+            "star_brand",
+            "new_era_brand"
+          ],
+          "weight": 0.4
+        }
       ]
     },
-    "wants": ["steady profit", "a clean story"],
-    "fears": ["sponsor exodus", "public embarrassment"]
+    "wants": [
+      "steady profit",
+      "a clean story"
+    ],
+    "fears": [
+      "sponsor exodus",
+      "public embarrassment"
+    ]
   },
   "private": {
-    "fact": "Has privately promised the lead Sponsor that the Star fronts the campaign all season.",
+    "fact": "I have promised the lead Sponsor, in writing, that the Star fronts the campaign all season. Breaking it would cost me.",
     "agendas": [
       {
         "id": "A",
-        "text": "You want to keep the Star as the face and also make the Young player captain, so nobody feels pushed out."
+        "text": "I want both of them: the Star as the face and the Young player as captain. I will not let either feel pushed out."
       },
       {
         "id": "B",
-        "text": "You want the Star to leave on his own so you save his salary, but you must never look like you pushed him out."
+        "text": "I want the Star to leave on his own. His salary is the biggest saving I can make, but I can never look like I pushed him."
       },
       {
         "id": "C",
-        "text": "You want fans and investors to see a fresh 'new era', even if it costs some money this season."
+        "text": "I want fans and investors to see a new era. I will pay for it in short-term money if I must."
       }
     ],
     "levers": [
@@ -34,13 +51,30 @@
       "sponsor contract sign-off",
       "trade veto (costs Owner Patience)",
       "one-time purse top-up of 6 (S2)"
-    ]
+    ],
+    "trustOrderTemplate": "Right now I trust [A] most, then [B], then [C]. Numbers earn my trust; promises do not."
   },
   "trustTriggers": [
-    { "id": "revenue_linked_proposals", "label": "Revenue-linked proposals" },
-    { "id": "early_heads_up", "label": "Early heads-up" },
-    { "id": "no_public_surprises", "label": "No public surprises" },
-    { "id": "credit_for_franchise_value", "label": "Credit for the franchise's value" }
+    {
+      "id": "revenue_linked_proposals",
+      "label": "Revenue-linked proposals",
+      "tell": "Bring me a proposal with a revenue line attached and I will listen to almost anything."
+    },
+    {
+      "id": "early_heads_up",
+      "label": "Early heads-up",
+      "tell": "Tell me early, before the press does, and I will back you more often than not."
+    },
+    {
+      "id": "no_public_surprises",
+      "label": "No public surprises",
+      "tell": "Never surprise me in public. If I hear it from the press first, I stop listening."
+    },
+    {
+      "id": "credit_for_franchise_value",
+      "label": "Credit for the franchise's value",
+      "tell": "Say that the franchise's value has grown on my watch and you have my ear."
+    }
   ],
   "lifelineReward": {
     "id": "budget_flex",

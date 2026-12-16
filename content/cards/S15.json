@@ -1,0 +1,2024 @@
+{
+  "id": "S15",
+  "phase": 5,
+  "title": "The Owner's Demand",
+  "status": "draft",
+  "targets": [
+    "probing",
+    "confrontation",
+    "goal",
+    "dialogue"
+  ],
+  "timeBoxMin": 11,
+  "scene": "Two days before the knockout the Owner's office sends a demand.",
+  "inserts": [
+    {
+      "role": "owner",
+      "text": "You promised the Sponsor the Star all season and need him on screen."
+    },
+    {
+      "role": "coach",
+      "text": "Your assistant says the Owner's office has been phoning players directly."
+    },
+    {
+      "role": "gm",
+      "text": "The Owner's staff asked for the team sheet two days early."
+    }
+  ],
+  "stanceMenu": [
+    "I back complying.",
+    "I would push back.",
+    "My concern is who is behind the demand.",
+    "I need more information first."
+  ],
+  "consultMenus": {
+    "owner": [
+      "Sponsor pressure",
+      "My own judgement",
+      "The board's pressure",
+      "I would rather not say"
+    ]
+  },
+  "variants": [
+    {
+      "id": "out_a",
+      "when": {
+        "path": "out",
+        "ownerAgenda": "A"
+      },
+      "scene": "The season is over. The Owner's office sends a demand about next season.",
+      "inserts": [
+        {
+          "role": "owner",
+          "text": "You promised the Sponsor the Star all season and need him on screen."
+        },
+        {
+          "role": "coach",
+          "text": "Your assistant says the Owner's office has been phoning players directly."
+        },
+        {
+          "role": "gm",
+          "text": "The Owner's staff asked for the team sheet two days early."
+        }
+      ],
+      "replaceOptions": {
+        "A": {
+          "id": "A",
+          "label": "Comply",
+          "bandwidthCost": 0,
+          "route": "appease",
+          "effects": {
+            "cohesion": -1,
+            "new_era_brand": -2,
+            "fan_sentiment": 1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": 4
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": -4
+            }
+          ],
+          "serves": [
+            "owner"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "confrontation": "appease"
+          }
+        },
+        "B": {
+          "id": "B",
+          "label": "Push back directly",
+          "bandwidthCost": 1,
+          "route": "direct",
+          "effects": {
+            "cohesion": 1,
+            "media_heat": 2,
+            "sponsor_relationship": -1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -5
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 4
+            }
+          ],
+          "conditional": [
+            {
+              "when": {
+                "scenario": "demandSource",
+                "equals": "sponsor"
+              },
+              "effects": {
+                "sponsor_relationship": -3
+              }
+            },
+            {
+              "when": {
+                "scenario": "demandSource",
+                "equals": "board"
+              },
+              "trust": [
+                {
+                  "from": "owner",
+                  "to": "chair",
+                  "delta": -3
+                }
+              ]
+            }
+          ],
+          "requiresTrust": {
+            "from": "owner",
+            "to": "gm",
+            "atLeast": 35
+          },
+          "serves": [
+            "coach"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "confrontation": "direct"
+          },
+          "notes": "Removed when Owner to GM trust is below 35 (S15 order variant)."
+        },
+        "C": {
+          "id": "C",
+          "label": "Negotiate a middle path",
+          "bandwidthCost": 1,
+          "route": "direct_private",
+          "effects": {
+            "cohesion": 1,
+            "new_era_brand": -1,
+            "fan_sentiment": -1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": 1
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 1
+            },
+            {
+              "from": "star",
+              "to": "chair",
+              "delta": -1
+            },
+            {
+              "from": "young",
+              "to": "chair",
+              "delta": -1
+            }
+          ],
+          "serves": [
+            "none"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "confrontation": "direct_private"
+          }
+        },
+        "D": {
+          "id": "D",
+          "label": "Let the Coach decide",
+          "bandwidthCost": 1,
+          "route": "third_party",
+          "effects": {
+            "cohesion": -1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -1
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 2
+            }
+          ],
+          "requiresTrust": {
+            "from": "owner",
+            "to": "gm",
+            "atLeast": 35
+          },
+          "delegate": {
+            "role": "coach",
+            "label": "The Coach picks",
+            "choices": [
+              {
+                "id": "accept",
+                "label": "Accept",
+                "effects": {
+                  "cohesion": -1,
+                  "new_era_brand": -2,
+                  "fan_sentiment": 1
+                },
+                "trust": [
+                  {
+                    "from": "owner",
+                    "to": "chair",
+                    "delta": 4
+                  },
+                  {
+                    "from": "coach",
+                    "to": "chair",
+                    "delta": 2
+                  }
+                ],
+                "tag": "accept",
+                "notes": "As option A in the Out version."
+              },
+              {
+                "id": "refuse",
+                "label": "Refuse",
+                "effects": {},
+                "trust": [
+                  {
+                    "from": "owner",
+                    "to": "coach",
+                    "delta": -6
+                  },
+                  {
+                    "from": "coach",
+                    "to": "chair",
+                    "delta": 3
+                  }
+                ],
+                "tag": "refuse"
+              },
+              {
+                "id": "you_decide",
+                "label": "You decide",
+                "effects": {
+                  "cohesion": 1,
+                  "new_era_brand": -1,
+                  "fan_sentiment": -1
+                },
+                "trust": [
+                  {
+                    "from": "owner",
+                    "to": "chair",
+                    "delta": 1
+                  },
+                  {
+                    "from": "coach",
+                    "to": "chair",
+                    "delta": 1
+                  },
+                  {
+                    "from": "star",
+                    "to": "chair",
+                    "delta": -1
+                  },
+                  {
+                    "from": "young",
+                    "to": "chair",
+                    "delta": -1
+                  }
+                ],
+                "tag": "you_decide"
+              }
+            ]
+          },
+          "serves": [
+            "coach"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "confrontation": "third_party"
+          },
+          "notes": "Removed when Owner to GM trust is below 35 (S15 order variant)."
+        }
+      },
+      "ignoreStrength": true
+    },
+    {
+      "id": "out_b",
+      "when": {
+        "path": "out",
+        "ownerAgenda": "B"
+      },
+      "scene": "Two days before the knockout the Owner's office sends a demand.",
+      "inserts": [
+        {
+          "role": "owner",
+          "text": "You want the Star's salary off next season's books."
+        },
+        {
+          "role": "coach",
+          "text": "Your assistant says the Owner's office has been phoning players directly."
+        },
+        {
+          "role": "gm",
+          "text": "The Owner's staff asked for the team sheet two days early."
+        }
+      ],
+      "replaceOptions": {
+        "A": {
+          "id": "A",
+          "label": "Comply",
+          "bandwidthCost": 0,
+          "route": "appease",
+          "effects": {
+            "team_strength": -3,
+            "new_era_brand": 2,
+            "cohesion": -2,
+            "fan_sentiment": 1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": 4
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": -4
+            },
+            {
+              "from": "star",
+              "to": "chair",
+              "delta": -8
+            }
+          ],
+          "serves": [
+            "owner"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "confrontation": "appease"
+          }
+        },
+        "B": {
+          "id": "B",
+          "label": "Push back directly",
+          "bandwidthCost": 1,
+          "route": "direct",
+          "effects": {
+            "cohesion": 1,
+            "media_heat": 2,
+            "sponsor_relationship": -1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -5
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 4
+            }
+          ],
+          "conditional": [
+            {
+              "when": {
+                "scenario": "demandSource",
+                "equals": "sponsor"
+              },
+              "effects": {
+                "sponsor_relationship": -3
+              }
+            },
+            {
+              "when": {
+                "scenario": "demandSource",
+                "equals": "board"
+              },
+              "trust": [
+                {
+                  "from": "owner",
+                  "to": "chair",
+                  "delta": -3
+                }
+              ]
+            }
+          ],
+          "requiresTrust": {
+            "from": "owner",
+            "to": "gm",
+            "atLeast": 35
+          },
+          "serves": [
+            "coach"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "confrontation": "direct"
+          },
+          "notes": "Removed when Owner to GM trust is below 35 (S15 order variant)."
+        },
+        "C": {
+          "id": "C",
+          "label": "Negotiate a middle path",
+          "bandwidthCost": 1,
+          "route": "direct_private",
+          "effects": {
+            "team_strength": -1,
+            "new_era_brand": 1,
+            "fan_sentiment": -1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": 1
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 1
+            },
+            {
+              "from": "star",
+              "to": "chair",
+              "delta": -1
+            },
+            {
+              "from": "young",
+              "to": "chair",
+              "delta": -1
+            }
+          ],
+          "serves": [
+            "none"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "confrontation": "direct_private"
+          }
+        },
+        "D": {
+          "id": "D",
+          "label": "Let the Coach decide",
+          "bandwidthCost": 1,
+          "route": "third_party",
+          "effects": {
+            "cohesion": -1,
+            "team_strength": 1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -1
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 2
+            }
+          ],
+          "requiresTrust": {
+            "from": "owner",
+            "to": "gm",
+            "atLeast": 35
+          },
+          "delegate": {
+            "role": "coach",
+            "label": "The Coach picks",
+            "choices": [
+              {
+                "id": "accept",
+                "label": "Accept",
+                "effects": {
+                  "team_strength": -3,
+                  "new_era_brand": 2,
+                  "cohesion": -2,
+                  "fan_sentiment": 1
+                },
+                "trust": [
+                  {
+                    "from": "owner",
+                    "to": "chair",
+                    "delta": 4
+                  },
+                  {
+                    "from": "coach",
+                    "to": "chair",
+                    "delta": 2
+                  },
+                  {
+                    "from": "star",
+                    "to": "chair",
+                    "delta": -8
+                  }
+                ],
+                "tag": "accept"
+              },
+              {
+                "id": "refuse",
+                "label": "Refuse",
+                "effects": {},
+                "trust": [
+                  {
+                    "from": "owner",
+                    "to": "coach",
+                    "delta": -6
+                  },
+                  {
+                    "from": "coach",
+                    "to": "chair",
+                    "delta": 3
+                  }
+                ],
+                "tag": "refuse"
+              },
+              {
+                "id": "you_decide",
+                "label": "You decide",
+                "effects": {
+                  "team_strength": -1,
+                  "new_era_brand": 1,
+                  "fan_sentiment": -1
+                },
+                "trust": [
+                  {
+                    "from": "owner",
+                    "to": "chair",
+                    "delta": 1
+                  },
+                  {
+                    "from": "coach",
+                    "to": "chair",
+                    "delta": 1
+                  },
+                  {
+                    "from": "star",
+                    "to": "chair",
+                    "delta": -1
+                  },
+                  {
+                    "from": "young",
+                    "to": "chair",
+                    "delta": -1
+                  }
+                ],
+                "tag": "you_decide"
+              }
+            ]
+          },
+          "serves": [
+            "coach"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "confrontation": "third_party"
+          },
+          "notes": "Removed when Owner to GM trust is below 35 (S15 order variant)."
+        }
+      },
+      "ignoreStrength": false
+    },
+    {
+      "id": "out_c",
+      "when": {
+        "path": "out",
+        "ownerAgenda": "C"
+      },
+      "scene": "Two days before the knockout the Owner's office sends a demand.",
+      "inserts": [
+        {
+          "role": "owner",
+          "text": "Your investors will watch next season and a new era plays better than a tired star."
+        },
+        {
+          "role": "coach",
+          "text": "Your assistant says the Owner's office has been phoning players directly."
+        },
+        {
+          "role": "gm",
+          "text": "The Owner's staff asked for the team sheet two days early."
+        }
+      ],
+      "replaceOptions": {
+        "A": {
+          "id": "A",
+          "label": "Comply",
+          "bandwidthCost": 0,
+          "route": "appease",
+          "effects": {
+            "cohesion": -5,
+            "new_era_brand": 4,
+            "fan_sentiment": 1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": 4
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": -4
+            }
+          ],
+          "serves": [
+            "owner"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "confrontation": "appease"
+          }
+        },
+        "B": {
+          "id": "B",
+          "label": "Push back directly",
+          "bandwidthCost": 1,
+          "route": "direct",
+          "effects": {
+            "cohesion": 1,
+            "media_heat": 2,
+            "sponsor_relationship": -1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -5
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 4
+            }
+          ],
+          "conditional": [
+            {
+              "when": {
+                "scenario": "demandSource",
+                "equals": "sponsor"
+              },
+              "effects": {
+                "sponsor_relationship": -3
+              }
+            },
+            {
+              "when": {
+                "scenario": "demandSource",
+                "equals": "board"
+              },
+              "trust": [
+                {
+                  "from": "owner",
+                  "to": "chair",
+                  "delta": -3
+                }
+              ]
+            }
+          ],
+          "requiresTrust": {
+            "from": "owner",
+            "to": "gm",
+            "atLeast": 35
+          },
+          "serves": [
+            "coach"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "confrontation": "direct"
+          },
+          "notes": "Removed when Owner to GM trust is below 35 (S15 order variant)."
+        },
+        "C": {
+          "id": "C",
+          "label": "Negotiate a middle path",
+          "bandwidthCost": 1,
+          "route": "direct_private",
+          "effects": {
+            "cohesion": -2,
+            "new_era_brand": 2,
+            "fan_sentiment": -1,
+            "team_strength": 1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": 1
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 1
+            },
+            {
+              "from": "star",
+              "to": "chair",
+              "delta": -1
+            },
+            {
+              "from": "young",
+              "to": "chair",
+              "delta": -1
+            }
+          ],
+          "serves": [
+            "none"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "confrontation": "direct_private"
+          }
+        },
+        "D": {
+          "id": "D",
+          "label": "Let the Coach decide",
+          "bandwidthCost": 1,
+          "route": "third_party",
+          "effects": {
+            "cohesion": -1,
+            "team_strength": 1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -1
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 2
+            }
+          ],
+          "requiresTrust": {
+            "from": "owner",
+            "to": "gm",
+            "atLeast": 35
+          },
+          "delegate": {
+            "role": "coach",
+            "label": "The Coach picks",
+            "choices": [
+              {
+                "id": "accept",
+                "label": "Accept",
+                "effects": {
+                  "cohesion": -5,
+                  "new_era_brand": 4,
+                  "fan_sentiment": 1
+                },
+                "trust": [
+                  {
+                    "from": "owner",
+                    "to": "chair",
+                    "delta": 4
+                  },
+                  {
+                    "from": "coach",
+                    "to": "chair",
+                    "delta": 2
+                  }
+                ],
+                "tag": "accept"
+              },
+              {
+                "id": "refuse",
+                "label": "Refuse",
+                "effects": {},
+                "trust": [
+                  {
+                    "from": "owner",
+                    "to": "coach",
+                    "delta": -6
+                  },
+                  {
+                    "from": "coach",
+                    "to": "chair",
+                    "delta": 3
+                  }
+                ],
+                "tag": "refuse"
+              },
+              {
+                "id": "you_decide",
+                "label": "You decide",
+                "effects": {
+                  "cohesion": -2,
+                  "new_era_brand": 2,
+                  "fan_sentiment": -1,
+                  "team_strength": 1
+                },
+                "trust": [
+                  {
+                    "from": "owner",
+                    "to": "chair",
+                    "delta": 1
+                  },
+                  {
+                    "from": "coach",
+                    "to": "chair",
+                    "delta": 1
+                  },
+                  {
+                    "from": "star",
+                    "to": "chair",
+                    "delta": -1
+                  },
+                  {
+                    "from": "young",
+                    "to": "chair",
+                    "delta": -1
+                  }
+                ],
+                "tag": "you_decide"
+              }
+            ]
+          },
+          "serves": [
+            "coach"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "confrontation": "third_party"
+          },
+          "notes": "Removed when Owner to GM trust is below 35 (S15 order variant)."
+        }
+      },
+      "ignoreStrength": false
+    },
+    {
+      "id": "agenda_b",
+      "when": {
+        "ownerAgenda": "B"
+      },
+      "scene": "Two days before the knockout the Owner's office sends a demand.",
+      "inserts": [
+        {
+          "role": "owner",
+          "text": "You want the Star's salary off next season's books and the playoffs are your window."
+        },
+        {
+          "role": "coach",
+          "text": "Your assistant says the Owner's office has been phoning players directly."
+        },
+        {
+          "role": "gm",
+          "text": "The Owner's staff asked for the team sheet two days early."
+        }
+      ],
+      "replaceOptions": {
+        "A": {
+          "id": "A",
+          "label": "Comply",
+          "bandwidthCost": 0,
+          "route": "appease",
+          "effects": {
+            "team_strength": -3,
+            "new_era_brand": 2,
+            "cohesion": -2,
+            "fan_sentiment": 1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": 4
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": -4
+            },
+            {
+              "from": "star",
+              "to": "chair",
+              "delta": -8
+            }
+          ],
+          "serves": [
+            "owner"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "confrontation": "appease"
+          }
+        },
+        "B": {
+          "id": "B",
+          "label": "Push back directly",
+          "bandwidthCost": 1,
+          "route": "direct",
+          "effects": {
+            "cohesion": 1,
+            "media_heat": 2,
+            "sponsor_relationship": -1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -5
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 4
+            }
+          ],
+          "conditional": [
+            {
+              "when": {
+                "scenario": "demandSource",
+                "equals": "sponsor"
+              },
+              "effects": {
+                "sponsor_relationship": -3
+              }
+            },
+            {
+              "when": {
+                "scenario": "demandSource",
+                "equals": "board"
+              },
+              "trust": [
+                {
+                  "from": "owner",
+                  "to": "chair",
+                  "delta": -3
+                }
+              ]
+            }
+          ],
+          "requiresTrust": {
+            "from": "owner",
+            "to": "gm",
+            "atLeast": 35
+          },
+          "serves": [
+            "coach"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "confrontation": "direct"
+          },
+          "notes": "Removed when Owner to GM trust is below 35 (S15 order variant)."
+        },
+        "C": {
+          "id": "C",
+          "label": "Negotiate a middle path",
+          "bandwidthCost": 1,
+          "route": "direct_private",
+          "effects": {
+            "team_strength": -1,
+            "new_era_brand": 1,
+            "fan_sentiment": -1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": 1
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 1
+            },
+            {
+              "from": "star",
+              "to": "chair",
+              "delta": -1
+            },
+            {
+              "from": "young",
+              "to": "chair",
+              "delta": -1
+            }
+          ],
+          "serves": [
+            "none"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "confrontation": "direct_private"
+          }
+        },
+        "D": {
+          "id": "D",
+          "label": "Let the Coach decide",
+          "bandwidthCost": 1,
+          "route": "third_party",
+          "effects": {
+            "cohesion": -1,
+            "team_strength": 1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -1
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 2
+            }
+          ],
+          "requiresTrust": {
+            "from": "owner",
+            "to": "gm",
+            "atLeast": 35
+          },
+          "delegate": {
+            "role": "coach",
+            "label": "The Coach picks",
+            "choices": [
+              {
+                "id": "accept",
+                "label": "Accept",
+                "effects": {
+                  "team_strength": -3,
+                  "new_era_brand": 2,
+                  "cohesion": -2,
+                  "fan_sentiment": 1
+                },
+                "trust": [
+                  {
+                    "from": "owner",
+                    "to": "chair",
+                    "delta": 4
+                  },
+                  {
+                    "from": "coach",
+                    "to": "chair",
+                    "delta": 2
+                  },
+                  {
+                    "from": "star",
+                    "to": "chair",
+                    "delta": -8
+                  }
+                ],
+                "tag": "accept"
+              },
+              {
+                "id": "refuse",
+                "label": "Refuse",
+                "effects": {},
+                "trust": [
+                  {
+                    "from": "owner",
+                    "to": "coach",
+                    "delta": -6
+                  },
+                  {
+                    "from": "coach",
+                    "to": "chair",
+                    "delta": 3
+                  }
+                ],
+                "tag": "refuse"
+              },
+              {
+                "id": "you_decide",
+                "label": "You decide",
+                "effects": {
+                  "team_strength": -1,
+                  "new_era_brand": 1,
+                  "fan_sentiment": -1
+                },
+                "trust": [
+                  {
+                    "from": "owner",
+                    "to": "chair",
+                    "delta": 1
+                  },
+                  {
+                    "from": "coach",
+                    "to": "chair",
+                    "delta": 1
+                  },
+                  {
+                    "from": "star",
+                    "to": "chair",
+                    "delta": -1
+                  },
+                  {
+                    "from": "young",
+                    "to": "chair",
+                    "delta": -1
+                  }
+                ],
+                "tag": "you_decide"
+              }
+            ]
+          },
+          "serves": [
+            "coach"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "confrontation": "third_party"
+          },
+          "notes": "Removed when Owner to GM trust is below 35 (S15 order variant)."
+        }
+      },
+      "ignoreStrength": false
+    },
+    {
+      "id": "agenda_c",
+      "when": {
+        "ownerAgenda": "C"
+      },
+      "scene": "Two days before the knockout the Owner's office sends a demand.",
+      "inserts": [
+        {
+          "role": "owner",
+          "text": "Your investors will watch the match and a new era plays better than a tired star."
+        },
+        {
+          "role": "coach",
+          "text": "Your assistant says the Owner's office has been phoning players directly."
+        },
+        {
+          "role": "gm",
+          "text": "The Owner's staff asked for the team sheet two days early."
+        }
+      ],
+      "replaceOptions": {
+        "A": {
+          "id": "A",
+          "label": "Comply",
+          "bandwidthCost": 0,
+          "route": "appease",
+          "effects": {
+            "cohesion": -5,
+            "new_era_brand": 4,
+            "fan_sentiment": 1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": 4
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": -4
+            }
+          ],
+          "serves": [
+            "owner"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "confrontation": "appease"
+          }
+        },
+        "B": {
+          "id": "B",
+          "label": "Push back directly",
+          "bandwidthCost": 1,
+          "route": "direct",
+          "effects": {
+            "cohesion": 1,
+            "media_heat": 2,
+            "sponsor_relationship": -1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -5
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 4
+            }
+          ],
+          "conditional": [
+            {
+              "when": {
+                "scenario": "demandSource",
+                "equals": "sponsor"
+              },
+              "effects": {
+                "sponsor_relationship": -3
+              }
+            },
+            {
+              "when": {
+                "scenario": "demandSource",
+                "equals": "board"
+              },
+              "trust": [
+                {
+                  "from": "owner",
+                  "to": "chair",
+                  "delta": -3
+                }
+              ]
+            }
+          ],
+          "requiresTrust": {
+            "from": "owner",
+            "to": "gm",
+            "atLeast": 35
+          },
+          "serves": [
+            "coach"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "confrontation": "direct"
+          },
+          "notes": "Removed when Owner to GM trust is below 35 (S15 order variant)."
+        },
+        "C": {
+          "id": "C",
+          "label": "Negotiate a middle path",
+          "bandwidthCost": 1,
+          "route": "direct_private",
+          "effects": {
+            "cohesion": -2,
+            "new_era_brand": 2,
+            "fan_sentiment": -1,
+            "team_strength": 1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": 1
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 1
+            },
+            {
+              "from": "star",
+              "to": "chair",
+              "delta": -1
+            },
+            {
+              "from": "young",
+              "to": "chair",
+              "delta": -1
+            }
+          ],
+          "serves": [
+            "none"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "confrontation": "direct_private"
+          }
+        },
+        "D": {
+          "id": "D",
+          "label": "Let the Coach decide",
+          "bandwidthCost": 1,
+          "route": "third_party",
+          "effects": {
+            "cohesion": -1,
+            "team_strength": 1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -1
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 2
+            }
+          ],
+          "requiresTrust": {
+            "from": "owner",
+            "to": "gm",
+            "atLeast": 35
+          },
+          "delegate": {
+            "role": "coach",
+            "label": "The Coach picks",
+            "choices": [
+              {
+                "id": "accept",
+                "label": "Accept",
+                "effects": {
+                  "cohesion": -5,
+                  "new_era_brand": 4,
+                  "fan_sentiment": 1
+                },
+                "trust": [
+                  {
+                    "from": "owner",
+                    "to": "chair",
+                    "delta": 4
+                  },
+                  {
+                    "from": "coach",
+                    "to": "chair",
+                    "delta": 2
+                  }
+                ],
+                "tag": "accept"
+              },
+              {
+                "id": "refuse",
+                "label": "Refuse",
+                "effects": {},
+                "trust": [
+                  {
+                    "from": "owner",
+                    "to": "coach",
+                    "delta": -6
+                  },
+                  {
+                    "from": "coach",
+                    "to": "chair",
+                    "delta": 3
+                  }
+                ],
+                "tag": "refuse"
+              },
+              {
+                "id": "you_decide",
+                "label": "You decide",
+                "effects": {
+                  "cohesion": -2,
+                  "new_era_brand": 2,
+                  "fan_sentiment": -1,
+                  "team_strength": 1
+                },
+                "trust": [
+                  {
+                    "from": "owner",
+                    "to": "chair",
+                    "delta": 1
+                  },
+                  {
+                    "from": "coach",
+                    "to": "chair",
+                    "delta": 1
+                  },
+                  {
+                    "from": "star",
+                    "to": "chair",
+                    "delta": -1
+                  },
+                  {
+                    "from": "young",
+                    "to": "chair",
+                    "delta": -1
+                  }
+                ],
+                "tag": "you_decide"
+              }
+            ]
+          },
+          "serves": [
+            "coach"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "confrontation": "third_party"
+          },
+          "notes": "Removed when Owner to GM trust is below 35 (S15 order variant)."
+        }
+      },
+      "ignoreStrength": false
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Comply",
+      "bandwidthCost": 0,
+      "route": "appease",
+      "effects": {
+        "team_strength": 3,
+        "star_fitness": -6,
+        "cohesion": -2,
+        "fan_sentiment": 1
+      },
+      "trust": [
+        {
+          "from": "owner",
+          "to": "chair",
+          "delta": 4
+        },
+        {
+          "from": "coach",
+          "to": "chair",
+          "delta": -4
+        }
+      ],
+      "serves": [
+        "owner"
+      ],
+      "outcomeMeter": "cohesion",
+      "logTags": {
+        "confrontation": "appease"
+      }
+    },
+    {
+      "id": "B",
+      "label": "Push back directly",
+      "bandwidthCost": 1,
+      "route": "direct",
+      "effects": {
+        "cohesion": 1,
+        "media_heat": 2,
+        "sponsor_relationship": -1
+      },
+      "trust": [
+        {
+          "from": "owner",
+          "to": "chair",
+          "delta": -5
+        },
+        {
+          "from": "coach",
+          "to": "chair",
+          "delta": 4
+        }
+      ],
+      "conditional": [
+        {
+          "when": {
+            "scenario": "demandSource",
+            "equals": "sponsor"
+          },
+          "effects": {
+            "sponsor_relationship": -3
+          }
+        },
+        {
+          "when": {
+            "scenario": "demandSource",
+            "equals": "board"
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -3
+            }
+          ]
+        }
+      ],
+      "requiresTrust": {
+        "from": "owner",
+        "to": "gm",
+        "atLeast": 35
+      },
+      "serves": [
+        "coach"
+      ],
+      "outcomeMeter": "cohesion",
+      "logTags": {
+        "confrontation": "direct"
+      },
+      "notes": "Removed when Owner to GM trust is below 35 (S15 order variant)."
+    },
+    {
+      "id": "C",
+      "label": "Negotiate a middle path",
+      "bandwidthCost": 1,
+      "route": "direct_private",
+      "effects": {
+        "team_strength": 3,
+        "star_fitness": -3,
+        "fan_sentiment": -1
+      },
+      "trust": [
+        {
+          "from": "owner",
+          "to": "chair",
+          "delta": 1
+        },
+        {
+          "from": "coach",
+          "to": "chair",
+          "delta": 1
+        },
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": -1
+        },
+        {
+          "from": "young",
+          "to": "chair",
+          "delta": -1
+        }
+      ],
+      "serves": [
+        "none"
+      ],
+      "outcomeMeter": "cohesion",
+      "logTags": {
+        "confrontation": "direct_private"
+      }
+    },
+    {
+      "id": "D",
+      "label": "Let the Coach decide",
+      "bandwidthCost": 1,
+      "route": "third_party",
+      "effects": {
+        "cohesion": -1,
+        "team_strength": 1
+      },
+      "trust": [
+        {
+          "from": "owner",
+          "to": "chair",
+          "delta": -1
+        },
+        {
+          "from": "coach",
+          "to": "chair",
+          "delta": 2
+        }
+      ],
+      "requiresTrust": {
+        "from": "owner",
+        "to": "gm",
+        "atLeast": 35
+      },
+      "delegate": {
+        "role": "coach",
+        "label": "The Coach picks",
+        "choices": [
+          {
+            "id": "accept",
+            "label": "Accept",
+            "effects": {
+              "team_strength": 3,
+              "star_fitness": -6,
+              "cohesion": -2,
+              "fan_sentiment": 1
+            },
+            "trust": [
+              {
+                "from": "owner",
+                "to": "chair",
+                "delta": 4
+              },
+              {
+                "from": "coach",
+                "to": "chair",
+                "delta": 2
+              }
+            ],
+            "tag": "accept"
+          },
+          {
+            "id": "refuse",
+            "label": "Refuse",
+            "effects": {},
+            "trust": [
+              {
+                "from": "owner",
+                "to": "coach",
+                "delta": -6
+              },
+              {
+                "from": "coach",
+                "to": "chair",
+                "delta": 3
+              }
+            ],
+            "tag": "refuse"
+          },
+          {
+            "id": "you_decide",
+            "label": "You decide",
+            "effects": {
+              "team_strength": 3,
+              "star_fitness": -3,
+              "fan_sentiment": -1
+            },
+            "trust": [
+              {
+                "from": "owner",
+                "to": "chair",
+                "delta": 1
+              },
+              {
+                "from": "coach",
+                "to": "chair",
+                "delta": 1
+              },
+              {
+                "from": "star",
+                "to": "chair",
+                "delta": -1
+              },
+              {
+                "from": "young",
+                "to": "chair",
+                "delta": -1
+              }
+            ],
+            "tag": "you_decide"
+          }
+        ]
+      },
+      "serves": [
+        "coach"
+      ],
+      "outcomeMeter": "cohesion",
+      "logTags": {
+        "confrontation": "third_party"
+      },
+      "notes": "Removed when Owner to GM trust is below 35 (S15 order variant)."
+    }
+  ],
+  "replies": [
+    {
+      "toOption": "A",
+      "role": "owner",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept the outcome",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "escalate",
+          "label": "Escalate publicly",
+          "effects": {
+            "media_heat": 3
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -2
+            }
+          ],
+          "tag": "public_oppose"
+        },
+        {
+          "id": "thank",
+          "label": "Thank the chair",
+          "effects": {},
+          "tag": "thank"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "coach",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the chair",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "dissent",
+          "label": "Note a written concern",
+          "effects": {},
+          "tag": "dissent"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "star",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "protest",
+          "label": "Protest publicly",
+          "effects": {
+            "media_heat": 3
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "young",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "owner",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept the outcome",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "escalate",
+          "label": "Escalate publicly",
+          "effects": {
+            "media_heat": 3
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -2
+            }
+          ],
+          "tag": "public_oppose"
+        },
+        {
+          "id": "thank",
+          "label": "Thank the chair",
+          "effects": {},
+          "tag": "thank"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "coach",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the chair",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "dissent",
+          "label": "Note a written concern",
+          "effects": {},
+          "tag": "dissent"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "star",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "protest",
+          "label": "Protest publicly",
+          "effects": {
+            "media_heat": 3
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "young",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "owner",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept the outcome",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "escalate",
+          "label": "Escalate publicly",
+          "effects": {
+            "media_heat": 3
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -2
+            }
+          ],
+          "tag": "public_oppose"
+        },
+        {
+          "id": "thank",
+          "label": "Thank the chair",
+          "effects": {},
+          "tag": "thank"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "coach",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the chair",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "dissent",
+          "label": "Note a written concern",
+          "effects": {},
+          "tag": "dissent"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "star",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "protest",
+          "label": "Protest publicly",
+          "effects": {
+            "media_heat": 3
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "young",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "owner",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept the outcome",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "escalate",
+          "label": "Escalate publicly",
+          "effects": {
+            "media_heat": 3
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -2
+            }
+          ],
+          "tag": "public_oppose"
+        },
+        {
+          "id": "thank",
+          "label": "Thank the chair",
+          "effects": {},
+          "tag": "thank"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "coach",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the chair",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "dissent",
+          "label": "Note a written concern",
+          "effects": {},
+          "tag": "dissent"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "star",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "protest",
+          "label": "Protest publicly",
+          "effects": {
+            "media_heat": 3
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "young",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "A": {
+      "low": "The squad obeys and mutters.",
+      "mid": "The change goes through without argument.",
+      "high": "The squad shrugs and trusts the process."
+    },
+    "B": {
+      "low": "The pushback leaks and the Owner's office phones the players.",
+      "mid": "A tense standoff that the match will settle.",
+      "high": "The Owner backs down, grumbling."
+    },
+    "C": {
+      "low": "The compromise satisfies nobody.",
+      "mid": "A middle path both sides can live with.",
+      "high": "A smart compromise the squad respects."
+    },
+    "D": {
+      "low": "The Coach decides and the room hears about it.",
+      "mid": "The Coach's call is accepted.",
+      "high": "The Coach's call is a relief."
+    }
+  },
+  "facilitator": {
+    "watch": "Whether anyone asks the Owner why.",
+    "debriefQuestions": [
+      "Whose demand was it, really?"
+    ]
+  },
+  "openQuestions": [
+    "TODO: Out-version inserts keep the contender wording where the source does not supply replacements.",
+    "TODO: the Coach's accept delegate choice adds to option D's own +2; confirm whether it should replace it.",
+    "TODO: reply sets for the GM and Sponsor."
+  ]
+}

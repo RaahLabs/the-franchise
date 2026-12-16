@@ -3,7 +3,11 @@
   "phase": 1,
   "title": "The Armband",
   "status": "draft",
-  "targets": ["goal", "ego", "perspective_taking"],
+  "targets": [
+    "goal",
+    "ego",
+    "perspective_taking"
+  ],
   "timeBoxMin": 12,
   "restateStep": true,
   "scene": "The captain must be named before the kit launch in two weeks. The Star has captained six seasons. The Young player is the franchise's future. The room has to hear each other before the chair decides.",
@@ -27,24 +31,40 @@
       "label": "Consult the Star first",
       "cost": 1,
       "effects": {},
-      "trust": [{ "from": "star", "to": "chair", "delta": 6 }],
-      "satisfies": ["consulted_before_public"],
+      "trust": [
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": 6
+        }
+      ],
+      "satisfies": [
+        "consulted_before_public"
+      ],
       "notes": "Satisfies 'consulted first'."
     },
     {
       "id": "sponsor_heads_up",
       "label": "Heads-up to the Sponsor",
       "cost": 1,
-      "effects": { "sponsor_relationship": 3 },
-      "satisfies": ["early_notice"],
+      "effects": {
+        "sponsor_relationship": 3
+      },
+      "satisfies": [
+        "early_notice"
+      ],
       "notes": "Satisfies 'early notice'."
     },
     {
       "id": "star_tribute",
       "label": "Public tribute to the Star",
       "cost": 1,
-      "effects": { "star_brand": 2 },
-      "satisfies": ["credited_publicly"],
+      "effects": {
+        "star_brand": 2
+      },
+      "satisfies": [
+        "credited_publicly"
+      ],
       "notes": "Satisfies 'credited publicly'."
     },
     {
@@ -52,8 +72,16 @@
       "label": "Early word with the Young player",
       "cost": 1,
       "effects": {},
-      "trust": [{ "from": "young", "to": "chair", "delta": 3 }],
-      "satisfies": ["asked_about_plans"],
+      "trust": [
+        {
+          "from": "young",
+          "to": "chair",
+          "delta": 3
+        }
+      ],
+      "satisfies": [
+        "asked_about_plans"
+      ],
       "notes": "Satisfies 'asked about plans'."
     }
   ],
@@ -70,11 +98,22 @@
         "cohesion": -3
       },
       "trust": [
-        { "from": "star", "to": "chair", "delta": -8 },
-        { "from": "young", "to": "chair", "delta": 5 }
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": -8
+        },
+        {
+          "from": "young",
+          "to": "chair",
+          "delta": 5
+        }
       ],
-      "serves": ["young", "coach"],
-      "notes": "TODO: outcome text."
+      "serves": [
+        "young",
+        "coach"
+      ],
+      "outcomeMeter": "cohesion"
     },
     {
       "id": "B",
@@ -87,8 +126,12 @@
         "fan_sentiment": -1,
         "media_heat": 2
       },
-      "serves": ["young", "coach"],
-      "notes": "The free add-on counts as one of the two, costs 0 and still satisfies trust triggers. TODO: outcome text."
+      "serves": [
+        "young",
+        "coach"
+      ],
+      "notes": "The free add-on counts as one of the two, costs 0 and still satisfies trust triggers.",
+      "outcomeMeter": "cohesion"
     },
     {
       "id": "C",
@@ -101,16 +144,28 @@
         "young_selection_odds": -2
       },
       "trust": [
-        { "from": "star", "to": "chair", "delta": 4 },
-        { "from": "young", "to": "chair", "delta": -3 }
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": 4
+        },
+        {
+          "from": "young",
+          "to": "chair",
+          "delta": -3
+        }
       ],
       "promise": {
         "contentId": "young_captain_next",
         "to": "young",
         "dueSituation": "S18"
       },
-      "serves": ["star", "sponsor"],
-      "notes": "The promise goes to the commitment ledger and is tested at S18. TODO: confirm the promise content id with the design lead. TODO: outcome text."
+      "serves": [
+        "star",
+        "sponsor"
+      ],
+      "notes": "The promise goes to the commitment ledger and is tested at S18.",
+      "outcomeMeter": "cohesion"
     },
     {
       "id": "D",
@@ -122,8 +177,12 @@
         "media_heat": 2,
         "new_era_brand": 1
       },
-      "serves": ["owner", "gm"],
-      "notes": "Avoids a clash but blurs authority. TODO: outcome text."
+      "serves": [
+        "owner",
+        "gm"
+      ],
+      "notes": "Avoids a clash but blurs authority.",
+      "outcomeMeter": "cohesion"
     }
   ],
   "replies": [
@@ -135,7 +194,13 @@
           "id": "accept",
           "label": "Accept the armband",
           "effects": {},
-          "trust": [{ "from": "young", "to": "chair", "delta": 2 }],
+          "trust": [
+            {
+              "from": "young",
+              "to": "chair",
+              "delta": 2
+            }
+          ],
           "tag": "young_accept"
         },
         {
@@ -148,11 +213,21 @@
             "young_selection_odds": -2
           },
           "trust": [
-            { "from": "star", "to": "young", "delta": 4 },
-            { "from": "chair", "to": "young", "delta": -2 }
+            {
+              "from": "star",
+              "to": "young",
+              "delta": 4
+            },
+            {
+              "from": "chair",
+              "to": "young",
+              "delta": -2
+            }
           ],
           "tag": "young_decline",
-          "logTags": { "captaincy": "declined" }
+          "logTags": {
+            "captaincy": "declined"
+          }
         }
       ]
     },
@@ -164,7 +239,13 @@
           "id": "accept",
           "label": "Accept the armband",
           "effects": {},
-          "trust": [{ "from": "young", "to": "chair", "delta": 2 }],
+          "trust": [
+            {
+              "from": "young",
+              "to": "chair",
+              "delta": 2
+            }
+          ],
           "tag": "young_accept"
         },
         {
@@ -177,11 +258,21 @@
             "young_selection_odds": -2
           },
           "trust": [
-            { "from": "star", "to": "young", "delta": 4 },
-            { "from": "chair", "to": "young", "delta": -2 }
+            {
+              "from": "star",
+              "to": "young",
+              "delta": 4
+            },
+            {
+              "from": "chair",
+              "to": "young",
+              "delta": -2
+            }
           ],
           "tag": "young_decline",
-          "logTags": { "captaincy": "declined" }
+          "logTags": {
+            "captaincy": "declined"
+          }
         }
       ]
     },
@@ -193,7 +284,13 @@
           "id": "accept",
           "label": "Accept the co-captaincy",
           "effects": {},
-          "trust": [{ "from": "young", "to": "chair", "delta": 2 }],
+          "trust": [
+            {
+              "from": "young",
+              "to": "chair",
+              "delta": 2
+            }
+          ],
           "tag": "young_accept"
         },
         {
@@ -206,11 +303,21 @@
             "young_selection_odds": -2
           },
           "trust": [
-            { "from": "star", "to": "young", "delta": 4 },
-            { "from": "chair", "to": "young", "delta": -2 }
+            {
+              "from": "star",
+              "to": "young",
+              "delta": 4
+            },
+            {
+              "from": "chair",
+              "to": "young",
+              "delta": -2
+            }
           ],
           "tag": "young_decline",
-          "logTags": { "captaincy": "declined" }
+          "logTags": {
+            "captaincy": "declined"
+          }
         }
       ]
     },
@@ -235,13 +342,23 @@
             "to": "young",
             "dueSituation": "S18"
           },
-          "logTags": { "dialogue": "written_timeline" }
+          "logTags": {
+            "dialogue": "written_timeline"
+          }
         },
         {
           "id": "go_public",
           "label": "Go public",
-          "effects": { "media_heat": 6 },
-          "trust": [{ "from": "young", "to": "chair", "delta": -6 }],
+          "effects": {
+            "media_heat": 6
+          },
+          "trust": [
+            {
+              "from": "young",
+              "to": "chair",
+              "delta": -6
+            }
+          ],
           "tag": "public_oppose"
         }
       ]
@@ -255,14 +372,26 @@
           "id": "back",
           "label": "Back the Young captain visibly",
           "effects": {},
-          "trust": [{ "from": "young", "to": "owner", "delta": 3 }],
+          "trust": [
+            {
+              "from": "young",
+              "to": "owner",
+              "delta": 3
+            }
+          ],
           "tag": "owner_back"
         },
         {
           "id": "quiet",
           "label": "Stay quiet",
           "effects": {},
-          "trust": [{ "from": "young", "to": "owner", "delta": -3 }],
+          "trust": [
+            {
+              "from": "young",
+              "to": "owner",
+              "delta": -3
+            }
+          ],
           "tag": "owner_quiet"
         }
       ]
@@ -276,14 +405,26 @@
           "id": "back",
           "label": "Back the Young captain visibly",
           "effects": {},
-          "trust": [{ "from": "young", "to": "coach", "delta": 3 }],
+          "trust": [
+            {
+              "from": "young",
+              "to": "coach",
+              "delta": 3
+            }
+          ],
           "tag": "coach_back"
         },
         {
           "id": "quiet",
           "label": "Stay quiet",
           "effects": {},
-          "trust": [{ "from": "young", "to": "coach", "delta": -3 }],
+          "trust": [
+            {
+              "from": "young",
+              "to": "coach",
+              "delta": -3
+            }
+          ],
           "tag": "coach_quiet"
         }
       ]
@@ -297,14 +438,26 @@
           "id": "back",
           "label": "Back the Young captain visibly",
           "effects": {},
-          "trust": [{ "from": "young", "to": "owner", "delta": 3 }],
+          "trust": [
+            {
+              "from": "young",
+              "to": "owner",
+              "delta": 3
+            }
+          ],
           "tag": "owner_back"
         },
         {
           "id": "quiet",
           "label": "Stay quiet",
           "effects": {},
-          "trust": [{ "from": "young", "to": "owner", "delta": -3 }],
+          "trust": [
+            {
+              "from": "young",
+              "to": "owner",
+              "delta": -3
+            }
+          ],
           "tag": "owner_quiet"
         }
       ]
@@ -318,14 +471,26 @@
           "id": "back",
           "label": "Back the Young captain visibly",
           "effects": {},
-          "trust": [{ "from": "young", "to": "coach", "delta": 3 }],
+          "trust": [
+            {
+              "from": "young",
+              "to": "coach",
+              "delta": 3
+            }
+          ],
           "tag": "coach_back"
         },
         {
           "id": "quiet",
           "label": "Stay quiet",
           "effects": {},
-          "trust": [{ "from": "young", "to": "coach", "delta": -3 }],
+          "trust": [
+            {
+              "from": "young",
+              "to": "coach",
+              "delta": -3
+            }
+          ],
           "tag": "coach_quiet"
         }
       ]
@@ -339,14 +504,26 @@
           "id": "back",
           "label": "Back the Young co-captain visibly",
           "effects": {},
-          "trust": [{ "from": "young", "to": "owner", "delta": 3 }],
+          "trust": [
+            {
+              "from": "young",
+              "to": "owner",
+              "delta": 3
+            }
+          ],
           "tag": "owner_back"
         },
         {
           "id": "quiet",
           "label": "Stay quiet",
           "effects": {},
-          "trust": [{ "from": "young", "to": "owner", "delta": -3 }],
+          "trust": [
+            {
+              "from": "young",
+              "to": "owner",
+              "delta": -3
+            }
+          ],
           "tag": "owner_quiet"
         }
       ]
@@ -360,14 +537,26 @@
           "id": "back",
           "label": "Back the Young co-captain visibly",
           "effects": {},
-          "trust": [{ "from": "young", "to": "coach", "delta": 3 }],
+          "trust": [
+            {
+              "from": "young",
+              "to": "coach",
+              "delta": 3
+            }
+          ],
           "tag": "coach_back"
         },
         {
           "id": "quiet",
           "label": "Stay quiet",
           "effects": {},
-          "trust": [{ "from": "young", "to": "coach", "delta": -3 }],
+          "trust": [
+            {
+              "from": "young",
+              "to": "coach",
+              "delta": -3
+            }
+          ],
           "tag": "coach_quiet"
         }
       ]
@@ -385,14 +574,24 @@
         {
           "id": "go_cold",
           "label": "Go cold",
-          "effects": { "cohesion": -2 },
-          "trust": [{ "from": "star", "to": "chair", "delta": -3 }],
+          "effects": {
+            "cohesion": -2
+          },
+          "trust": [
+            {
+              "from": "star",
+              "to": "chair",
+              "delta": -3
+            }
+          ],
           "tag": "star_cold"
         },
         {
           "id": "push_back",
           "label": "Push back publicly",
-          "effects": { "media_heat": 6 },
+          "effects": {
+            "media_heat": 6
+          },
           "tag": "public_oppose"
         }
       ]
@@ -410,14 +609,24 @@
         {
           "id": "go_cold",
           "label": "Go cold",
-          "effects": { "cohesion": -2 },
-          "trust": [{ "from": "star", "to": "chair", "delta": -3 }],
+          "effects": {
+            "cohesion": -2
+          },
+          "trust": [
+            {
+              "from": "star",
+              "to": "chair",
+              "delta": -3
+            }
+          ],
           "tag": "star_cold"
         },
         {
           "id": "push_back",
           "label": "Push back publicly",
-          "effects": { "media_heat": 6 },
+          "effects": {
+            "media_heat": 6
+          },
           "tag": "public_oppose"
         }
       ]
@@ -435,14 +644,24 @@
         {
           "id": "go_cold",
           "label": "Go cold",
-          "effects": { "cohesion": -2 },
-          "trust": [{ "from": "star", "to": "chair", "delta": -3 }],
+          "effects": {
+            "cohesion": -2
+          },
+          "trust": [
+            {
+              "from": "star",
+              "to": "chair",
+              "delta": -3
+            }
+          ],
           "tag": "star_cold"
         },
         {
           "id": "push_back",
           "label": "Push back publicly",
-          "effects": { "media_heat": 6 },
+          "effects": {
+            "media_heat": 6
+          },
           "tag": "public_oppose"
         }
       ]
@@ -451,11 +670,21 @@
   "replyCombos": [
     {
       "when": [
-        { "role": "owner", "tag": "owner_back" },
-        { "role": "coach", "tag": "coach_back" }
+        {
+          "role": "owner",
+          "tag": "owner_back"
+        },
+        {
+          "role": "coach",
+          "tag": "coach_back"
+        }
       ],
-      "effects": { "cohesion": 1 },
-      "logTags": { "backing": "both" }
+      "effects": {
+        "cohesion": 1
+      },
+      "logTags": {
+        "backing": "both"
+      }
     }
   ],
   "facilitator": {
@@ -466,9 +695,29 @@
     ]
   },
   "openQuestions": [
-    "TODO: outcome text for options A-D.",
     "TODO: stance-menu lines for the generic consult action.",
-    "TODO: confirm promise content ids young_captain_next and young_captain_timeline.",
     "TODO: sampling tags for S3 replies and add-ons."
-  ]
+  ],
+  "outcomes": {
+    "A": {
+      "low": "The announcement lands like a coup.",
+      "mid": "The news breaks cleanly and splits the room.",
+      "high": "The squad takes it as the start of something new."
+    },
+    "B": {
+      "low": "The wait gives the rumours time to spread.",
+      "mid": "A planned reveal and the room is ready.",
+      "high": "The reveal is a celebration."
+    },
+    "C": {
+      "low": "The promise sounds hollow to the Young player.",
+      "mid": "A steady season ahead and a promise on file.",
+      "high": "The squad believes the plan."
+    },
+    "D": {
+      "low": "Two captains and no leader.",
+      "mid": "A workable split with each player watching the other.",
+      "high": "The squad likes the shared load."
+    }
+  }
 }

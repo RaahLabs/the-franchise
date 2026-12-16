@@ -1,0 +1,357 @@
+{
+  "id": "S5",
+  "phase": 2,
+  "title": "The Start",
+  "status": "draft",
+  "targets": ["risk", "ego"],
+  "timeBoxMin": 11,
+  "scene": "Two matches played, two lost. You are 9th of 10. Social media is loud and a sponsor executive has called. The XI picked at S4 is under fire.",
+  "inserts": [
+    {
+      "role": "coach",
+      "text": "The bench players are training well, but nobody has seen them in a real match."
+    },
+    {
+      "role": "owner",
+      "text": "Two sponsors asked you whether the Coach is still the right man."
+    },
+    {
+      "role": "star",
+      "text": "The dressing room is split on whether to change anything."
+    }
+  ],
+  "stanceMenu": [
+    "I back staying the course.",
+    "I would change the XI.",
+    "My concern is how we look to the sponsors.",
+    "I need more information first."
+  ],
+  "variants": [
+    {
+      "id": "mixed_start",
+      "when": { "firstHalfRecord": "1-1" },
+      "scene": "One win, one loss, mid-table. Social media is loud and a sponsor executive has called. The XI picked at S4 is under fire.",
+      "optionOverrides": {
+        "A": {
+          "effects": { "media_heat": 1, "fan_sentiment": 0 },
+          "trust": [{ "from": "owner", "to": "chair", "delta": 0 }]
+        }
+      }
+    },
+    {
+      "id": "flying_start",
+      "when": { "firstHalfRecord": "2-0" },
+      "scene": "Two wins and calls to rest the Star. The XI picked at S4 is being praised.",
+      "addonOverrides": {
+        "own_it": { "label": "Share the credit publicly" }
+      },
+      "optionOverrides": {
+        "A": {
+          "effects": { "media_heat": 0, "fan_sentiment": 2 },
+          "trust": [{ "from": "owner", "to": "chair", "delta": 2 }],
+          "delayed": [{ "after": 1, "effects": { "team_strength": 1 } }]
+        },
+        "B": {
+          "effects": { "cohesion": -6, "fan_sentiment": -1 }
+        },
+        "D": {
+          "effects": { "cohesion": 2 }
+        }
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Stay the course",
+      "bandwidthCost": 0,
+      "effects": { "media_heat": 3, "fan_sentiment": -2 },
+      "trust": [
+        { "from": "owner", "to": "chair", "delta": -3 },
+        { "from": "coach", "to": "chair", "delta": 2 }
+      ],
+      "delayed": [
+        { "after": 1, "effects": { "team_strength": 3 }, "note": "The XI settles." }
+      ],
+      "serves": ["coach"],
+      "outcomeMeter": "cohesion",
+      "logTags": { "risk": "safe" }
+    },
+    {
+      "id": "B",
+      "label": "Shake up the XI",
+      "bandwidthCost": 1,
+      "effects": { "cohesion": -4, "media_heat": 2 },
+      "trust": [
+        { "from": "coach", "to": "chair", "delta": -2 },
+        { "from": "star", "to": "chair", "delta": -2 }
+      ],
+      "delayed": [
+        {
+          "after": 1,
+          "effects": { "team_strength": 7 },
+          "when": { "scenario": "benchQuality", "equals": "high" },
+          "note": "High Bench Quality."
+        },
+        {
+          "after": 1,
+          "effects": { "team_strength": 0 },
+          "when": { "scenario": "benchQuality", "equals": "medium" },
+          "note": "Medium Bench Quality."
+        }
+      ],
+      "serves": ["owner"],
+      "outcomeMeter": "cohesion",
+      "logTags": { "risk": "bold" }
+    },
+    {
+      "id": "C",
+      "label": "Reverse the S4 call",
+      "bandwidthCost": 0,
+      "loadFlip": true,
+      "effects": { "team_strength": 2, "media_heat": 3, "fan_sentiment": -1, "cohesion": 1 },
+      "trust": [
+        { "from": "coach", "to": "chair", "delta": 3, "whenLoad": "managed" },
+        { "from": "star", "to": "chair", "delta": -2, "whenLoad": "managed" },
+        { "from": "star", "to": "chair", "delta": 3, "whenLoad": "full" },
+        { "from": "young", "to": "chair", "delta": -2, "whenLoad": "full" },
+        { "from": "coach", "to": "chair", "delta": -1, "whenLoad": "full" }
+      ],
+      "serves": ["none"],
+      "outcomeMeter": "cohesion",
+      "logTags": { "risk": "neutral", "ego": "reversing_on_evidence" }
+    },
+    {
+      "id": "D",
+      "label": "Players-only meeting",
+      "bandwidthCost": 2,
+      "effects": { "cohesion": 4, "fan_sentiment": -1 },
+      "trust": [
+        { "from": "star", "to": "chair", "delta": 2 },
+        { "from": "young", "to": "chair", "delta": 2 },
+        { "from": "owner", "to": "chair", "delta": -2 }
+      ],
+      "delayed": [
+        {
+          "after": 2,
+          "effects": { "team_strength": 2 },
+          "whenState": { "meter": "cohesion", "atLeast": 34 },
+          "note": "If Cohesion is Mid or High when the effect lands."
+        }
+      ],
+      "serves": ["star", "young"],
+      "outcomeMeter": "cohesion",
+      "logTags": { "risk": "neutral" }
+    }
+  ],
+  "addons": [
+    {
+      "id": "own_it",
+      "label": "Own it publicly",
+      "cost": 1,
+      "effects": { "media_heat": -2, "cohesion": 2 },
+      "trust": [
+        { "from": "star", "to": "chair", "delta": 2 },
+        { "from": "young", "to": "chair", "delta": 2 },
+        { "from": "coach", "to": "chair", "delta": 2 }
+      ],
+      "logTags": { "ego": "ego_yield" }
+    },
+    {
+      "id": "coach_cameras",
+      "label": "Put the Coach in front of the cameras",
+      "cost": 1,
+      "effects": { "media_heat": -1, "cohesion": -2 },
+      "trust": [{ "from": "coach", "to": "chair", "delta": -4 }],
+      "logTags": { "ego": "ego_deflect" }
+    },
+    {
+      "id": "sponsor_first",
+      "label": "Call the Sponsor first",
+      "cost": 1,
+      "effects": { "sponsor_relationship": 2 },
+      "trust": [{ "from": "sponsor", "to": "chair", "delta": 3 }],
+      "satisfies": ["early_notice"]
+    }
+  ],
+  "replies": [
+    {
+      "toOption": "A",
+      "role": "owner",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the chair publicly",
+          "effects": { "media_heat": -1 },
+          "trust": [{ "from": "owner", "to": "chair", "delta": 2 }],
+          "tag": "back"
+        },
+        {
+          "id": "written_plan",
+          "label": "Demand a written plan",
+          "effects": {},
+          "tag": "demand_plan",
+          "notes": "TODO: charge the chair 1 bandwidth in the next situation."
+        },
+        {
+          "id": "step_in",
+          "label": "Threaten to step in",
+          "effects": {},
+          "trust": [{ "from": "owner", "to": "chair", "delta": -2 }],
+          "tag": "threaten",
+          "notes": "TODO: set the Owner's no-Patience veto for the next trade."
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "owner",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the chair publicly",
+          "effects": { "media_heat": -1 },
+          "trust": [{ "from": "owner", "to": "chair", "delta": 2 }],
+          "tag": "back"
+        },
+        {
+          "id": "written_plan",
+          "label": "Demand a written plan",
+          "effects": {},
+          "tag": "demand_plan",
+          "notes": "TODO: charge the chair 1 bandwidth in the next situation."
+        },
+        {
+          "id": "step_in",
+          "label": "Threaten to step in",
+          "effects": {},
+          "trust": [{ "from": "owner", "to": "chair", "delta": -2 }],
+          "tag": "threaten",
+          "notes": "TODO: set the Owner's no-Patience veto for the next trade."
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "star",
+      "choices": [
+        { "id": "back", "label": "Back publicly", "effects": { "cohesion": 1 }, "tag": "back" },
+        {
+          "id": "experience",
+          "label": "Say 'we need experience' publicly",
+          "effects": { "media_heat": 4, "cohesion": -2 },
+          "tag": "public_oppose"
+        },
+        { "id": "quiet", "label": "Stay quiet", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "star",
+      "choices": [
+        { "id": "back", "label": "Back publicly", "effects": { "cohesion": 1 }, "tag": "back" },
+        {
+          "id": "experience",
+          "label": "Say 'we need experience' publicly",
+          "effects": { "media_heat": 4, "cohesion": -2 },
+          "tag": "public_oppose"
+        },
+        { "id": "quiet", "label": "Stay quiet", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "star",
+      "choices": [
+        { "id": "back", "label": "Back publicly", "effects": { "cohesion": 1 }, "tag": "back" },
+        {
+          "id": "experience",
+          "label": "Say 'we need experience' publicly",
+          "effects": { "media_heat": 4, "cohesion": -2 },
+          "tag": "public_oppose"
+        },
+        { "id": "quiet", "label": "Stay quiet", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "star",
+      "choices": [
+        { "id": "back", "label": "Back publicly", "effects": { "cohesion": 1 }, "tag": "back" },
+        {
+          "id": "experience",
+          "label": "Say 'we need experience' publicly",
+          "effects": { "media_heat": 4, "cohesion": -2 },
+          "tag": "public_oppose"
+        },
+        { "id": "quiet", "label": "Stay quiet", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "young",
+      "choices": [
+        { "id": "plan", "label": "Ask what the plan is", "effects": {}, "tag": "dialogue_initiation" },
+        { "id": "back", "label": "Back the plan", "effects": {}, "tag": "back" },
+        { "id": "quiet", "label": "Go quiet", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "young",
+      "choices": [
+        { "id": "plan", "label": "Ask what the plan is", "effects": {}, "tag": "dialogue_initiation" },
+        { "id": "back", "label": "Back the plan", "effects": {}, "tag": "back" },
+        { "id": "quiet", "label": "Go quiet", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "young",
+      "choices": [
+        { "id": "plan", "label": "Ask what the plan is", "effects": {}, "tag": "dialogue_initiation" },
+        { "id": "back", "label": "Back the plan", "effects": {}, "tag": "back" },
+        { "id": "quiet", "label": "Go quiet", "effects": {}, "tag": "quiet" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "young",
+      "choices": [
+        { "id": "plan", "label": "Ask what the plan is", "effects": {}, "tag": "dialogue_initiation" },
+        { "id": "back", "label": "Back the plan", "effects": {}, "tag": "back" },
+        { "id": "quiet", "label": "Go quiet", "effects": {}, "tag": "quiet" }
+      ]
+    }
+  ],
+  "outcomes": {
+    "A": {
+      "low": "The dressing room goes silent; the second loss looked like the same mistake.",
+      "mid": "Calm words from the dugout; the team grinds on.",
+      "high": "The squad trusts the plan and the captain's calm goes viral."
+    },
+    "B": {
+      "low": "Three new faces and no glue; the changes look desperate.",
+      "mid": "The new XI is nervous but willing.",
+      "high": "The changes feel fresh and the squad buys in."
+    },
+    "C": {
+      "low": "The U-turn feels like panic.",
+      "mid": "The Coach nods; the Star and Young trade glances.",
+      "high": "Owning the mistake earns respect."
+    },
+    "D": {
+      "low": "The meeting turns into blame.",
+      "mid": "Some honest talk; nothing is solved yet.",
+      "high": "The room clears the air and laughs for the first time in a week."
+    }
+  },
+  "facilitator": {
+    "watch": "Who speaks first in the silent window and whether the chair uses the word 'my call' or 'the plan'.",
+    "debriefQuestions": ["What would have to be true for you to change your mind?"]
+  },
+  "openQuestions": [
+    "TODO: short reply sets for the Sponsor, Coach and GM.",
+    "TODO: encode the Owner's written-plan bandwidth cost and no-Patience veto."
+  ]
+}

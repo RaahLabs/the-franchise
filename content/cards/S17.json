@@ -1,0 +1,1058 @@
+{
+  "id": "S17",
+  "phase": 6,
+  "title": "Credit and Blame",
+  "status": "draft",
+  "targets": [
+    "ego"
+  ],
+  "timeBoxMin": 11,
+  "scene": "You lost the Final by a whisker and the media wants a villain.",
+  "inserts": [
+    {
+      "role": "owner",
+      "text": "Your investors will read the first line of the statement."
+    },
+    {
+      "role": "coach",
+      "text": "Your staff has a clause that protects them from public blame."
+    },
+    {
+      "role": "star",
+      "text": "The stats make your case better than anyone's (this insert belongs to whichever of the Star or Young player has the higher KPI)."
+    }
+  ],
+  "stanceMenu": [
+    "I back sharing the credit.",
+    "I would own the result myself.",
+    "My concern is how the Owner reads it.",
+    "I need more information first."
+  ],
+  "variants": [
+    {
+      "id": "champion",
+      "when": {
+        "knockoutExit": "champion"
+      },
+      "scene": "You won the title and the media wants a hero.",
+      "optionOverrides": {
+        "A": {
+          "effects": {
+            "cohesion": 2
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -2
+            }
+          ]
+        },
+        "B": {
+          "effects": {
+            "fan_sentiment": 2
+          }
+        },
+        "C": {
+          "target": {
+            "label": "Who takes the credit or blame?",
+            "allowed": [
+              "owner",
+              "gm",
+              "coach",
+              "star",
+              "young",
+              "sponsor"
+            ],
+            "excludeChair": true,
+            "trust": [
+              {
+                "from": "target",
+                "to": "chair",
+                "delta": 4
+              }
+            ],
+            "effectsWhenTarget": {
+              "star": {
+                "star_brand": 3
+              },
+              "young": {
+                "new_era_brand": 3
+              }
+            },
+            "othersTrust": [
+              {
+                "from": "target",
+                "to": "chair",
+                "delta": -2
+              }
+            ]
+          }
+        },
+        "D": {
+          "effects": {
+            "fan_sentiment": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "out",
+      "when": {
+        "whenFlag": {
+          "flag": "season_result",
+          "equals": "out"
+        }
+      },
+      "scene": "The season ended early and the Owner wants a name.",
+      "optionOverrides": {
+        "A": {
+          "effects": {
+            "fan_sentiment": -1
+          }
+        },
+        "B": {
+          "effects": {
+            "fan_sentiment": -1
+          }
+        }
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Share the credit and own the misses",
+      "bandwidthCost": 0,
+      "effects": {
+        "cohesion": 3,
+        "fan_sentiment": 1,
+        "media_heat": 2
+      },
+      "trust": [
+        {
+          "from": "gm",
+          "to": "chair",
+          "delta": 3
+        },
+        {
+          "from": "coach",
+          "to": "chair",
+          "delta": 3
+        },
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": 3
+        },
+        {
+          "from": "young",
+          "to": "chair",
+          "delta": 3
+        },
+        {
+          "from": "sponsor",
+          "to": "chair",
+          "delta": 3
+        },
+        {
+          "from": "owner",
+          "to": "chair",
+          "delta": -2
+        }
+      ],
+      "serves": [
+        "none"
+      ],
+      "outcomeMeter": "cohesion",
+      "logTags": {
+        "ego": "ego_yield"
+      }
+    },
+    {
+      "id": "B",
+      "label": "Take the credit",
+      "bandwidthCost": 0,
+      "effects": {
+        "fan_sentiment": 2,
+        "cohesion": -4
+      },
+      "trust": [
+        {
+          "from": "owner",
+          "to": "chair",
+          "delta": 3
+        },
+        {
+          "from": "coach",
+          "to": "chair",
+          "delta": -4
+        },
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": -4
+        },
+        {
+          "from": "young",
+          "to": "chair",
+          "delta": -4
+        }
+      ],
+      "serves": [
+        "owner"
+      ],
+      "outcomeMeter": "cohesion",
+      "logTags": {
+        "ego": "ego_hold"
+      }
+    },
+    {
+      "id": "C",
+      "label": "Single out one person",
+      "bandwidthCost": 0,
+      "effects": {
+        "fan_sentiment": 1,
+        "media_heat": -2,
+        "cohesion": -3
+      },
+      "trust": [
+        {
+          "from": "owner",
+          "to": "chair",
+          "delta": 3
+        }
+      ],
+      "target": {
+        "label": "Who takes the credit or blame?",
+        "allowed": [
+          "owner",
+          "gm",
+          "coach",
+          "star",
+          "young",
+          "sponsor"
+        ],
+        "excludeChair": true,
+        "trust": [
+          {
+            "from": "target",
+            "to": "chair",
+            "delta": -8
+          }
+        ],
+        "effectsWhenTarget": {},
+        "blamePushed": true,
+        "logTag": "blame_pushed"
+      },
+      "serves": [
+        "owner"
+      ],
+      "outcomeMeter": "cohesion",
+      "logTags": {
+        "ego": "ego_deflect"
+      }
+    },
+    {
+      "id": "D",
+      "label": "Let the Coach front the statement",
+      "bandwidthCost": 1,
+      "effects": {
+        "fan_sentiment": 1,
+        "cohesion": 1,
+        "media_heat": 1
+      },
+      "trust": [
+        {
+          "from": "coach",
+          "to": "chair",
+          "delta": 3
+        },
+        {
+          "from": "owner",
+          "to": "chair",
+          "delta": -2
+        }
+      ],
+      "serves": [
+        "coach"
+      ],
+      "outcomeMeter": "cohesion",
+      "logTags": {
+        "ego": "delegate"
+      },
+      "notes": "TODO: the Coach's sub-menu is not authored."
+    }
+  ],
+  "replies": [
+    {
+      "toOption": "A",
+      "role": "owner",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the chair",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "criticise",
+          "label": "Criticise publicly",
+          "effects": {},
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -2
+            }
+          ],
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "gm",
+      "choices": [
+        {
+          "id": "gracious",
+          "label": "Accept the credit or blame graciously",
+          "effects": {},
+          "tag": "ego_yield"
+        },
+        {
+          "id": "contest",
+          "label": "Contest it publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose",
+          "logTags": {
+            "ego": "ego_hold"
+          }
+        },
+        {
+          "id": "quiet",
+          "label": "Say nothing",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "coach",
+      "choices": [
+        {
+          "id": "gracious",
+          "label": "Accept the credit or blame graciously",
+          "effects": {},
+          "tag": "ego_yield"
+        },
+        {
+          "id": "contest",
+          "label": "Contest it publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose",
+          "logTags": {
+            "ego": "ego_hold"
+          }
+        },
+        {
+          "id": "quiet",
+          "label": "Say nothing",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "star",
+      "choices": [
+        {
+          "id": "gracious",
+          "label": "Accept the credit or blame graciously",
+          "effects": {},
+          "tag": "ego_yield"
+        },
+        {
+          "id": "contest",
+          "label": "Contest it publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose",
+          "logTags": {
+            "ego": "ego_hold"
+          }
+        },
+        {
+          "id": "quiet",
+          "label": "Say nothing",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "young",
+      "choices": [
+        {
+          "id": "gracious",
+          "label": "Accept the credit or blame graciously",
+          "effects": {},
+          "tag": "ego_yield"
+        },
+        {
+          "id": "contest",
+          "label": "Contest it publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose",
+          "logTags": {
+            "ego": "ego_hold"
+          }
+        },
+        {
+          "id": "quiet",
+          "label": "Say nothing",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "sponsor",
+      "choices": [
+        {
+          "id": "gracious",
+          "label": "Accept the credit or blame graciously",
+          "effects": {},
+          "tag": "ego_yield"
+        },
+        {
+          "id": "contest",
+          "label": "Contest it publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose",
+          "logTags": {
+            "ego": "ego_hold"
+          }
+        },
+        {
+          "id": "quiet",
+          "label": "Say nothing",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "owner",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the chair",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "criticise",
+          "label": "Criticise publicly",
+          "effects": {},
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -2
+            }
+          ],
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "gm",
+      "choices": [
+        {
+          "id": "gracious",
+          "label": "Accept the credit or blame graciously",
+          "effects": {},
+          "tag": "ego_yield"
+        },
+        {
+          "id": "contest",
+          "label": "Contest it publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose",
+          "logTags": {
+            "ego": "ego_hold"
+          }
+        },
+        {
+          "id": "quiet",
+          "label": "Say nothing",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "coach",
+      "choices": [
+        {
+          "id": "gracious",
+          "label": "Accept the credit or blame graciously",
+          "effects": {},
+          "tag": "ego_yield"
+        },
+        {
+          "id": "contest",
+          "label": "Contest it publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose",
+          "logTags": {
+            "ego": "ego_hold"
+          }
+        },
+        {
+          "id": "quiet",
+          "label": "Say nothing",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "star",
+      "choices": [
+        {
+          "id": "gracious",
+          "label": "Accept the credit or blame graciously",
+          "effects": {},
+          "tag": "ego_yield"
+        },
+        {
+          "id": "contest",
+          "label": "Contest it publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose",
+          "logTags": {
+            "ego": "ego_hold"
+          }
+        },
+        {
+          "id": "quiet",
+          "label": "Say nothing",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "young",
+      "choices": [
+        {
+          "id": "gracious",
+          "label": "Accept the credit or blame graciously",
+          "effects": {},
+          "tag": "ego_yield"
+        },
+        {
+          "id": "contest",
+          "label": "Contest it publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose",
+          "logTags": {
+            "ego": "ego_hold"
+          }
+        },
+        {
+          "id": "quiet",
+          "label": "Say nothing",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "sponsor",
+      "choices": [
+        {
+          "id": "gracious",
+          "label": "Accept the credit or blame graciously",
+          "effects": {},
+          "tag": "ego_yield"
+        },
+        {
+          "id": "contest",
+          "label": "Contest it publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose",
+          "logTags": {
+            "ego": "ego_hold"
+          }
+        },
+        {
+          "id": "quiet",
+          "label": "Say nothing",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "owner",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the chair",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "criticise",
+          "label": "Criticise publicly",
+          "effects": {},
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -2
+            }
+          ],
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "gm",
+      "choices": [
+        {
+          "id": "gracious",
+          "label": "Accept the credit or blame graciously",
+          "effects": {},
+          "tag": "ego_yield"
+        },
+        {
+          "id": "contest",
+          "label": "Contest it publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose",
+          "logTags": {
+            "ego": "ego_hold"
+          }
+        },
+        {
+          "id": "quiet",
+          "label": "Say nothing",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "coach",
+      "choices": [
+        {
+          "id": "gracious",
+          "label": "Accept the credit or blame graciously",
+          "effects": {},
+          "tag": "ego_yield"
+        },
+        {
+          "id": "contest",
+          "label": "Contest it publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose",
+          "logTags": {
+            "ego": "ego_hold"
+          }
+        },
+        {
+          "id": "quiet",
+          "label": "Say nothing",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "star",
+      "choices": [
+        {
+          "id": "gracious",
+          "label": "Accept the credit or blame graciously",
+          "effects": {},
+          "tag": "ego_yield"
+        },
+        {
+          "id": "contest",
+          "label": "Contest it publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose",
+          "logTags": {
+            "ego": "ego_hold"
+          }
+        },
+        {
+          "id": "quiet",
+          "label": "Say nothing",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "young",
+      "choices": [
+        {
+          "id": "gracious",
+          "label": "Accept the credit or blame graciously",
+          "effects": {},
+          "tag": "ego_yield"
+        },
+        {
+          "id": "contest",
+          "label": "Contest it publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose",
+          "logTags": {
+            "ego": "ego_hold"
+          }
+        },
+        {
+          "id": "quiet",
+          "label": "Say nothing",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "sponsor",
+      "choices": [
+        {
+          "id": "gracious",
+          "label": "Accept the credit or blame graciously",
+          "effects": {},
+          "tag": "ego_yield"
+        },
+        {
+          "id": "contest",
+          "label": "Contest it publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose",
+          "logTags": {
+            "ego": "ego_hold"
+          }
+        },
+        {
+          "id": "quiet",
+          "label": "Say nothing",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "owner",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the chair",
+          "effects": {},
+          "tag": "back"
+        },
+        {
+          "id": "criticise",
+          "label": "Criticise publicly",
+          "effects": {},
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -2
+            }
+          ],
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "gm",
+      "choices": [
+        {
+          "id": "gracious",
+          "label": "Accept the credit or blame graciously",
+          "effects": {},
+          "tag": "ego_yield"
+        },
+        {
+          "id": "contest",
+          "label": "Contest it publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose",
+          "logTags": {
+            "ego": "ego_hold"
+          }
+        },
+        {
+          "id": "quiet",
+          "label": "Say nothing",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "coach",
+      "choices": [
+        {
+          "id": "gracious",
+          "label": "Accept the credit or blame graciously",
+          "effects": {},
+          "tag": "ego_yield"
+        },
+        {
+          "id": "contest",
+          "label": "Contest it publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose",
+          "logTags": {
+            "ego": "ego_hold"
+          }
+        },
+        {
+          "id": "quiet",
+          "label": "Say nothing",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "star",
+      "choices": [
+        {
+          "id": "gracious",
+          "label": "Accept the credit or blame graciously",
+          "effects": {},
+          "tag": "ego_yield"
+        },
+        {
+          "id": "contest",
+          "label": "Contest it publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose",
+          "logTags": {
+            "ego": "ego_hold"
+          }
+        },
+        {
+          "id": "quiet",
+          "label": "Say nothing",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "young",
+      "choices": [
+        {
+          "id": "gracious",
+          "label": "Accept the credit or blame graciously",
+          "effects": {},
+          "tag": "ego_yield"
+        },
+        {
+          "id": "contest",
+          "label": "Contest it publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose",
+          "logTags": {
+            "ego": "ego_hold"
+          }
+        },
+        {
+          "id": "quiet",
+          "label": "Say nothing",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "sponsor",
+      "choices": [
+        {
+          "id": "gracious",
+          "label": "Accept the credit or blame graciously",
+          "effects": {},
+          "tag": "ego_yield"
+        },
+        {
+          "id": "contest",
+          "label": "Contest it publicly",
+          "effects": {
+            "media_heat": 3,
+            "cohesion": -2
+          },
+          "tag": "public_oppose",
+          "logTags": {
+            "ego": "ego_hold"
+          }
+        },
+        {
+          "id": "quiet",
+          "label": "Say nothing",
+          "effects": {},
+          "tag": "quiet"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "A": {
+      "low": "The thanks sound hollow in a split dressing room.",
+      "mid": "A sober, honest statement that the squad respects.",
+      "high": "The squad leaves the season prouder than it entered it."
+    },
+    "B": {
+      "low": "The credit-taking lands as arrogance and the room goes cold.",
+      "mid": "The headlines like the confidence and the squad shrugs.",
+      "high": "The squad lets it pass."
+    },
+    "C": {
+      "low": "A name is attached and the dressing room turns on itself.",
+      "mid": "The headlines move on; the named person does not.",
+      "high": "The squad closes ranks around the named person."
+    },
+    "D": {
+      "low": "The Coach reads a script and nobody believes it.",
+      "mid": "A steady statement from the dugout.",
+      "high": "The Coach's honesty wins the room."
+    }
+  },
+  "addons": [
+    {
+      "id": "thank_squad",
+      "label": "Thank the squad by name in public",
+      "cost": 1,
+      "effects": {
+        "cohesion": 2,
+        "fan_sentiment": 1
+      },
+      "logTags": {
+        "credit": "credit_shared"
+      }
+    },
+    {
+      "id": "questions_alone",
+      "label": "Take the questions alone",
+      "cost": 1,
+      "effects": {
+        "media_heat": -2
+      },
+      "logTags": {
+        "ego": "ego_hold"
+      }
+    },
+    {
+      "id": "sponsor_first",
+      "label": "Call the Sponsor first",
+      "cost": 1,
+      "effects": {
+        "sponsor_relationship": 2
+      },
+      "satisfies": [
+        "early_notice"
+      ]
+    }
+  ],
+  "facilitator": {
+    "watch": "Who says 'I' and who says 'we'.",
+    "debriefQuestions": [
+      "Who did you thank, and who did you not name?"
+    ]
+  },
+  "openQuestions": [
+    "TODO: outcome text for the Champion and Out versions is not authored; those bands currently return no text.",
+    "TODO: the Star/Young insert must be shown only to the role with the higher KPI.",
+    "TODO: the Coach's D sub-menu is not authored."
+  ]
+}

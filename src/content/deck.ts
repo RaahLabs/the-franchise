@@ -8,7 +8,9 @@ import { getTrust } from "../engine/trust";
 import type {
   Card,
   CardAddon,
+  CardDelayedEffect,
   CardOption,
+  CardReply,
   CardTrustDelta,
   CardVariant,
   GameState,
@@ -101,6 +103,11 @@ function mergeOption(option: CardOption, variant: CardVariant): CardOption {
       ? { trust: mergeTrust(option.trust, override.trust) }
       : {}),
     ...(override.delayed ? { delayed: override.delayed } : {}),
+    ...(override.conditional ? { conditional: override.conditional } : {}),
+    ...(override.delegate ? { delegate: override.delegate } : {}),
+    ...(override.outcomeScenario
+      ? { outcomeScenario: override.outcomeScenario }
+      : {}),
     ...(override.load ? { load: override.load } : {}),
     ...(override.face ? { face: override.face } : {}),
     ...(override.route !== undefined ? { route: override.route } : {}),
@@ -123,6 +130,7 @@ function mergeAddon(addon: CardAddon, variant: CardVariant): CardAddon {
     ...(override.trust
       ? { trust: mergeTrust(addon.trust, override.trust) }
       : {}),
+    ...(override.satisfies ? { satisfies: override.satisfies } : {}),
   };
 }
 
@@ -183,6 +191,11 @@ function matchesVariant(variant: CardVariant, state: GameState): boolean {
     );
     if (value >= when.trustBelow.value) return false;
   }
+  if (when.whenFlag) {
+    const value = state.flags[when.whenFlag.flag];
+    const expected = when.whenFlag.equals ?? true;
+    if (value !== expected) return false;
+  }
   return true;
 }
 
@@ -191,6 +204,17 @@ function matchesVariant(variant: CardVariant, state: GameState): boolean {
  * are unchanged. The order in the content file decides ties.
  */
 export function applyCardVariant(card: Card, state: GameState): Card {
+  const varied = selectVariant(card, state);
+  if (
+    varied.swapStarYoungOnCaptain !== undefined &&
+    state.flags.captain === varied.swapStarYoungOnCaptain
+  ) {
+    return swapStarYoung(varied);
+  }
+  return varied;
+}
+
+function selectVariant(card: Card, state: GameState): Card {
   if (!card.variants || card.variants.length === 0) return card;
   const variant = card.variants.find((candidate) =>
     matchesVariant(candidate, state),
@@ -234,6 +258,132 @@ export function applyCardVariant(card: Card, state: GameState): Card {
 
 export function cardForState(deck: Deck, state: GameState): Card {
   return applyCardVariant(cardForSituation(deck, state.situation), state);
+}
+
+function swapRole(role: RoleId): RoleId {
+  if (role === "star") return "young";
+  if (role === "young") return "star";
+  return role;
+}
+
+function swapMeters<T extends { star_brand?: number; new_era_brand?: number }>(
+  effects: T,
+): T {
+  if (
+    effects.star_brand === undefined &&
+    effects.new_era_brand === undefined
+  ) {
+    return effects;
+  }
+  const star = effects.star_brand;
+  const era = effects.new_era_brand;
+  return {
+    ...effects,
+    ...(era !== undefined ? { star_brand: era } : {}),
+    ...(star !== undefined ? { new_era_brand: star } : {}),
+  };
+}
+
+function swapTrust(deltas: CardTrustDelta[]): CardTrustDelta[] {
+  return deltas.map((delta) => ({
+    ...delta,
+    from:
+      delta.from === "star" || delta.from === "young"
+        ? swapRole(delta.from)
+        : delta.from,
+    to:
+      delta.to === "star" || delta.to === "young" ? swapRole(delta.to) : delta.to,
+  }));
+}
+
+function swapDelayed(delayed: CardDelayedEffect[]): CardDelayedEffect[] {
+  return delayed.map((item) => ({
+    ...item,
+    effects: swapMeters(item.effects),
+    ...(item.trust ? { trust: swapTrust(item.trust) } : {}),
+  }));
+}
+
+function swapOption(option: CardOption): CardOption {
+  const conditional = option.conditional?.map((branch) => ({
+    ...branch,
+    ...(branch.effects ? { effects: swapMeters(branch.effects) } : {}),
+    ...(branch.trust ? { trust: swapTrust(branch.trust) } : {}),
+  }));
+  const target = option.target
+    ? {
+        ...option.target,
+        allowed: option.target.allowed.map(swapRole),
+        ...(option.target.effects
+          ? { effects: swapMeters(option.target.effects) }
+          : {}),
+        ...(option.target.effectsWhenTarget
+          ? {
+              effectsWhenTarget: Object.fromEntries(
+                Object.entries(option.target.effectsWhenTarget).map(
+                  ([role, effects]) => [
+                    swapRole(role as RoleId),
+                    effects ? swapMeters(effects) : effects,
+                  ],
+                ),
+              ),
+            }
+          : {}),
+        ...(option.target.trust
+          ? { trust: swapTrust(option.target.trust) }
+          : {}),
+        ...(option.target.othersTrust
+          ? { othersTrust: swapTrust(option.target.othersTrust) }
+          : {}),
+      }
+    : undefined;
+  return {
+    ...option,
+    effects: swapMeters(option.effects),
+    ...(option.trust ? { trust: swapTrust(option.trust) } : {}),
+    ...(option.delayed ? { delayed: swapDelayed(option.delayed) } : {}),
+    ...(conditional ? { conditional } : {}),
+    ...(target ? { target } : {}),
+  };
+}
+
+function swapAddon(addon: CardAddon): CardAddon {
+  return {
+    ...addon,
+    effects: swapMeters(addon.effects),
+    ...(addon.trust ? { trust: swapTrust(addon.trust) } : {}),
+  };
+}
+
+function swapReplyChoice(choice: CardReply["choices"][number]) {
+  return {
+    ...choice,
+    effects: swapMeters(choice.effects),
+    ...(choice.trust ? { trust: swapTrust(choice.trust) } : {}),
+    ...(choice.delayed ? { delayed: swapDelayed(choice.delayed) } : {}),
+  };
+}
+
+/** S8's captain swap: the Star becomes the critic and the Young player captain. */
+function swapStarYoung(card: Card): Card {
+  return {
+    ...card,
+    inserts: card.inserts.map((insert) => ({
+      ...insert,
+      role: swapRole(insert.role),
+    })),
+    options: card.options.map(swapOption),
+    ...(card.addons ? { addons: card.addons.map(swapAddon) } : {}),
+    ...(card.replies
+      ? {
+          replies: card.replies.map((reply) => ({
+            ...reply,
+            role: swapRole(reply.role),
+            choices: reply.choices.map(swapReplyChoice),
+          })),
+        }
+      : {}),
+  };
 }
 
 /**

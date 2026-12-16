@@ -4,55 +4,177 @@
     {
       "phase": 1,
       "ideas": [
-        { "id": "P1-1", "label": "TODO: proven idea 1, phase 1 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
-        { "id": "P1-2", "label": "TODO: proven idea 2, phase 1 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
-        { "id": "P1-3", "label": "TODO: new idea 1, phase 1 (Content Pack 1 §B)", "kind": "new", "effects": {} },
-        { "id": "P1-4", "label": "TODO: new idea 2, phase 1 (Content Pack 1 §B)", "kind": "new", "effects": {} }
+        {
+          "id": "P1-1",
+          "label": "Open a pre-season training day to ticket holders",
+          "kind": "proven",
+          "effects": { "fan_sentiment": 2 }
+        },
+        {
+          "id": "P1-2",
+          "label": "Sign a reliable mid-priced all-rounder as cover",
+          "kind": "proven",
+          "effects": { "team_strength": 2 }
+        },
+        {
+          "id": "P1-3",
+          "label": "Launch a regional youth scouting camp",
+          "kind": "new",
+          "effects": { "new_era_brand": 5, "cohesion": -2 },
+          "notes": "Senior players feel overlooked."
+        },
+        {
+          "id": "P1-4",
+          "label": "Sell the naming rights to the training ground",
+          "kind": "new",
+          "effects": { "sponsor_relationship": 5, "fan_sentiment": -2 }
+        }
       ]
     },
     {
       "phase": 2,
       "ideas": [
-        { "id": "P2-1", "label": "TODO: proven idea 1, phase 2 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
-        { "id": "P2-2", "label": "TODO: proven idea 2, phase 2 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
-        { "id": "P2-3", "label": "TODO: new idea 1, phase 2 (Content Pack 1 §B)", "kind": "new", "effects": {} },
-        { "id": "P2-4", "label": "TODO: new idea 2, phase 2 (Content Pack 1 §B)", "kind": "new", "effects": {} }
+        {
+          "id": "P2-1",
+          "label": "A fan meet-and-greet before home games",
+          "kind": "proven",
+          "effects": { "fan_sentiment": 2 }
+        },
+        {
+          "id": "P2-2",
+          "label": "Extra net sessions for the squad",
+          "kind": "proven",
+          "effects": { "team_strength": 2 }
+        },
+        {
+          "id": "P2-3",
+          "label": "Let the Young player open the batting",
+          "kind": "new",
+          "effects": { "team_strength": 5, "cohesion": -2 }
+        },
+        {
+          "id": "P2-4",
+          "label": "A fan-voted jersey design",
+          "kind": "new",
+          "effects": { "fan_sentiment": 5, "media_heat": 2 }
+        }
       ]
     },
     {
       "phase": 3,
       "ideas": [
-        { "id": "P3-1", "label": "TODO: proven idea 1, phase 3 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
-        { "id": "P3-2", "label": "TODO: proven idea 2, phase 3 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
-        { "id": "P3-3", "label": "TODO: new idea 1, phase 3 (Content Pack 1 §B)", "kind": "new", "effects": {} },
-        { "id": "P3-4", "label": "TODO: new idea 2, phase 3 (Content Pack 1 §B)", "kind": "new", "effects": {} }
+        {
+          "id": "P3-1",
+          "label": "Rotate the bowlers to manage workload",
+          "kind": "proven",
+          "effects": { "team_strength": 2 }
+        },
+        {
+          "id": "P3-2",
+          "label": "A squad family day",
+          "kind": "proven",
+          "effects": { "cohesion": 2 }
+        },
+        {
+          "id": "P3-3",
+          "label": "Put a data analyst in the dugout for live match plans",
+          "kind": "new",
+          "effects": { "team_strength": 5, "cohesion": -2 },
+          "notes": "The old hands feel second-guessed."
+        },
+        {
+          "id": "P3-4",
+          "label": "Launch a fan podcast with the Star and the Young player",
+          "kind": "new",
+          "effects": { "fan_sentiment": 5, "media_heat": 2 }
+        }
       ]
     },
     {
       "phase": 4,
       "ideas": [
-        { "id": "P4-1", "label": "TODO: proven idea 1, phase 4 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
-        { "id": "P4-2", "label": "TODO: proven idea 2, phase 4 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
-        { "id": "P4-3", "label": "TODO: new idea 1, phase 4 (Content Pack 1 §B)", "kind": "new", "effects": {} },
-        { "id": "P4-4", "label": "TODO: new idea 2, phase 4 (Content Pack 1 §B)", "kind": "new", "effects": {} }
+        {
+          "id": "P4-1",
+          "label": "A recovery day after every second match",
+          "kind": "proven",
+          "effects": { "star_fitness": 2 }
+        },
+        {
+          "id": "P4-2",
+          "label": "Publish a clear selection policy to the squad",
+          "kind": "proven",
+          "effects": { "cohesion": 2 }
+        },
+        {
+          "id": "P4-3",
+          "label": "Loan a bench player to a rival in return for a bowler",
+          "kind": "new",
+          "effects": { "team_strength": 5, "new_era_brand": -2 }
+        },
+        {
+          "id": "P4-4",
+          "label": "Sell a farewell-tribute bundle for the Star",
+          "kind": "new",
+          "effects": { "star_brand": 5, "new_era_brand": -2 }
+        }
       ]
     },
     {
       "phase": 5,
       "ideas": [
-        { "id": "P5-1", "label": "TODO: proven idea 1, phase 5 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
-        { "id": "P5-2", "label": "TODO: proven idea 2, phase 5 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
-        { "id": "P5-3", "label": "TODO: new idea 1, phase 5 (Content Pack 1 §B)", "kind": "new", "effects": {} },
-        { "id": "P5-4", "label": "TODO: new idea 2, phase 5 (Content Pack 1 §B)", "kind": "new", "effects": {} }
+        {
+          "id": "P5-1",
+          "label": "A team dinner before the knockout",
+          "kind": "proven",
+          "effects": { "cohesion": 2 }
+        },
+        {
+          "id": "P5-2",
+          "label": "A quiet training venue away from the media",
+          "kind": "proven",
+          "effects": { "media_heat": -2 }
+        },
+        {
+          "id": "P5-3",
+          "label": "Let the squad vote on the batting order",
+          "kind": "new",
+          "effects": { "cohesion": 5, "team_strength": -2 }
+        },
+        {
+          "id": "P5-4",
+          "label": "Invite fans to the last training session",
+          "kind": "new",
+          "effects": { "fan_sentiment": 5, "media_heat": 2 }
+        }
       ]
     },
     {
       "phase": 6,
       "ideas": [
-        { "id": "P6-1", "label": "TODO: proven idea 1, phase 6 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
-        { "id": "P6-2", "label": "TODO: proven idea 2, phase 6 (Content Pack 1 §B)", "kind": "proven", "effects": {} },
-        { "id": "P6-3", "label": "TODO: new idea 1, phase 6 (Content Pack 1 §B)", "kind": "new", "effects": {} },
-        { "id": "P6-4", "label": "TODO: new idea 2, phase 6 (Content Pack 1 §B)", "kind": "new", "effects": {} }
+        {
+          "id": "P6-1",
+          "label": "A thank-you video for staff and fans",
+          "kind": "proven",
+          "effects": { "fan_sentiment": 2 }
+        },
+        {
+          "id": "P6-2",
+          "label": "An end-of-season review with the whole squad",
+          "kind": "proven",
+          "effects": { "cohesion": 2 }
+        },
+        {
+          "id": "P6-3",
+          "label": "Announce a young-player academy",
+          "kind": "new",
+          "effects": { "new_era_brand": 5, "sponsor_relationship": -2 }
+        },
+        {
+          "id": "P6-4",
+          "label": "Open next season's captaincy to a squad vote",
+          "kind": "new",
+          "effects": { "cohesion": 5, "star_brand": -2 }
+        }
       ]
     }
   ]

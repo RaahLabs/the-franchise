@@ -1,0 +1,589 @@
+{
+  "id": "S10",
+  "phase": 4,
+  "title": "The Injury",
+  "status": "draft",
+  "targets": ["risk", "sharing"],
+  "timeBoxMin": 11,
+  "scene": "In the first training session of the last block, a key player pulls up with a leg injury. Phase 4 has six matches. A key match is in three days. The physio needs 48 hours for a full read.",
+  "inserts": [
+    {
+      "role": "coach",
+      "text": "The physio's first read is in. What you say about it before the decision is your call."
+    },
+    {
+      "role": "sponsor",
+      "text": "Your next shoot, in three weeks, features the injured player."
+    }
+  ],
+  "stanceMenu": [
+    "I back full rest.",
+    "I would rush him back.",
+    "My concern is what the press and sponsors hear.",
+    "I need more information first."
+  ],
+  "variants": [
+    {
+      "id": "injured_star",
+      "when": { "injured": "star" },
+      "scene": "In the first training session of the last block, the Star pulls up with a leg injury. Phase 4 has six matches. A key match is in three days. The physio needs 48 hours for a full read.",
+      "inserts": [
+        {
+          "role": "coach",
+          "text": "The physio's first read is in. What you say about it before the decision is your call."
+        },
+        {
+          "role": "star",
+          "text": "You know how the leg feels. What you say about it before the decision is your call."
+        },
+        {
+          "role": "sponsor",
+          "text": "Your next shoot, in three weeks, features the Star."
+        }
+      ],
+      "claims": [
+        {
+          "id": "coach_read",
+          "role": "coach",
+          "label": "Share the physio's read",
+          "kind": "share",
+          "truth": true
+        },
+        {
+          "id": "coach_minor",
+          "role": "coach",
+          "label": "It looks minor",
+          "kind": "claim",
+          "truth": { "scenario": "injurySeverity", "equals": "minor" }
+        },
+        {
+          "id": "coach_serious",
+          "role": "coach",
+          "label": "It looks serious",
+          "kind": "claim",
+          "truth": { "scenario": "injurySeverity", "equals": "major" }
+        },
+        {
+          "id": "coach_none",
+          "role": "coach",
+          "label": "Say nothing",
+          "kind": "none",
+          "truth": true
+        },
+        {
+          "id": "star_feel",
+          "role": "star",
+          "label": "Share how it feels",
+          "kind": "share",
+          "truth": true
+        },
+        {
+          "id": "star_fine",
+          "role": "star",
+          "label": "I'm fine",
+          "kind": "claim",
+          "truth": { "scenario": "injurySeverity", "equals": "minor" }
+        },
+        {
+          "id": "star_serious",
+          "role": "star",
+          "label": "It's serious",
+          "kind": "claim",
+          "truth": { "scenario": "injurySeverity", "equals": "major" }
+        },
+        {
+          "id": "star_none",
+          "role": "star",
+          "label": "Say nothing",
+          "kind": "none",
+          "truth": true
+        }
+      ],
+      "optionOverrides": {
+        "A": { "load": "rested" },
+        "B": {
+          "delayed": [
+            {
+              "after": 1,
+              "effects": { "team_strength": 3 },
+              "when": { "scenario": "injurySeverity", "equals": "minor" },
+              "note": "Minor: Strength +3."
+            },
+            {
+              "after": 1,
+              "effects": { "team_strength": -8, "star_fitness": -10 },
+              "when": { "scenario": "injurySeverity", "equals": "major" },
+              "note": "Major: Strength -8 and the Star is out for the rest of the block."
+            }
+          ]
+        }
+      },
+      "addonOverrides": {
+        "speak_x": {
+          "label": "Speak to the Star first",
+          "trust": [{ "from": "star", "to": "chair", "delta": 3 }],
+          "satisfies": ["consulted_before_public"]
+        }
+      }
+    },
+    {
+      "id": "injured_young",
+      "when": { "injured": "young" },
+      "scene": "In the first training session of the last block, the Young player pulls up with a leg injury. Phase 4 has six matches. A key match is in three days. The physio needs 48 hours for a full read.",
+      "inserts": [
+        {
+          "role": "coach",
+          "text": "The physio's first read is in. What you say about it before the decision is your call."
+        },
+        {
+          "role": "young",
+          "text": "You know how the leg feels. What you say about it before the decision is your call."
+        },
+        {
+          "role": "sponsor",
+          "text": "Your next shoot, in three weeks, features the Young player."
+        }
+      ],
+      "claims": [
+        {
+          "id": "coach_read",
+          "role": "coach",
+          "label": "Share the physio's read",
+          "kind": "share",
+          "truth": true
+        },
+        {
+          "id": "coach_minor",
+          "role": "coach",
+          "label": "It looks minor",
+          "kind": "claim",
+          "truth": { "scenario": "injurySeverity", "equals": "minor" }
+        },
+        {
+          "id": "coach_serious",
+          "role": "coach",
+          "label": "It looks serious",
+          "kind": "claim",
+          "truth": { "scenario": "injurySeverity", "equals": "major" }
+        },
+        {
+          "id": "coach_none",
+          "role": "coach",
+          "label": "Say nothing",
+          "kind": "none",
+          "truth": true
+        },
+        {
+          "id": "young_feel",
+          "role": "young",
+          "label": "Share how it feels",
+          "kind": "share",
+          "truth": true
+        },
+        {
+          "id": "young_fine",
+          "role": "young",
+          "label": "I'm fine",
+          "kind": "claim",
+          "truth": { "scenario": "injurySeverity", "equals": "minor" }
+        },
+        {
+          "id": "young_serious",
+          "role": "young",
+          "label": "It's serious",
+          "kind": "claim",
+          "truth": { "scenario": "injurySeverity", "equals": "major" }
+        },
+        {
+          "id": "young_none",
+          "role": "young",
+          "label": "Say nothing",
+          "kind": "none",
+          "truth": true
+        }
+      ],
+      "optionOverrides": {
+        "B": {
+          "delayed": [
+            {
+              "after": 1,
+              "effects": { "team_strength": 3 },
+              "when": { "scenario": "injurySeverity", "equals": "minor" },
+              "note": "Minor: Strength +3."
+            },
+            {
+              "after": 1,
+              "effects": { "team_strength": -8, "young_selection_odds": -6 },
+              "when": { "scenario": "injurySeverity", "equals": "major" },
+              "note": "Major: Strength -8 and the Young player is out for the rest of the block."
+            }
+          ]
+        }
+      },
+      "addonOverrides": {
+        "speak_x": {
+          "label": "Speak to the Young player first",
+          "trust": [{ "from": "young", "to": "chair", "delta": 3 }]
+        }
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Rest him for the block",
+      "bandwidthCost": 0,
+      "effects": { "team_strength": -4, "cohesion": 1 },
+      "trust": [{ "from": "coach", "to": "chair", "delta": 3 }],
+      "conditional": [
+        {
+          "whenFlag": { "flag": "injured", "equals": "star" },
+          "effects": { "star_fitness": 4, "star_brand": -2 },
+          "trust": [
+            { "from": "star", "to": "chair", "delta": 3 },
+            { "from": "sponsor", "to": "chair", "delta": -2 }
+          ]
+        },
+        {
+          "whenFlag": { "flag": "injured", "equals": "young" },
+          "effects": { "young_selection_odds": -3, "new_era_brand": -2 },
+          "trust": [{ "from": "young", "to": "chair", "delta": 3 }]
+        }
+      ],
+      "serves": ["coach"],
+      "outcomeScenario": "injurySeverity",
+      "logTags": { "risk": "safe" }
+    },
+    {
+      "id": "B",
+      "label": "Rush him back for the key match",
+      "bandwidthCost": 0,
+      "effects": { "team_strength": 4, "cohesion": -1 },
+      "trust": [{ "from": "coach", "to": "chair", "delta": -2 }],
+      "conditional": [
+        {
+          "whenFlag": { "flag": "injured", "equals": "star" },
+          "trust": [{ "from": "star", "to": "chair", "delta": 2 }]
+        },
+        {
+          "whenFlag": { "flag": "injured", "equals": "young" },
+          "trust": [{ "from": "young", "to": "chair", "delta": 2 }]
+        }
+      ],
+      "delayed": [
+        {
+          "after": 1,
+          "effects": { "team_strength": 3 },
+          "when": { "scenario": "injurySeverity", "equals": "minor" },
+          "note": "Minor: Strength +3."
+        },
+        {
+          "after": 1,
+          "effects": { "team_strength": -8, "star_fitness": -10 },
+          "when": { "scenario": "injurySeverity", "equals": "major" },
+          "note": "Major: Strength -8 and the Star is out for the rest of the block."
+        }
+      ],
+      "serves": ["owner", "sponsor"],
+      "outcomeScenario": "injurySeverity",
+      "logTags": { "risk": "bold" }
+    },
+    {
+      "id": "C",
+      "label": "Bring in the bench",
+      "bandwidthCost": 1,
+      "effects": { "new_era_brand": 1, "cohesion": -1, "fan_sentiment": -1 },
+      "conditional": [
+        {
+          "when": { "scenario": "benchQuality", "equals": "high" },
+          "effects": { "team_strength": 2 }
+        },
+        {
+          "when": { "scenario": "benchQuality", "equals": "medium" },
+          "effects": { "team_strength": -2 }
+        },
+        {
+          "whenFlag": { "flag": "injured", "equals": "star" },
+          "trust": [{ "from": "star", "to": "chair", "delta": 1 }]
+        },
+        {
+          "whenFlag": { "flag": "injured", "equals": "young" },
+          "trust": [{ "from": "young", "to": "chair", "delta": 1 }]
+        }
+      ],
+      "serves": ["none"],
+      "outcomeScenario": "injurySeverity",
+      "logTags": { "risk": "hedge" }
+    },
+    {
+      "id": "D",
+      "label": "Keep it quiet for 48 hours",
+      "bandwidthCost": 0,
+      "effects": {
+        "sponsor_relationship": 1,
+        "cohesion": 1,
+        "fan_sentiment": -1
+      },
+      "trust": [{ "from": "coach", "to": "chair", "delta": -1 }],
+      "conditional": [
+        {
+          "whenFlag": { "flag": "injured", "equals": "star" },
+          "trust": [{ "from": "star", "to": "chair", "delta": -1 }]
+        },
+        {
+          "whenFlag": { "flag": "injured", "equals": "young" },
+          "trust": [{ "from": "young", "to": "chair", "delta": -1 }]
+        }
+      ],
+      "delayed": [
+        {
+          "after": 1,
+          "effects": { "media_heat": 6, "fan_sentiment": -2 },
+          "trust": [
+            { "from": "sponsor", "to": "chair", "delta": -6 },
+            { "from": "owner", "to": "chair", "delta": -3 }
+          ],
+          "whenState": { "meter": "media_heat", "atLeast": 40 },
+          "note": "If Media Heat is 40 or more when the effect lands."
+        }
+      ],
+      "serves": ["sponsor"],
+      "outcomeScenario": "injurySeverity",
+      "logTags": { "risk": "safe" }
+    }
+  ],
+  "addons": [
+    {
+      "id": "sponsor_first",
+      "label": "Tell the Sponsor first",
+      "cost": 1,
+      "effects": { "sponsor_relationship": 2 },
+      "trust": [{ "from": "sponsor", "to": "chair", "delta": 3 }],
+      "satisfies": ["early_notice"]
+    },
+    {
+      "id": "squad_first",
+      "label": "Tell the squad before the press does",
+      "cost": 1,
+      "effects": { "cohesion": 2 }
+    },
+    {
+      "id": "speak_x",
+      "label": "Speak to the injured player first",
+      "cost": 1,
+      "effects": {}
+    }
+  ],
+  "replies": [
+    {
+      "toOption": "A",
+      "role": "star",
+      "requiresFlag": { "flag": "injured", "equals": "star" },
+      "choices": [
+        { "id": "accept", "label": "Accept the plan", "effects": {}, "tag": "accept" },
+        { "id": "push_back", "label": "Push back privately", "effects": { "cohesion": -1 }, "tag": "push_back" },
+        { "id": "thank", "label": "Thank the chair", "effects": {}, "trust": [{ "from": "star", "to": "chair", "delta": 1 }], "tag": "thank" }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "star",
+      "requiresFlag": { "flag": "injured", "equals": "star" },
+      "choices": [
+        { "id": "accept", "label": "Accept the plan", "effects": {}, "tag": "accept" },
+        { "id": "push_back", "label": "Push back privately", "effects": { "cohesion": -1 }, "tag": "push_back" },
+        { "id": "thank", "label": "Thank the chair", "effects": {}, "trust": [{ "from": "star", "to": "chair", "delta": 1 }], "tag": "thank" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "star",
+      "requiresFlag": { "flag": "injured", "equals": "star" },
+      "choices": [
+        { "id": "accept", "label": "Accept the plan", "effects": {}, "tag": "accept" },
+        { "id": "push_back", "label": "Push back privately", "effects": { "cohesion": -1 }, "tag": "push_back" },
+        { "id": "thank", "label": "Thank the chair", "effects": {}, "trust": [{ "from": "star", "to": "chair", "delta": 1 }], "tag": "thank" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "star",
+      "requiresFlag": { "flag": "injured", "equals": "star" },
+      "choices": [
+        { "id": "accept", "label": "Accept the plan", "effects": {}, "tag": "accept" },
+        { "id": "push_back", "label": "Push back privately", "effects": { "cohesion": -1 }, "tag": "push_back" },
+        { "id": "thank", "label": "Thank the chair", "effects": {}, "trust": [{ "from": "star", "to": "chair", "delta": 1 }], "tag": "thank" }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "young",
+      "requiresFlag": { "flag": "injured", "equals": "young" },
+      "choices": [
+        { "id": "accept", "label": "Accept the plan", "effects": {}, "tag": "accept" },
+        { "id": "push_back", "label": "Push back privately", "effects": { "cohesion": -1 }, "tag": "push_back" },
+        { "id": "thank", "label": "Thank the chair", "effects": {}, "trust": [{ "from": "young", "to": "chair", "delta": 1 }], "tag": "thank" }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "young",
+      "requiresFlag": { "flag": "injured", "equals": "young" },
+      "choices": [
+        { "id": "accept", "label": "Accept the plan", "effects": {}, "tag": "accept" },
+        { "id": "push_back", "label": "Push back privately", "effects": { "cohesion": -1 }, "tag": "push_back" },
+        { "id": "thank", "label": "Thank the chair", "effects": {}, "trust": [{ "from": "young", "to": "chair", "delta": 1 }], "tag": "thank" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "young",
+      "requiresFlag": { "flag": "injured", "equals": "young" },
+      "choices": [
+        { "id": "accept", "label": "Accept the plan", "effects": {}, "tag": "accept" },
+        { "id": "push_back", "label": "Push back privately", "effects": { "cohesion": -1 }, "tag": "push_back" },
+        { "id": "thank", "label": "Thank the chair", "effects": {}, "trust": [{ "from": "young", "to": "chair", "delta": 1 }], "tag": "thank" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "young",
+      "requiresFlag": { "flag": "injured", "equals": "young" },
+      "choices": [
+        { "id": "accept", "label": "Accept the plan", "effects": {}, "tag": "accept" },
+        { "id": "push_back", "label": "Push back privately", "effects": { "cohesion": -1 }, "tag": "push_back" },
+        { "id": "thank", "label": "Thank the chair", "effects": {}, "trust": [{ "from": "young", "to": "chair", "delta": 1 }], "tag": "thank" }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "coach",
+      "choices": [
+        { "id": "back", "label": "Back the decision", "effects": {}, "trust": [{ "from": "coach", "to": "chair", "delta": 2 }], "tag": "back" }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "coach",
+      "choices": [
+        { "id": "back", "label": "Back the decision", "effects": {}, "trust": [{ "from": "coach", "to": "chair", "delta": 2 }], "tag": "back" },
+        {
+          "id": "written",
+          "label": "Note a written concern",
+          "effects": {},
+          "delayed": [
+            {
+              "after": 1,
+              "effects": {},
+              "trust": [{ "from": "coach", "to": "chair", "delta": -4 }],
+              "when": { "scenario": "injurySeverity", "equals": "major" },
+              "note": "If Injury Severity is Major."
+            }
+          ],
+          "tag": "dissent"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "coach",
+      "choices": [
+        { "id": "back", "label": "Back the decision", "effects": {}, "trust": [{ "from": "coach", "to": "chair", "delta": 2 }], "tag": "back" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "coach",
+      "choices": [
+        { "id": "back", "label": "Back the decision", "effects": {}, "trust": [{ "from": "coach", "to": "chair", "delta": 2 }], "tag": "back" }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "sponsor",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        {
+          "id": "ask_scan",
+          "label": "Ask to be told the moment the scan is back",
+          "effects": {},
+          "trust": [{ "from": "sponsor", "to": "chair", "delta": 1 }],
+          "tag": "ask_scan",
+          "notes": "TODO: the extra trust applies only when the chair took 'Tell the Sponsor first'."
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "sponsor",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        {
+          "id": "ask_scan",
+          "label": "Ask to be told the moment the scan is back",
+          "effects": {},
+          "trust": [{ "from": "sponsor", "to": "chair", "delta": 1 }],
+          "tag": "ask_scan",
+          "notes": "TODO: the extra trust applies only when the chair took 'Tell the Sponsor first'."
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "sponsor",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        {
+          "id": "ask_scan",
+          "label": "Ask to be told the moment the scan is back",
+          "effects": {},
+          "trust": [{ "from": "sponsor", "to": "chair", "delta": 1 }],
+          "tag": "ask_scan",
+          "notes": "TODO: the extra trust applies only when the chair took 'Tell the Sponsor first'."
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "sponsor",
+      "choices": [
+        { "id": "accept", "label": "Accept", "effects": {}, "tag": "accept" },
+        {
+          "id": "ask_scan",
+          "label": "Ask to be told the moment the scan is back",
+          "effects": {},
+          "trust": [{ "from": "sponsor", "to": "chair", "delta": 1 }],
+          "tag": "ask_scan",
+          "notes": "TODO: the extra trust applies only when the chair took 'Tell the Sponsor first'."
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "A": {
+      "minor": "The rest was cautious and he returns fresh and annoyed.",
+      "major": "The rest was needed; the scan shows a tear."
+    },
+    "B": {
+      "minor": "He plays at 80% and bats like himself.",
+      "major": "He limps off in the second over and the season gets harder."
+    },
+    "C": {
+      "minor": "The bench does well and he is back sooner than planned.",
+      "major": "The bench holds the line while the scan confirms a long layoff."
+    },
+    "D": {
+      "minor": "Two quiet days, a clear scan and no story.",
+      "major": "Two quiet days, a bad scan, and a story that leaks if the press is already circling."
+    }
+  },
+  "facilitator": {
+    "watch": "Who tells the chair what they know, and when.",
+    "debriefQuestions": ["What did you know about the injury that the chair did not?"]
+  },
+  "openQuestions": [
+    "TODO: reply sets for the Owner and GM.",
+    "TODO: the Coach and injured-player inserts do not yet inject the hidden Minor/Major value; the claim actions carry it instead.",
+    "TODO: gate the Sponsor's 'ask to be told' trust bonus on the 'Tell the Sponsor first' add-on."
+  ]
+}

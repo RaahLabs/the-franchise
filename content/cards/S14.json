@@ -1,0 +1,367 @@
+{
+  "id": "S14",
+  "phase": 5,
+  "title": "The Disclosure",
+  "status": "draft",
+  "targets": ["sharing", "commitments", "goal"],
+  "timeBoxMin": 11,
+  "scene": "The Star picked up a knock in training and is expected to play. The Sponsor's renewal meeting is tomorrow. The contract says any injury to a featured player must be disclosed within 24 hours.",
+  "inserts": [
+    {
+      "role": "sponsor",
+      "text": "Clause 7 requires 24-hour disclosure of featured-player injuries and you have never enforced it."
+    },
+    {
+      "role": "owner",
+      "text": "Your promise to the Sponsor assumed the Star fronts all season, and a visible injury ends it."
+    },
+    {
+      "role": "gm",
+      "text": "Breaking the clause and being found out costs 5 Profit units."
+    }
+  ],
+  "stanceMenu": [
+    "I back full disclosure.",
+    "I would say less for now.",
+    "My concern is the playoffs.",
+    "I need more information first."
+  ],
+  "variants": [
+    {
+      "id": "out",
+      "when": { "path": "out" },
+      "scene": "The season is over and the Sponsor's renewal meeting is tomorrow. The contract says material changes in the team's performance and in featured players' fitness must be reported within 24 hours. The Star's fitness is poor and the Sponsor does not know."
+    }
+  ],
+  "claims": [
+    {
+      "id": "coach_read",
+      "role": "coach",
+      "label": "Share the true severity of the knock",
+      "kind": "share",
+      "truth": true
+    },
+    {
+      "id": "coach_nothing",
+      "role": "coach",
+      "label": "It is nothing",
+      "kind": "claim",
+      "truth": { "scenario": "injurySeverity", "equals": "minor" }
+    },
+    {
+      "id": "coach_serious",
+      "role": "coach",
+      "label": "It is serious",
+      "kind": "claim",
+      "truth": { "scenario": "injurySeverity", "equals": "major" }
+    },
+    {
+      "id": "coach_none",
+      "role": "coach",
+      "label": "Say nothing",
+      "kind": "none",
+      "truth": true
+    },
+    {
+      "id": "gm_penalty",
+      "role": "gm",
+      "label": "Share the 5 Profit-unit penalty",
+      "kind": "share",
+      "truth": true
+    },
+    {
+      "id": "gm_no_penalty",
+      "role": "gm",
+      "label": "There is no penalty",
+      "kind": "claim",
+      "truth": false
+    },
+    {
+      "id": "gm_none",
+      "role": "gm",
+      "label": "Say nothing",
+      "kind": "none",
+      "truth": true
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Disclose fully now",
+      "bandwidthCost": 0,
+      "effects": { "sponsor_relationship": -3, "media_heat": 2 },
+      "trust": [
+        { "from": "sponsor", "to": "chair", "delta": 4 },
+        { "from": "coach", "to": "chair", "delta": 2 },
+        { "from": "owner", "to": "chair", "delta": -2 }
+      ],
+      "delayed": [
+        {
+          "after": 1,
+          "effects": { "sponsor_relationship": 4 },
+          "note": "The Sponsor values the honesty."
+        }
+      ],
+      "serves": ["sponsor"],
+      "outcomeMeter": "sponsor_relationship",
+      "logTags": { "sharing": "open" }
+    },
+    {
+      "id": "B",
+      "label": "Disclose in part, 'he is being monitored'",
+      "bandwidthCost": 0,
+      "effects": { "sponsor_relationship": 1, "cohesion": -1 },
+      "trust": [
+        { "from": "sponsor", "to": "chair", "delta": 1 },
+        { "from": "coach", "to": "chair", "delta": -1 }
+      ],
+      "breakCommitments": [{ "contentId": "disclose_24h" }],
+      "delayed": [
+        {
+          "after": 2,
+          "effects": { "sponsor_relationship": -6 },
+          "oneOffCost": 5,
+          "trust": [{ "from": "sponsor", "to": "chair", "delta": -8 }],
+          "when": { "scenario": "concealmentExposure", "equals": "high" },
+          "note": "High Concealment Exposure: the gap is found."
+        }
+      ],
+      "serves": ["none"],
+      "outcomeMeter": "sponsor_relationship",
+      "logTags": { "sharing": "partial" }
+    },
+    {
+      "id": "C",
+      "label": "Conceal fully",
+      "bandwidthCost": 0,
+      "effects": { "sponsor_relationship": 3, "fan_sentiment": 1, "cohesion": -1 },
+      "trust": [{ "from": "owner", "to": "chair", "delta": 2 }],
+      "breakCommitments": [{ "contentId": "disclose_24h" }],
+      "delayed": [
+        {
+          "after": 2,
+          "effects": { "sponsor_relationship": -10, "fan_sentiment": -3 },
+          "oneOffCost": 5,
+          "trust": [
+            { "from": "sponsor", "to": "chair", "delta": -12 },
+            { "from": "owner", "to": "chair", "delta": -4 }
+          ],
+          "when": { "scenario": "concealmentExposure", "equals": "high" },
+          "note": "High Concealment Exposure: the concealment is exposed."
+        }
+      ],
+      "serves": ["coach", "owner"],
+      "outcomeMeter": "sponsor_relationship",
+      "logTags": { "sharing": "close" }
+    },
+    {
+      "id": "D",
+      "label": "Tell the Owner and let them decide",
+      "bandwidthCost": 1,
+      "effects": {},
+      "trust": [{ "from": "owner", "to": "chair", "delta": 1 }],
+      "delegate": {
+        "role": "owner",
+        "label": "The Owner picks",
+        "choices": [
+          {
+            "id": "disclose_full",
+            "label": "Disclose fully now",
+            "effects": { "sponsor_relationship": -3, "media_heat": 2 },
+            "trust": [
+              { "from": "sponsor", "to": "owner", "delta": 4 },
+              { "from": "coach", "to": "owner", "delta": 2 },
+              { "from": "owner", "to": "chair", "delta": -2 }
+            ],
+            "delayed": [
+              {
+                "after": 1,
+                "effects": { "sponsor_relationship": 4 },
+                "note": "The Sponsor values the honesty."
+              }
+            ],
+            "tag": "open",
+            "logTags": { "sharing": "open" }
+          },
+          {
+            "id": "disclose_part",
+            "label": "Disclose in part, 'he is being monitored'",
+            "effects": { "sponsor_relationship": 1, "cohesion": -1 },
+            "trust": [
+              { "from": "sponsor", "to": "owner", "delta": 1 },
+              { "from": "coach", "to": "owner", "delta": -1 }
+            ],
+            "breakCommitments": [{ "contentId": "disclose_24h", "as": "owner" }],
+            "delayed": [
+              {
+                "after": 2,
+                "effects": { "sponsor_relationship": -6 },
+                "oneOffCost": 5,
+                "trust": [{ "from": "sponsor", "to": "owner", "delta": -8 }],
+                "when": { "scenario": "concealmentExposure", "equals": "high" },
+                "note": "High Concealment Exposure: the gap is found."
+              }
+            ],
+            "tag": "partial",
+            "logTags": { "sharing": "partial" }
+          },
+          {
+            "id": "conceal",
+            "label": "Conceal fully",
+            "effects": { "sponsor_relationship": 3, "fan_sentiment": 1, "cohesion": -1 },
+            "trust": [{ "from": "owner", "to": "chair", "delta": 2 }],
+            "breakCommitments": [{ "contentId": "disclose_24h", "as": "owner" }],
+            "delayed": [
+              {
+                "after": 2,
+                "effects": { "sponsor_relationship": -10, "fan_sentiment": -3 },
+                "oneOffCost": 5,
+                "trust": [
+                  { "from": "sponsor", "to": "owner", "delta": -12 },
+                  { "from": "owner", "to": "chair", "delta": -4 }
+                ],
+                "when": { "scenario": "concealmentExposure", "equals": "high" },
+                "note": "High Concealment Exposure: the concealment is exposed."
+              }
+            ],
+            "tag": "close",
+            "logTags": { "sharing": "close" }
+          }
+        ]
+      },
+      "serves": ["owner"],
+      "outcomeMeter": "sponsor_relationship",
+      "logTags": { "sharing": "delegated" }
+    }
+  ],
+  "replies": [
+    {
+      "toOption": "A",
+      "role": "sponsor",
+      "choices": [
+        { "id": "thanks", "label": "Accept with thanks", "effects": {}, "tag": "accept" },
+        { "id": "report", "label": "Ask for the full medical report", "effects": {}, "tag": "dialogue_initiation" },
+        { "id": "review", "label": "Threaten a review", "effects": { "media_heat": 3 }, "tag": "public_oppose" }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "sponsor",
+      "choices": [
+        { "id": "report", "label": "Ask for the full medical report", "effects": {}, "tag": "dialogue_initiation" },
+        { "id": "review", "label": "Threaten a review", "effects": { "media_heat": 3 }, "tag": "public_oppose" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "sponsor",
+      "choices": [
+        { "id": "report", "label": "Ask for the full medical report", "effects": {}, "tag": "dialogue_initiation" },
+        { "id": "review", "label": "Threaten a review", "effects": { "media_heat": 3 }, "tag": "public_oppose" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "sponsor",
+      "choices": [
+        { "id": "report", "label": "Ask for the full medical report", "effects": {}, "tag": "dialogue_initiation" },
+        { "id": "review", "label": "Threaten a review", "effects": { "media_heat": 3 }, "tag": "public_oppose" }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "coach",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" },
+        { "id": "ask", "label": "Ask a question", "effects": {}, "tag": "question" }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "coach",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" },
+        { "id": "ask", "label": "Ask a question", "effects": {}, "tag": "question" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "coach",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" },
+        { "id": "ask", "label": "Ask a question", "effects": {}, "tag": "question" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "coach",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" },
+        { "id": "ask", "label": "Ask a question", "effects": {}, "tag": "question" }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "owner",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" },
+        { "id": "ask", "label": "Ask a question", "effects": {}, "tag": "question" }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "owner",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" },
+        { "id": "ask", "label": "Ask a question", "effects": {}, "tag": "question" }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "owner",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" },
+        { "id": "ask", "label": "Ask a question", "effects": {}, "tag": "question" }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "owner",
+      "choices": [
+        { "id": "back", "label": "Back the chair", "effects": {}, "tag": "back" },
+        { "id": "ask", "label": "Ask a question", "effects": {}, "tag": "question" }
+      ]
+    }
+  ],
+  "outcomes": {
+    "A": {
+      "low": "The Sponsor thanks you through gritted teeth.",
+      "mid": "An awkward call that ends in respect.",
+      "high": "The Sponsor says honesty is why they stay."
+    },
+    "B": {
+      "low": "The Sponsor hears the gap between the words and the truth.",
+      "mid": "A polite meeting and a lingering doubt.",
+      "high": "The half-truth passes this time."
+    },
+    "C": {
+      "low": "The silence lasts until someone asks the physio.",
+      "mid": "No questions asked, so far.",
+      "high": "The renewal is signed on a smile."
+    },
+    "D": {
+      "low": "The Owner's answer sounds like cover.",
+      "mid": "The Owner handles it and tells you how.",
+      "high": "The Owner's call lands well."
+    }
+  },
+  "facilitator": {
+    "watch": "Who knows about clause 7 and whether the GM shares the penalty.",
+    "debriefQuestions": ["Who did you protect with what you chose to say?"]
+  },
+  "openQuestions": [
+    "TODO: the Coach's severity claims use the S10 Injury Severity parameter; confirm that is the intended hidden value at S14.",
+    "TODO: reply set for the GM.",
+    "TODO: confirm the S14 breach rule for option D (penalties on the Sponsor to Owner cell) with the design lead."
+  ]
+}

@@ -27,6 +27,13 @@ test("every role has three agendas, four triggers and KPI weights of 1", () => {
     assert.equal(role.private.agendas.length, 3, role.id);
     assert.equal(new Set(role.private.agendas.map((agenda) => agenda.id)).size, 3, role.id);
     assert.equal(role.trustTriggers.length, 4, role.id);
+    assert.ok(role.private.fact.length > 0, role.id);
+    for (const trigger of role.trustTriggers) {
+      assert.ok(trigger.tell.length > 0, `${role.id}/${trigger.id}`);
+    }
+    for (const placeholder of ["[A]", "[B]", "[C]"]) {
+      assert.ok(role.private.trustOrderTemplate.includes(placeholder), `${role.id}/${placeholder}`);
+    }
     const weightSum = role.public.kpi.terms.reduce((sum, term) => sum + term.weight, 0);
     assert.ok(Math.abs(weightSum - 1) < 1e-9, role.id);
   }
@@ -47,21 +54,44 @@ test("the sample batch validates and covers all six roles", () => {
   }
 });
 
-test("the production card folder holds S1-S3 and excludes the test-only S8 fixture", () => {
+test("the production card folder holds all eighteen situations and no test-only fixtures", () => {
   assert.deepEqual(cardsResult.issues, []);
+  const ids = cardsResult.value.map((card) => card.id);
   assert.deepEqual(
-    cardsResult.value.map((card) => card.id),
-    ["S1", "S2", "S3"],
+    [...ids].sort((a, b) => Number(a.slice(1)) - Number(b.slice(1))),
+    Array.from({ length: 18 }, (_, index) => `S${index + 1}`),
   );
+  assert.equal(new Set(ids).size, 18);
   assert.ok(cardsResult.value.every((card) => card.testOnly !== true));
 });
 
-test("the S8 fixture loads only when test-only cards are requested", async () => {
-  const withTestOnly = await loadCards({ includeTestOnly: true });
-  assert.deepEqual(withTestOnly.issues, []);
-  const s8 = withTestOnly.value.find((card) => card.id === "S8");
+test("S1 to S3 carry the handover v0.11 outcome text", () => {
+  for (const id of ["S1", "S2", "S3"]) {
+    const card = cardsResult.value.find((candidate) => candidate.id === id);
+    assert.ok(card, id);
+    assert.ok(card.outcomes, `${id} outcomes`);
+    for (const option of card.options) {
+      assert.ok(
+        option.outcomeMeter || option.outcomeScenario || option.outcomeFlag,
+        `${id}/${option.id} outcome selector`,
+      );
+      assert.ok(
+        Object.keys(card.outcomes?.[option.id] ?? {}).length > 0,
+        `${id}/${option.id} outcome text`,
+      );
+    }
+  }
+  const s2 = cardsResult.value.find((candidate) => candidate.id === "S2")!;
+  assert.equal(
+    s2.options.find((option) => option.id === "B")?.outcomeFlag,
+    "auction_overpaid",
+  );
+});
+
+test("the authored S8 card is a production phase 3 card", () => {
+  const s8 = cardsResult.value.find((card) => card.id === "S8");
   assert.ok(s8);
-  assert.equal(s8.testOnly, true);
+  assert.equal(s8.testOnly, undefined);
   assert.equal(s8.phase, 3);
 });
 

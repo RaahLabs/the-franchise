@@ -75,7 +75,8 @@
         "required": ["contentId"],
         "properties": {
           "contentId": { "type": "string", "minLength": 1 },
-          "silent": { "type": "boolean" }
+          "silent": { "type": "boolean" },
+          "as": { "$ref": "#/definitions/roleOrChair" }
         }
       }
     },
@@ -109,7 +110,17 @@
       ]
     },
     "route": {
-      "enum": ["direct_private", "direct_public", "third_party", "avoid", null]
+      "enum": [
+        "direct",
+        "direct_private",
+        "direct_public",
+        "group_direct",
+        "public",
+        "third_party",
+        "appease",
+        "avoid",
+        null
+      ]
     },
     "effects": {
       "type": "object",
@@ -136,9 +147,10 @@
       "additionalProperties": false,
       "required": ["after", "effects"],
       "properties": {
-        "after": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "after": { "type": "integer", "minimum": 1, "maximum": 18 },
         "effects": { "$ref": "#/definitions/effects" },
         "trust": { "type": "array", "items": { "$ref": "#/definitions/trustDelta" } },
+        "oneOffCost": { "type": "number" },
         "note": { "type": "string" },
         "when": {
           "type": "object",
@@ -185,7 +197,9 @@
         "from": { "$ref": "#/definitions/roleOrChair" },
         "contentId": { "type": "string", "minLength": 1 },
         "to": { "$ref": "#/definitions/roleOrChair" },
+        "toFallback": { "$ref": "#/definitions/roleOrChair" },
         "dueSituation": { "type": "string", "pattern": "^S([1-9]|1[0-8])$" },
+        "createIfMissing": { "type": "boolean" },
         "breakOnTags": { "type": "array", "items": { "type": "string", "minLength": 1 } },
         "brokenTrust": { "type": "array", "items": { "$ref": "#/definitions/trustDelta" } }
       }
@@ -278,6 +292,66 @@
       "type": "object",
       "additionalProperties": { "type": "string" }
     },
+    "conditionalEffect": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scenario", "equals"],
+          "properties": {
+            "scenario": { "type": "string", "minLength": 1 },
+            "equals": {
+              "oneOf": [
+                { "type": "string" },
+                { "type": "number" },
+                { "type": "boolean" }
+              ]
+            }
+          }
+        },
+        "whenFlag": { "$ref": "#/definitions/requiresFlag" },
+        "effects": { "$ref": "#/definitions/effects" },
+        "trust": { "type": "array", "items": { "$ref": "#/definitions/trustDelta" } }
+      }
+    },
+    "delegateChoice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "effects"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "effects": { "$ref": "#/definitions/effects" },
+        "trust": { "type": "array", "items": { "$ref": "#/definitions/trustDelta" } },
+        "delayed": { "type": "array", "items": { "$ref": "#/definitions/delayedEffect" } },
+        "conditional": { "type": "array", "items": { "$ref": "#/definitions/conditionalEffect" } },
+        "requiresTrust": { "$ref": "#/definitions/requiresTrust" },
+        "oneOffCost": { "type": "number" },
+        "breakCommitments": { "$ref": "#/definitions/breakCommitments" },
+        "promise": { "$ref": "#/definitions/promise" },
+        "sampling": { "type": "array", "items": { "$ref": "#/definitions/behaviourSample" } },
+        "tag": { "type": "string" },
+        "logTags": { "$ref": "#/definitions/logTags" },
+        "setFlags": { "$ref": "#/definitions/flagMap" },
+        "notes": { "type": "string" }
+      }
+    },
+    "delegate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "label", "choices"],
+      "properties": {
+        "role": { "$ref": "#/definitions/roleId" },
+        "label": { "type": "string", "minLength": 1 },
+        "choices": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/definitions/delegateChoice" }
+        }
+      }
+    },
     "option": {
       "type": "object",
       "additionalProperties": false,
@@ -290,9 +364,12 @@
         "effects": { "$ref": "#/definitions/effects" },
         "trust": { "type": "array", "items": { "$ref": "#/definitions/trustDelta" } },
         "delayed": { "type": "array", "items": { "$ref": "#/definitions/delayedEffect" } },
+        "conditional": { "type": "array", "items": { "$ref": "#/definitions/conditionalEffect" } },
         "satisfies": { "type": "array", "items": { "type": "string" } },
         "requires": { "type": ["string", "null"] },
         "outcomeMeter": { "$ref": "#/definitions/meterId" },
+        "outcomeScenario": { "type": "string", "minLength": 1 },
+        "outcomeFlag": { "type": "string", "minLength": 1 },
         "spend": { "$ref": "#/definitions/spend" },
         "purse": { "type": "integer", "minimum": 0, "maximum": 100 },
         "freeAddons": { "type": "integer", "minimum": 0, "maximum": 2 },
@@ -305,7 +382,7 @@
         },
         "loadFlip": { "type": "boolean" },
         "face": { "$ref": "#/definitions/face" },
-        "oneOffCost": { "type": "number", "minimum": 0 },
+        "oneOffCost": { "type": "number" },
         "serves": {
           "type": "array",
           "uniqueItems": true,
@@ -314,6 +391,7 @@
           }
         },
         "target": { "$ref": "#/definitions/optionTarget" },
+        "delegate": { "$ref": "#/definitions/delegate" },
         "breakCommitments": { "$ref": "#/definitions/breakCommitments" },
         "requiresTrust": { "$ref": "#/definitions/requiresTrust" },
         "requiresFlag": { "$ref": "#/definitions/requiresFlag" },
@@ -338,6 +416,7 @@
         "logTags": { "$ref": "#/definitions/logTags" },
         "promise": { "$ref": "#/definitions/promise" },
         "excludesPromise": { "type": "string", "minLength": 1 },
+        "excludesOptions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
         "notes": { "type": "string" }
       }
     },
@@ -356,6 +435,7 @@
         "sampling": { "type": "array", "items": { "$ref": "#/definitions/behaviourSample" } },
         "promise": { "$ref": "#/definitions/promise" },
         "breakCommitments": { "$ref": "#/definitions/breakCommitments" },
+        "delayed": { "type": "array", "items": { "$ref": "#/definitions/delayedEffect" } },
         "oneOffCost": { "type": "number" },
         "requiresTrust": { "$ref": "#/definitions/requiresTrust" },
         "requiresFlag": { "$ref": "#/definitions/requiresFlag" },
@@ -364,7 +444,8 @@
           "items": { "$ref": "#/definitions/meterId" }
         },
         "setFlags": { "$ref": "#/definitions/flagMap" },
-        "clearFlags": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+        "clearFlags": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "notes": { "type": "string" }
       }
     },
     "reply": {
@@ -376,6 +457,7 @@
         "role": { "$ref": "#/definitions/roleId" },
         "requiresTag": { "type": "string", "minLength": 1 },
         "requiresOptionTag": { "type": "string", "minLength": 1 },
+        "requiresFlag": { "$ref": "#/definitions/requiresFlag" },
         "choices": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/replyChoice" } }
       }
     },
@@ -410,6 +492,7 @@
         "effects": { "$ref": "#/definitions/effects" },
         "trust": { "type": "array", "items": { "$ref": "#/definitions/trustDelta" } },
         "delayed": { "type": "array", "items": { "$ref": "#/definitions/delayedEffect" } },
+        "conditional": { "type": "array", "items": { "$ref": "#/definitions/conditionalEffect" } },
         "load": {
           "oneOf": [{ "$ref": "#/definitions/starLoad" }, { "const": "auto" }]
         },
@@ -424,7 +507,9 @@
         },
         "logTags": { "$ref": "#/definitions/logTags" },
         "oneOffCost": { "type": "number" },
-        "target": { "$ref": "#/definitions/optionTarget" }
+        "target": { "$ref": "#/definitions/optionTarget" },
+        "delegate": { "$ref": "#/definitions/delegate" },
+        "outcomeScenario": { "type": "string", "minLength": 1 }
       }
     },
     "addonOverride": {
@@ -433,7 +518,15 @@
       "properties": {
         "label": { "type": "string", "minLength": 1 },
         "effects": { "$ref": "#/definitions/effects" },
-        "trust": { "type": "array", "items": { "$ref": "#/definitions/trustDelta" } }
+        "trust": { "type": "array", "items": { "$ref": "#/definitions/trustDelta" } },
+        "satisfies": { "type": "array", "items": { "type": "string" } },
+        "requires": { "type": ["string", "null"] },
+        "sampling": { "type": "array", "items": { "$ref": "#/definitions/behaviourSample" } },
+        "logTags": { "$ref": "#/definitions/logTags" },
+        "promise": { "$ref": "#/definitions/promise" },
+        "excludesPromise": { "type": "string", "minLength": 1 },
+        "excludesOptions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "notes": { "type": "string" }
       }
     },
     "variant": {
@@ -472,7 +565,8 @@
                 "meter": { "$ref": "#/definitions/meterId" },
                 "value": { "type": "number" }
               }
-            }
+            },
+            "whenFlag": { "$ref": "#/definitions/requiresFlag" }
           }
         },
         "title": { "type": "string", "minLength": 1 },
@@ -516,7 +610,7 @@
     },
     "outcomeSet": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": { "type": "string" },
       "properties": {
         "low": { "type": "string" },
         "mid": { "type": "string" },
@@ -561,6 +655,20 @@
       "uniqueItems": true,
       "items": { "type": "string", "minLength": 1 }
     },
+    "consultMenus": {
+      "type": "object",
+      "additionalProperties": false,
+      "propertyNames": { "$ref": "#/definitions/roleId" },
+      "properties": {
+        "owner": { "type": "array", "minItems": 2, "items": { "type": "string", "minLength": 1 } },
+        "gm": { "type": "array", "minItems": 2, "items": { "type": "string", "minLength": 1 } },
+        "coach": { "type": "array", "minItems": 2, "items": { "type": "string", "minLength": 1 } },
+        "star": { "type": "array", "minItems": 2, "items": { "type": "string", "minLength": 1 } },
+        "young": { "type": "array", "minItems": 2, "items": { "type": "string", "minLength": 1 } },
+        "sponsor": { "type": "array", "minItems": 2, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "swapStarYoungOnCaptain": { "$ref": "#/definitions/roleId" },
     "testOnly": { "type": "boolean" },
     "variants": { "type": "array", "items": { "$ref": "#/definitions/variant" } },
     "options": {

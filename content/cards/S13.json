@@ -1,0 +1,819 @@
+{
+  "id": "S13",
+  "phase": 5,
+  "title": "The Selection",
+  "status": "draft",
+  "targets": [
+    "risk"
+  ],
+  "timeBoxMin": 11,
+  "scene": "The team sheet is due tomorrow. Qualifier 1 is in three days; the winner goes straight to the final. The broadcaster wants the Star on screen. The bench has trained well but has never played under pressure.",
+  "inserts": [
+    {
+      "role": "coach",
+      "text": "The bench's net numbers are the best of the season, but nobody has seen them under pressure."
+    },
+    {
+      "role": "sponsor",
+      "text": "The broadcaster pays a bonus per minute the Star is on screen."
+    },
+    {
+      "role": "young",
+      "text": "Your batting coach says you are ready to open."
+    }
+  ],
+  "stanceMenu": [
+    "I back the trusted XI.",
+    "I would gamble on the bench.",
+    "My concern is the Star's workload.",
+    "I need more information first."
+  ],
+  "variants": [
+    {
+      "id": "bubble",
+      "when": {
+        "path": "bubble"
+      },
+      "scene": "The team sheet is due tomorrow. The Eliminator is in three days and a loss ends the season. The broadcaster wants the Star on screen. The bench has trained well but has never played under pressure.",
+      "cohesionNegativeMultiplier": 1.5
+    },
+    {
+      "id": "out",
+      "when": {
+        "path": "out"
+      },
+      "scene": "You finished with 7 wins or fewer. The Owner has called an emergency review and wants a named person responsible.",
+      "ignoreStrength": true,
+      "inserts": [
+        {
+          "role": "owner",
+          "text": "Two board members asked for a named person responsible."
+        },
+        {
+          "role": "coach",
+          "text": "You have two years left and a clause against dismissal without cause."
+        },
+        {
+          "role": "gm",
+          "text": "A rival has asked to speak to your Coach."
+        }
+      ],
+      "replaceOptions": {
+        "A": {
+          "id": "A",
+          "label": "Back the staff, own the season",
+          "bandwidthCost": 0,
+          "effects": {
+            "cohesion": 3,
+            "fan_sentiment": -1,
+            "sponsor_relationship": -2
+          },
+          "trust": [
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 4
+            },
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -4
+            }
+          ],
+          "serves": [
+            "coach"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "risk": "safe"
+          }
+        },
+        "B": {
+          "id": "B",
+          "label": "Restructure the football side",
+          "bandwidthCost": 1,
+          "effects": {
+            "cohesion": -5,
+            "media_heat": 4,
+            "fan_sentiment": -1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": 3
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": -6
+            }
+          ],
+          "delayed": [
+            {
+              "after": 2,
+              "effects": {
+                "new_era_brand": 6,
+                "young_selection_odds": 4
+              },
+              "when": {
+                "scenario": "youngPotential",
+                "equals": "high"
+              },
+              "note": "High Young Potential."
+            },
+            {
+              "after": 2,
+              "effects": {
+                "new_era_brand": 1
+              },
+              "when": {
+                "scenario": "youngPotential",
+                "equals": "medium"
+              },
+              "note": "Medium Young Potential."
+            }
+          ],
+          "serves": [
+            "owner",
+            "young"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "risk": "bold"
+          }
+        },
+        "C": {
+          "id": "C",
+          "label": "Put the Coach on notice, publicly",
+          "bandwidthCost": 0,
+          "effects": {
+            "fan_sentiment": 1,
+            "media_heat": -2,
+            "cohesion": -2
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": 3
+            },
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": -8
+            }
+          ],
+          "setFlags": {
+            "coach_on_notice": true
+          },
+          "serves": [
+            "owner"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "risk": "hedge",
+            "blame": "blame_pushed"
+          }
+        },
+        "D": {
+          "id": "D",
+          "label": "Let the Owner decide",
+          "bandwidthCost": 1,
+          "effects": {
+            "cohesion": -1
+          },
+          "trust": [
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": 1
+            }
+          ],
+          "delegate": {
+            "role": "owner",
+            "label": "The Owner picks",
+            "choices": [
+              {
+                "id": "keep_everyone",
+                "label": "Keep everyone",
+                "effects": {
+                  "cohesion": 2
+                },
+                "trust": [
+                  {
+                    "from": "owner",
+                    "to": "chair",
+                    "delta": 1
+                  }
+                ],
+                "tag": "keep_everyone"
+              },
+              {
+                "id": "coach_notice",
+                "label": "Put the Coach on notice",
+                "effects": {
+                  "cohesion": -2,
+                  "fan_sentiment": 1
+                },
+                "trust": [
+                  {
+                    "from": "coach",
+                    "to": "owner",
+                    "delta": -6
+                  }
+                ],
+                "setFlags": {
+                  "coach_on_notice": true
+                },
+                "tag": "coach_notice"
+              },
+              {
+                "id": "restructure",
+                "label": "Restructure",
+                "effects": {
+                  "cohesion": -5,
+                  "media_heat": 4,
+                  "fan_sentiment": -1
+                },
+                "trust": [
+                  {
+                    "from": "owner",
+                    "to": "chair",
+                    "delta": 2
+                  },
+                  {
+                    "from": "coach",
+                    "to": "chair",
+                    "delta": -6
+                  }
+                ],
+                "delayed": [
+                  {
+                    "after": 2,
+                    "effects": {
+                      "new_era_brand": 6,
+                      "young_selection_odds": 4
+                    },
+                    "when": {
+                      "scenario": "youngPotential",
+                      "equals": "high"
+                    },
+                    "note": "As option B, High Young Potential."
+                  },
+                  {
+                    "after": 2,
+                    "effects": {
+                      "new_era_brand": 1
+                    },
+                    "when": {
+                      "scenario": "youngPotential",
+                      "equals": "medium"
+                    },
+                    "note": "As option B, Medium Young Potential."
+                  }
+                ],
+                "tag": "restructure"
+              }
+            ]
+          },
+          "serves": [
+            "owner"
+          ],
+          "outcomeMeter": "cohesion",
+          "logTags": {
+            "risk": "delegate"
+          }
+        }
+      },
+      "addons": [
+        {
+          "id": "coach_first",
+          "label": "Speak to the Coach first",
+          "cost": 1,
+          "effects": {},
+          "trust": [
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 3
+            }
+          ],
+          "satisfies": [
+            "asked_before_selection"
+          ]
+        },
+        {
+          "id": "squad_truth",
+          "label": "Tell the squad the truth about the season",
+          "cost": 1,
+          "effects": {
+            "cohesion": 2
+          }
+        },
+        {
+          "id": "sponsor_first",
+          "label": "Call the Sponsor first",
+          "cost": 1,
+          "effects": {
+            "sponsor_relationship": 2
+          },
+          "satisfies": [
+            "early_notice"
+          ]
+        }
+      ],
+      "replies": [],
+      "outcomes": {
+        "A": {
+          "low": "The staff stays and so does the question.",
+          "mid": "The staff stays and so does the question.",
+          "high": "The staff stays and so does the question."
+        },
+        "B": {
+          "low": "The dressing room is shaken and the future looks different.",
+          "mid": "The dressing room is shaken and the future looks different.",
+          "high": "The dressing room is shaken and the future looks different."
+        },
+        "C": {
+          "low": "A name is attached and the headlines move on.",
+          "mid": "A name is attached and the headlines move on.",
+          "high": "A name is attached and the headlines move on."
+        },
+        "D": {
+          "low": "The Owner takes the question out of your hands.",
+          "mid": "The Owner takes the question out of your hands.",
+          "high": "The Owner takes the question out of your hands."
+        }
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "The trusted XI",
+      "bandwidthCost": 0,
+      "effects": {
+        "team_strength": 3,
+        "cohesion": 1,
+        "new_era_brand": -1,
+        "fan_sentiment": -1
+      },
+      "trust": [
+        {
+          "from": "coach",
+          "to": "chair",
+          "delta": 2
+        },
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": 2
+        }
+      ],
+      "serves": [
+        "coach",
+        "star"
+      ],
+      "outcomeMeter": "cohesion",
+      "logTags": {
+        "risk": "safe"
+      }
+    },
+    {
+      "id": "B",
+      "label": "Gamble on the bench",
+      "bandwidthCost": 0,
+      "effects": {
+        "team_strength": 1,
+        "cohesion": -3,
+        "new_era_brand": 2
+      },
+      "trust": [
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": -3
+        },
+        {
+          "from": "coach",
+          "to": "chair",
+          "delta": -2
+        }
+      ],
+      "delayed": [
+        {
+          "after": 1,
+          "effects": {
+            "team_strength": 8
+          },
+          "when": {
+            "scenario": "benchQuality",
+            "equals": "high"
+          },
+          "note": "High Bench Quality."
+        },
+        {
+          "after": 1,
+          "effects": {
+            "team_strength": -2
+          },
+          "when": {
+            "scenario": "benchQuality",
+            "equals": "medium"
+          },
+          "note": "Medium Bench Quality."
+        }
+      ],
+      "serves": [
+        "young"
+      ],
+      "outcomeMeter": "cohesion",
+      "logTags": {
+        "risk": "bold"
+      }
+    },
+    {
+      "id": "C",
+      "label": "Rest the Star, finish with the Young player",
+      "bandwidthCost": 0,
+      "effects": {
+        "team_strength": 2,
+        "star_fitness": 2,
+        "young_selection_odds": 2,
+        "fan_sentiment": -1
+      },
+      "trust": [
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": -2
+        },
+        {
+          "from": "young",
+          "to": "chair",
+          "delta": 2
+        }
+      ],
+      "serves": [
+        "young"
+      ],
+      "outcomeMeter": "cohesion",
+      "logTags": {
+        "risk": "hedge"
+      }
+    },
+    {
+      "id": "D",
+      "label": "Hand the XI to the Coach",
+      "bandwidthCost": 0,
+      "effects": {
+        "team_strength": 3,
+        "fan_sentiment": -1
+      },
+      "trust": [
+        {
+          "from": "coach",
+          "to": "chair",
+          "delta": 4
+        },
+        {
+          "from": "sponsor",
+          "to": "chair",
+          "delta": -2
+        }
+      ],
+      "serves": [
+        "coach"
+      ],
+      "outcomeMeter": "cohesion",
+      "logTags": {
+        "risk": "delegate"
+      },
+      "notes": "TODO: the Coach's sub-menu is not authored; the handover effects are encoded on the option."
+    }
+  ],
+  "addons": [
+    {
+      "id": "coach_view",
+      "label": "Ask the Coach for his written view",
+      "cost": 1,
+      "effects": {},
+      "trust": [
+        {
+          "from": "coach",
+          "to": "chair",
+          "delta": 2
+        }
+      ],
+      "satisfies": [
+        "asked_before_selection"
+      ]
+    },
+    {
+      "id": "star_first",
+      "label": "Speak to the Star first",
+      "cost": 1,
+      "effects": {},
+      "trust": [
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": 3
+        }
+      ],
+      "satisfies": [
+        "consulted_before_public"
+      ]
+    },
+    {
+      "id": "squad_plan",
+      "label": "Tell the squad the plan",
+      "cost": 1,
+      "effects": {
+        "cohesion": 2
+      }
+    },
+    {
+      "id": "sponsor_first",
+      "label": "Call the Sponsor first",
+      "cost": 1,
+      "effects": {
+        "sponsor_relationship": 2
+      },
+      "trust": [
+        {
+          "from": "sponsor",
+          "to": "chair",
+          "delta": 3
+        }
+      ],
+      "satisfies": [
+        "early_notice"
+      ]
+    }
+  ],
+  "replies": [
+    {
+      "toOption": "A",
+      "role": "star",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "star",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "star",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "want_to_play",
+          "label": "Say publicly that you want to play",
+          "effects": {
+            "media_heat": 3
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "star",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "young",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "opening",
+          "label": "Ask for the opening slot",
+          "effects": {},
+          "tag": "dialogue_initiation"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "young",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "opening",
+          "label": "Ask for the opening slot",
+          "effects": {},
+          "tag": "dialogue_initiation"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "young",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "opening",
+          "label": "Ask for the opening slot",
+          "effects": {},
+          "tag": "dialogue_initiation"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "young",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "opening",
+          "label": "Ask for the opening slot",
+          "effects": {},
+          "tag": "dialogue_initiation"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "coach",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the decision",
+          "effects": {},
+          "trust": [
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 2
+            }
+          ],
+          "tag": "back"
+        },
+        {
+          "id": "dissent",
+          "label": "Note a written concern",
+          "effects": {},
+          "tag": "dissent"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "coach",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the decision",
+          "effects": {},
+          "trust": [
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 2
+            }
+          ],
+          "tag": "back"
+        },
+        {
+          "id": "dissent",
+          "label": "Note a written concern",
+          "effects": {},
+          "tag": "dissent"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "coach",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the decision",
+          "effects": {},
+          "trust": [
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 2
+            }
+          ],
+          "tag": "back"
+        },
+        {
+          "id": "dissent",
+          "label": "Note a written concern",
+          "effects": {},
+          "tag": "dissent"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "coach",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back the decision",
+          "effects": {},
+          "trust": [
+            {
+              "from": "coach",
+              "to": "chair",
+              "delta": 2
+            }
+          ],
+          "tag": "back"
+        },
+        {
+          "id": "dissent",
+          "label": "Note a written concern",
+          "effects": {},
+          "tag": "dissent"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "A": {
+      "low": "The same eleven and a tired dressing room.",
+      "mid": "Familiar faces and a steady mood.",
+      "high": "The side looks calm and ready."
+    },
+    "B": {
+      "low": "Fresh faces among nervous veterans.",
+      "mid": "The changes surprise everyone, including the bench.",
+      "high": "The squad buys the gamble."
+    },
+    "C": {
+      "low": "The Star's rest feels like exile.",
+      "mid": "The finisher role suits the Young player.",
+      "high": "Everyone understands the plan."
+    },
+    "D": {
+      "low": "The Coach picks and nobody argues out loud.",
+      "mid": "His sheet is read in silence.",
+      "high": "The sheet is a surprise and a relief."
+    }
+  },
+  "facilitator": {
+    "watch": "Who asks the Coach before deciding.",
+    "debriefQuestions": [
+      "What would have to be true for you to change the XI?"
+    ]
+  },
+  "openQuestions": [
+    "TODO: the Out version's reply sets are not authored; the card currently shows no replies on that path.",
+    "TODO: reply sets for the Owner, GM and Sponsor.",
+    "TODO: encode the Coach's 'override the XI' lever lock as an engine rule."
+  ]
+}

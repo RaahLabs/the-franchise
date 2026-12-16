@@ -6,7 +6,14 @@ import {
   loadSystemOrThrow,
 } from "../src/content/load";
 import { applyCardVariant } from "../src/content/deck";
-import { decideIdea, makeClaim, pitchIdea } from "../src/engine/actions";
+import {
+  consultRole,
+  decideIdea,
+  makeClaim,
+  pitchIdea,
+} from "../src/engine/actions";
+import { landDelayedEffects } from "../src/engine/delayed";
+import { scenarioValue } from "../src/engine/scenario";
 import { settlePromiseLedger } from "../src/engine/commitments";
 import { prepareSituation } from "../src/engine/phase";
 import { resolveCardOption, resolveCardReply } from "../src/engine/resolve";
@@ -446,6 +453,328 @@ test("the S18 ledger keeps a chair promise that matches the pick", () => {
   });
   const result = settlePromiseLedger(state, system);
   assert.equal(result.state.commitments[0]?.status, "kept");
+});
+
+test("a delegate sub-choice applies its effects, trust, cost and log tag", () => {
+  const card = baseCard({
+    options: [
+      {
+        id: "A",
+        label: "Let the Owner decide",
+        bandwidthCost: 0,
+        effects: { fan_sentiment: 1 },
+        delegate: {
+          role: "owner",
+          label: "Owner's call",
+          choices: [
+            {
+              id: "bless",
+              label: "Bless the plan",
+              effects: { cohesion: 2 },
+              trust: [{ from: "owner", to: "chair", delta: 3 }],
+              oneOffCost: -2,
+              tag: "bless",
+            },
+            {
+              id: "block",
+              label: "Block the plan",
+              effects: { cohesion: -2 },
+            },
+          ],
+        },
+      },
+    ],
+  });
+  const state = atSituation("S4", 2, "coach");
+  assert.throws(
+    () => resolveCardOption(state, card, "A", [], context),
+    /needs the Owner's call/,
+  );
+
+  const result = resolveCardOption(
+    state,
+    card,
+    "A",
+    [],
+    context,
+    undefined,
+    "bless",
+  );
+  assert.equal(result.state.meters.cohesion, state.meters.cohesion + 2);
+  assert.equal(
+    result.state.trust.find((cell) => cell.from === "owner" && cell.to === "coach")
+      ?.value,
+    53,
+  );
+  assert.equal(result.state.oneOffCosts, -2);
+  assert.equal(result.logTags.delegate, "bless");
+  const selected = result.events.find((event) => event.type === "option_selected");
+  assert.equal(
+    (selected?.payload as { delegateChoiceId?: string }).delegateChoiceId,
+    "bless",
+  );
+});
+
+test("a conditional effect applies only the branch matching the scenario", () => {
+  const card = baseCard({
+    options: [
+      {
+        id: "A",
+        label: "Read the room",
+        bandwidthCost: 0,
+        effects: { fan_sentiment: 1 },
+        conditional: [
+          {
+            when: { scenario: "benchQuality", equals: "medium" },
+            effects: { cohesion: 3 },
+            trust: [{ from: "star", to: "chair", delta: 2 }],
+          },
+          {
+            when: { scenario: "benchQuality", equals: "high" },
+            effects: { media_heat: 5 },
+          },
+        ],
+      },
+    ],
+  });
+  const state = atSituation("S4", 2, "coach");
+  const result = resolveCardOption(state, card, "A", [], context);
+  assert.equal(result.state.meters.cohesion, state.meters.cohesion + 3);
+  assert.equal(result.state.meters.media_heat, state.meters.media_heat);
+  assert.equal(
+    result.state.trust.find((cell) => cell.from === "star" && cell.to === "coach")
+      ?.value,
+    52,
+  );
+});
+
+test("a negative one-off cost is cash in and a delayed cost lands later", () => {
+  const card = baseCard({
+    options: [
+      {
+        id: "A",
+        label: "Sell a friendly",
+        bandwidthCost: 0,
+        effects: { fan_sentiment: 1 },
+        oneOffCost: -4,
+        delayed: [{ after: 1, effects: {}, oneOffCost: 3 }],
+      },
+    ],
+  });
+  const state = atSituation("S4", 2, "coach");
+  const resolved = resolveCardOption(state, card, "A", [], context);
+  assert.equal(resolved.state.oneOffCosts, -4);
+  assert.equal(resolved.state.pendingEffects[0]?.oneOffCost, 3);
+
+  const landed = landDelayedEffects(resolved.state, "S5", system);
+  assert.deepEqual(landed.landed, ["DS4-A-1"]);
+  assert.equal(landed.state.oneOffCosts, -1);
+});
+
+test("a promise to the chair falls back to another role and is not duplicated", () => {
+  const option = {
+    id: "A",
+    label: "Make a promise",
+    bandwidthCost: 0,
+    effects: { cohesion: 1 },
+    promise: {
+      contentId: "test_face_promise",
+      to: "chair" as const,
+      toFallback: "young" as const,
+      dueSituation: "S18",
+      createIfMissing: true,
+    },
+  };
+  const firstCard = baseCard({ id: "S4", phase: 2, options: [option] });
+  const first = resolveCardOption(
+    atSituation("S4", 2, "coach"),
+    firstCard,
+    "A",
+    [],
+    context,
+  );
+  assert.equal(first.state.commitments.length, 1);
+  assert.equal(first.state.commitments[0]?.from, "coach");
+  assert.equal(first.state.commitments[0]?.to, "young");
+
+  const secondCard = baseCard({ id: "S6", phase: 2, options: [option] });
+  const second = resolveCardOption(
+    { ...first.state, situation: "S6" },
+    secondCard,
+    "A",
+    [],
+    context,
+  );
+  assert.equal(second.state.commitments.length, 1);
+});
+
+test("an add-on can be excluded by option or by an open promise", () => {
+  const card = baseCard({
+    options: [
+      {
+        id: "A",
+        label: "Option A",
+        bandwidthCost: 0,
+        effects: { cohesion: 1 },
+      },
+      {
+        id: "B",
+        label: "Option B",
+        bandwidthCost: 0,
+        effects: { fan_sentiment: 1 },
+      },
+    ],
+    addons: [
+      {
+        id: "X",
+        label: "Excluded add-on",
+        cost: 0,
+        effects: { team_strength: 1 },
+        excludesOptions: ["B"],
+      },
+      {
+        id: "Y",
+        label: "Promise-sensitive add-on",
+        cost: 0,
+        effects: { team_strength: 1 },
+        excludesPromise: "test_face_promise",
+      },
+    ],
+  });
+  const state = atSituation("S4", 2, "coach", {
+    commitments: [
+      {
+        id: "C1",
+        from: "coach",
+        to: "young",
+        contentId: "test_face_promise",
+        madeAtSituation: "S1",
+        dueSituation: "S18",
+        status: "open",
+      },
+    ],
+  });
+  assert.throws(
+    () => resolveCardOption(state, card, "B", ["X"], context),
+    /cannot be taken with option B/,
+  );
+  assert.throws(
+    () => resolveCardOption(state, card, "A", ["Y"], context),
+    /while promise test_face_promise is open/,
+  );
+});
+
+test("a consult uses the target role's menu when the card provides one", () => {
+  const card = baseCard({
+    consultMenus: { star: ["joint line", "no comment"] },
+    stanceMenu: ["generic line"],
+  });
+  const state = atSituation("S4", 2, "coach");
+  const result = consultRole(
+    state,
+    "coach",
+    "star",
+    "joint line",
+    card,
+    batch,
+    roles,
+    system,
+  );
+  assert.equal(result.state.bandwidth.coach, state.bandwidth.coach - 1);
+  assert.equal(
+    result.state.trust.find((cell) => cell.from === "star" && cell.to === "coach")
+      ?.value,
+    54,
+  );
+  assert.throws(
+    () =>
+      consultRole(
+        state,
+        "coach",
+        "star",
+        "generic line",
+        card,
+        batch,
+        roles,
+        system,
+      ),
+    /not on the S4 menu/,
+  );
+});
+
+test("outcome text can be keyed by an auction flag", () => {
+  const makeCard = (option: {
+    id: string;
+    cap: number;
+    flag: string;
+  }): Card =>
+    baseCard({
+      id: "S2",
+      phase: 1,
+      outcomes: {
+        [option.id]: {
+          false: "The bid is lost.",
+          true: "The bid is won.",
+        },
+      },
+      options: [
+        {
+          id: option.id,
+          label: "Bid",
+          bandwidthCost: 0,
+          requires: option.id === "B" ? "purse>=32" : null,
+          effects: { new_era_brand: 2 },
+          outcomeFlag: option.flag,
+          auction: {
+            kind: "cap",
+            cap: option.cap,
+            loseEffects: { fan_sentiment: -1 },
+          },
+        },
+      ],
+    });
+  const lost = resolveCardOption(
+    atSituation("S2", 1, "owner"),
+    makeCard({ id: "A", cap: 26, flag: "auction_won" }),
+    "A",
+    [],
+    context,
+  );
+  assert.equal(lost.outcome?.band, "false");
+  assert.equal(lost.outcome?.text, "The bid is lost.");
+
+  const overpaid = resolveCardOption(
+    atSituation("S2", 1, "owner", { purse: 40 }),
+    makeCard({ id: "B", cap: 32, flag: "auction_overpaid" }),
+    "B",
+    [],
+    context,
+  );
+  assert.equal(overpaid.outcome?.band, "true");
+  assert.equal(overpaid.outcome?.text, "The bid is won.");
+});
+
+test("sponsor flexibility is derived from the Sponsor's agenda", () => {
+  const expected =
+    batch.agendas.sponsor === "A"
+      ? "low"
+      : batch.agendas.sponsor === "B"
+        ? "high"
+        : "medium";
+  assert.equal(scenarioValue(batch, "sponsorFlexibility"), expected);
+  for (const [agenda, flexibility] of [
+    ["A", "low"],
+    ["B", "high"],
+    ["C", "medium"],
+  ] as const) {
+    assert.equal(
+      scenarioValue(
+        { ...batch, agendas: { ...batch.agendas, sponsor: agenda } },
+        "sponsorFlexibility",
+      ),
+      flexibility,
+    );
+  }
 });
 
 test("the Star's leave reply halves the chosen option's gains", () => {

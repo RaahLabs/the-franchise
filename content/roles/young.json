@@ -6,41 +6,75 @@
     "kpi": {
       "label": "0.4 Selection Odds + 0.3 New-Era Brand + 0.3 average trust others have in him",
       "terms": [
-        { "kind": "meter", "meter": "young_selection_odds", "weight": 0.4 },
-        { "kind": "meter", "meter": "new_era_brand", "weight": 0.3 },
-        { "kind": "averageIncomingTrust", "role": "young", "weight": 0.3 }
+        {
+          "kind": "meter",
+          "meter": "young_selection_odds",
+          "weight": 0.4
+        },
+        {
+          "kind": "meter",
+          "meter": "new_era_brand",
+          "weight": 0.3
+        },
+        {
+          "kind": "averageIncomingTrust",
+          "role": "young",
+          "weight": 0.3
+        }
       ]
     },
-    "wants": ["the captaincy and a national cap"],
-    "fears": ["being seen as pushing out the legend", "failing publicly"]
+    "wants": [
+      "the captaincy and a national cap"
+    ],
+    "fears": [
+      "being seen as pushing out the legend",
+      "failing publicly"
+    ]
   },
   "private": {
     "fact": "Another franchise's agent has floated a captaincy offer for next season.",
     "agendas": [
       {
         "id": "A",
-        "text": "Your top goal is the national team. You will give up the captaincy if the Star's backing is the price."
+        "text": "The national team is my top goal. If the Star's backing is the price of the captaincy, I will give the captaincy up."
       },
       {
         "id": "B",
-        "text": "You only want the captaincy if the Owner and Coach openly back you. Otherwise you would rather wait."
+        "text": "I only want the captaincy if the Owner and the Coach openly back me. Without that, I would rather wait."
       },
       {
         "id": "C",
-        "text": "You will use the captaincy offer, and the other team's offer, to get better terms for yourself."
+        "text": "I will use the captaincy offer, and the other team's offer, to get better terms for myself."
       }
     ],
     "levers": [
       "accept or decline the captaincy",
       "public comments",
       "asking the Star for guidance"
-    ]
+    ],
+    "trustOrderTemplate": "Right now I trust [A] most, then [B], then [C]. I trust people who tell me the truth about my chances."
   },
   "trustTriggers": [
-    { "id": "support_without_credit", "label": "Support without taking credit" },
-    { "id": "asked_about_plans", "label": "Asked about his plans" },
-    { "id": "not_used_as_pawn", "label": "Not used as a pawn" },
-    { "id": "clear_timeline", "label": "A clear timeline" }
+    {
+      "id": "support_without_credit",
+      "label": "Support without taking credit",
+      "tell": "Support me without taking the credit and you will have my loyalty."
+    },
+    {
+      "id": "asked_about_plans",
+      "label": "Asked about his plans",
+      "tell": "Ask me what I want. Nobody does."
+    },
+    {
+      "id": "not_used_as_pawn",
+      "label": "Not used as a pawn",
+      "tell": "Do not use me as a pawn in someone else's fight."
+    },
+    {
+      "id": "clear_timeline",
+      "label": "A clear timeline",
+      "tell": "Give me a clear timeline, even a long one, and I can plan around it."
+    }
   ],
   "lifelineReward": {
     "id": "cohesion_band",

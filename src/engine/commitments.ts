@@ -442,15 +442,21 @@ export function checkPublicOpposition(
 export function breakCommitmentsByContent(
   state: GameState,
   actor: RoleId,
-  specs: readonly { contentId: string; silent?: boolean }[],
+  specs: readonly {
+    contentId: string;
+    silent?: boolean;
+    as?: RoleId | "chair";
+  }[],
   config: SystemConfig,
 ): CommitmentResolution[] {
   let current = state;
   const resolutions: CommitmentResolution[] = [];
   for (const spec of specs) {
+    const maker =
+      spec.as === undefined || spec.as === "chair" ? actor : spec.as;
     const matches = current.commitments.filter(
       (commitment) =>
-        commitment.from === actor &&
+        commitment.from === maker &&
         commitment.contentId === spec.contentId &&
         commitment.status === "open",
     );

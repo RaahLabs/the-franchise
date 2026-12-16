@@ -52,6 +52,73 @@ function averageBlocks(
   return averaged;
 }
 
+function conditionKey(branch: {
+  when?: { scenario: string };
+  whenFlag?: { flag: string };
+}): string {
+  if (branch.when) return `scenario:${branch.when.scenario}`;
+  if (branch.whenFlag) return `flag:${branch.whenFlag.flag}`;
+  return "always";
+}
+
+function averageConditionalEffects(
+  branches: CardOption["conditional"],
+): Partial<Record<MeterId, number>> {
+  if (!branches || branches.length === 0) return {};
+  const groups = new Map<string, Partial<Record<MeterId, number>>[]>();
+  for (const branch of branches) {
+    const key = conditionKey(branch);
+    const group = groups.get(key) ?? [];
+    group.push(branch.effects ?? {});
+    groups.set(key, group);
+  }
+  const averaged: Partial<Record<MeterId, number>>[] = [];
+  for (const group of groups.values()) averaged.push(averageBlocks(group));
+  return sumEffects(averaged);
+}
+
+function averageConditionalTrust(
+  branches: CardOption["conditional"],
+): number {
+  if (!branches || branches.length === 0) return 0;
+  const groups = new Map<string, number[]>();
+  for (const branch of branches) {
+    const key = conditionKey(branch);
+    const group = groups.get(key) ?? [];
+    group.push(trustSum(branch.trust));
+    groups.set(key, group);
+  }
+  let total = 0;
+  for (const group of groups.values()) {
+    total += group.reduce((sum, value) => sum + value, 0) / group.length;
+  }
+  return total;
+}
+
+function delegateEffects(
+  option: CardOption,
+): Partial<Record<MeterId, number>> {
+  if (!option.delegate) return {};
+  const branches = option.delegate.choices.map((choice) =>
+    sumEffects([choice.effects, averageConditionalEffects(choice.conditional)]),
+  );
+  return averageBlocks(branches);
+}
+
+function delegateTrust(option: CardOption): number {
+  if (!option.delegate) return 0;
+  const values = option.delegate.choices.map(
+    (choice) => trustSum(choice.trust) + averageConditionalTrust(choice.conditional),
+  );
+  return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
+
+function delegateOneOffCost(option: CardOption): number {
+  if (!option.delegate) return 0;
+  const values = option.delegate.choices.map((choice) => choice.oneOffCost ?? 0);
+  return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
+
 function combinedEffects(option: CardOption): Partial<Record<MeterId, number>> {
   // Hidden-parameter branches are averaged with equal weights. A capped
   // auction has two branches: win with the option's own bundle, lose with
@@ -71,6 +138,8 @@ function combinedEffects(option: CardOption): Partial<Record<MeterId, number>> {
   }
   return sumEffects([
     base,
+    averageConditionalEffects(option.conditional),
+    delegateEffects(option),
     ...unconditional.map((delayed) => delayed.effects),
     ...[...conditional.values()].map((group) => averageBlocks(group)),
   ]);
@@ -112,6 +181,8 @@ function combinedTrust(option: CardOption): number {
       : base;
 
   let total = auction;
+  total += averageConditionalTrust(option.conditional);
+  total += delegateTrust(option);
   const conditional = new Map<number, number[]>();
   for (const delayed of option.delayed ?? []) {
     const trust = trustSum(delayed.trust);
@@ -130,50 +201,106 @@ function combinedTrust(option: CardOption): number {
 }
 
 /**
- * Maps a card option's static effects onto the four corners. Delayed effects
- * are included because they are still part of the option's trade-off.
+ * Gain/cost signs at effect level. A corner can be both a gain and a cost
+ * across branches or across individual effects; the brief's rule is that an
+ * option offers at least one gain and one cost and reaches two corners.
  */
-function immediateEffects(
-  option: CardOption,
-): Partial<Record<MeterId, number>> {
-  // The no-gain/no-cost gate reads the guaranteed branch only. Conditional
-  // delayed payoffs are future possibilities and cannot remove a cost that
-  // is paid when the option resolves. A capped auction still averages its
-  // two hidden branches because exactly one of them lands immediately.
-  const base =
-    option.auction?.kind === "cap"
-      ? averageBlocks([option.effects, option.auction.loseEffects])
-      : option.effects;
-  return sumEffects([
-    base,
-    ...(option.delayed ?? [])
-      .filter((delayed) => delayed.when === undefined && delayed.whenState === undefined)
-      .map((delayed) => delayed.effects),
-  ]);
+interface CornerSigns {
+  gains: Set<Corner>;
+  costs: Set<Corner>;
+  touched: Set<Corner>;
 }
 
-function immediateProfile(
-  option: CardOption,
-  config?: SystemConfig,
-): CornerProfile {
-  const effects = immediateEffects(option);
-  const spend = config ? spendEffects(option, config) : { strength: 0, profit: 0 };
-  return {
-    trophy: (effects.team_strength ?? 0) + spend.strength,
-    revenue:
-      (effects.star_brand ?? 0) +
-      (effects.new_era_brand ?? 0) +
+function recordCorner(
+  signs: CornerSigns,
+  corner: Corner,
+  value: number,
+): void {
+  if (value > 0) signs.gains.add(corner);
+  if (value < 0) signs.costs.add(corner);
+  if (value !== 0) signs.touched.add(corner);
+}
+
+function addBlockSigns(
+  signs: CornerSigns,
+  effects: Partial<Record<MeterId, number>>,
+  trust: readonly { delta: number }[] | undefined,
+  oneOffCost = 0,
+  spend: { strength: number; profit: number } = { strength: 0, profit: 0 },
+): void {
+  recordCorner(signs, "trophy", (effects.team_strength ?? 0) + spend.strength);
+  recordCorner(
+    signs,
+    "revenue",
+    (effects.star_brand ?? 0) +
       (effects.fan_sentiment ?? 0) +
       (effects.sponsor_relationship ?? 0) -
-      (effects.media_heat ?? 0) -
-      (option.oneOffCost ?? 0) +
+      (effects.media_heat ?? 0) +
       spend.profit,
-    runway:
-      (effects.new_era_brand ?? 0) +
+  );
+  // New-Era Brand sits on both Revenue (brand value) and Runway (depth).
+  recordCorner(signs, "revenue", effects.new_era_brand ?? 0);
+  recordCorner(
+    signs,
+    "runway",
+    (effects.new_era_brand ?? 0) +
       (effects.young_selection_odds ?? 0) +
       (effects.cohesion ?? 0),
-    people: combinedTrust(option),
+  );
+  recordCorner(signs, "revenue", -oneOffCost);
+  for (const delta of trust ?? []) recordCorner(signs, "people", delta.delta);
+}
+
+function cornerSigns(
+  option: CardOption,
+  config?: SystemConfig,
+): CornerSigns {
+  const signs: CornerSigns = {
+    gains: new Set(),
+    costs: new Set(),
+    touched: new Set(),
   };
+  const spend = config ? spendEffects(option, config) : { strength: 0, profit: 0 };
+  addBlockSigns(signs, option.effects, option.trust, option.oneOffCost ?? 0, spend);
+  if (option.auction?.kind === "cap") {
+    addBlockSigns(
+      signs,
+      option.auction.loseEffects,
+      option.auction.loseTrust,
+      0,
+    );
+  }
+  for (const branch of option.conditional ?? []) {
+    addBlockSigns(signs, branch.effects ?? {}, branch.trust, 0);
+  }
+  for (const delayed of option.delayed ?? []) {
+    addBlockSigns(
+      signs,
+      delayed.effects,
+      delayed.trust,
+      delayed.oneOffCost ?? 0,
+    );
+  }
+  for (const choice of option.delegate?.choices ?? []) {
+    addBlockSigns(
+      signs,
+      choice.effects,
+      choice.trust,
+      choice.oneOffCost ?? 0,
+    );
+    for (const branch of choice.conditional ?? []) {
+      addBlockSigns(signs, branch.effects ?? {}, branch.trust, 0);
+    }
+    for (const delayed of choice.delayed ?? []) {
+      addBlockSigns(
+        signs,
+        delayed.effects,
+        delayed.trust,
+        delayed.oneOffCost ?? 0,
+      );
+    }
+  }
+  return signs;
 }
 
 export function cornerProfile(
@@ -182,6 +309,7 @@ export function cornerProfile(
 ): CornerProfile {
   const effects = combinedEffects(option);
   const spend = config ? spendEffects(option, config) : { strength: 0, profit: 0 };
+  const oneOffCost = (option.oneOffCost ?? 0) + delegateOneOffCost(option);
   return {
     trophy: (effects.team_strength ?? 0) + spend.strength,
     revenue:
@@ -190,7 +318,7 @@ export function cornerProfile(
       (effects.fan_sentiment ?? 0) +
       (effects.sponsor_relationship ?? 0) -
       (effects.media_heat ?? 0) -
-      (option.oneOffCost ?? 0) +
+      oneOffCost +
       spend.profit,
     runway:
       (effects.new_era_brand ?? 0) +
@@ -252,27 +380,25 @@ export function lintCard(
     }
     optionIds.add(option.id);
 
-    const profile = immediateProfile(option, config);
-    const values = Object.entries(profile) as [Corner, number][];
-    const gains = values.filter(([, value]) => value > 0);
-    const costs = values.filter(([, value]) => value < 0);
-    const touched = values.filter(([, value]) => value !== 0);
+    const signs = cornerSigns(option, config);
     // Some options buy an outcome the four corners cannot show statically:
-    // walking away buys depth from the unspent purse, and an avoidance route
-    // may be chosen to stop a clash rather than to gain a meter.
+    // walking away buys depth from the unspent purse, an avoidance route may
+    // be chosen to stop a clash, and a delegate option pays with control.
     const dynamicGain =
       option.route === "avoid" || option.auction?.kind === "walk_away";
+    const dynamicCost =
+      option.route === "avoid" || option.delegate !== undefined;
 
-    if (gains.length === 0 && !dynamicGain) {
+    if (signs.gains.size === 0 && !dynamicGain) {
       add("no-gain", "Option has no gain on any of the four corners", "error", option.id);
     }
-    if (costs.length === 0) {
+    if (signs.costs.size === 0 && !dynamicCost) {
       add("no-cost", "Option has no cost on any of the four corners", "error", option.id);
     }
-    if (touched.length < 2) {
+    if (signs.touched.size < 2) {
       add(
         "too-narrow",
-        `Option touches only ${touched.length} corner(s); the brief requires at least two`,
+        `Option touches only ${signs.touched.size} corner(s); the brief requires at least two`,
         "error",
         option.id,
       );

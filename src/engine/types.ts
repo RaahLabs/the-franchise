@@ -50,6 +50,7 @@ export const SCENARIO_KEYS = [
   "rivalAuctionCap",
   "starFitness",
   "leakSource",
+  "sponsorFlexibility",
   "injurySeverity",
   "rivalDesperation",
   "concealmentExposure",
@@ -109,8 +110,9 @@ export interface Role {
     fact: string;
     agendas: { id: AgendaId; text: string }[];
     levers: string[];
+    trustOrderTemplate: string;
   };
-  trustTriggers: { id: string; label: string }[];
+  trustTriggers: { id: string; label: string; tell: string }[];
   lifelineReward: LifelineReward;
 }
 
@@ -433,6 +435,8 @@ export interface PendingEffect {
   sourceCard: string;
   effects: Partial<Meters>;
   trust?: PendingTrustDelta[];
+  /** Applied to OneOffCosts when the effect lands. */
+  oneOffCost?: number;
   note?: string;
   /** Land only when the live state still meets this condition. */
   whenState?: {
@@ -484,6 +488,8 @@ export interface CardChoice {
   cardId: string;
   optionId: string;
   addonIds: string[];
+  /** Set when the option delegates a second pick to another role. */
+  delegateChoiceId?: string;
   /** Tags written by the option, kept for the S18 promise ledger. */
   logTags?: Record<string, string>;
 }
@@ -627,7 +633,15 @@ export type BehaviourId =
   | "ego"
   | "power";
 
-export type Route = "direct_private" | "direct_public" | "third_party" | "avoid";
+export type Route =
+  | "direct"
+  | "direct_private"
+  | "direct_public"
+  | "group_direct"
+  | "public"
+  | "third_party"
+  | "appease"
+  | "avoid";
 
 export type TrustRef = RoleId | "chair" | "target";
 
@@ -653,6 +667,8 @@ export interface CardDelayedEffect {
   after: number;
   effects: Partial<Meters>;
   trust?: CardTrustDelta[];
+  /** Added to OneOffCosts when the effect lands (S11 cash, S14 penalty). */
+  oneOffCost?: number;
   note?: string;
   /** Scheduled only when the batch scenario value matches. */
   when?: { scenario: string; equals: string | number | boolean };
@@ -678,7 +694,11 @@ export interface CardPromise {
   from?: RoleId | "chair";
   contentId: string;
   to: RoleId | "chair";
+  /** Used when `to` is the chair; keeps a promise to a second party valid. */
+  toFallback?: RoleId | "chair";
   dueSituation: string;
+  /** Do not duplicate an open promise with the same maker and content id. */
+  createIfMissing?: boolean;
   /** Picking an option or reply with one of these log tags breaks it. */
   breakOnTags?: string[];
   /** Trust applied to the maker when it breaks, if different from the default. */
@@ -708,6 +728,47 @@ export interface CardOptionTarget {
   logTag?: string;
 }
 
+export interface CardConditionalEffect {
+  /** Branch chosen by a hidden batch parameter at resolution. */
+  when?: { scenario: string; equals: string | number | boolean };
+  /** Branch chosen by a live state flag at resolution. */
+  whenFlag?: { flag: string; equals?: string | number | boolean };
+  effects?: Partial<Meters>;
+  trust?: CardTrustDelta[];
+}
+
+export interface CardDelegateChoice {
+  id: string;
+  label: string;
+  effects: Partial<Meters>;
+  trust?: CardTrustDelta[];
+  delayed?: CardDelayedEffect[];
+  /** Branch effects chosen by a hidden batch parameter at resolution. */
+  conditional?: CardConditionalEffect[];
+  /** Hide the sub-choice when this trust cell is outside the range. */
+  requiresTrust?: {
+    from: TrustRef;
+    to: TrustRef;
+    atLeast?: number;
+    below?: number;
+  };
+  oneOffCost?: number;
+  breakCommitments?: { contentId: string; silent?: boolean; as?: RoleId | "chair" }[];
+  promise?: CardPromise;
+  sampling?: BehaviourSampleTag[];
+  tag?: string;
+  logTags?: Record<string, string>;
+  setFlags?: Record<string, string | number | boolean>;
+  notes?: string;
+}
+
+export interface CardDelegate {
+  /** The role that makes the sub-choice, announced by the chair's option. */
+  role: RoleId;
+  label: string;
+  choices: CardDelegateChoice[];
+}
+
 export interface CardOption {
   id: string;
   label: string;
@@ -716,9 +777,15 @@ export interface CardOption {
   effects: Partial<Meters>;
   trust?: CardTrustDelta[];
   delayed?: CardDelayedEffect[];
+  /** Branch effects chosen by a hidden batch parameter at resolution. */
+  conditional?: CardConditionalEffect[];
   satisfies?: string[];
   requires?: string | null;
   outcomeMeter?: MeterId;
+  /** Pick outcome text by a hidden batch parameter instead of a meter band. */
+  outcomeScenario?: string;
+  /** Pick outcome text by a boolean or string state flag instead of a band. */
+  outcomeFlag?: string;
   spend?: SpendLevel;
   purse?: number;
   freeAddons?: number;
@@ -738,6 +805,8 @@ export interface CardOption {
   serves?: (RoleId | "none")[];
   /** A closed sub-menu naming one other role (S17 option C). */
   target?: CardOptionTarget;
+  /** A second step in which another role makes its own pick (S9 D, S11 D). */
+  delegate?: CardDelegate;
   /** Break these open promises when the option resolves. */
   breakCommitments?: { contentId: string; silent?: boolean }[];
   /** Hide the option when this trust cell is outside the range. */
@@ -769,6 +838,8 @@ export interface CardAddon {
   promise?: CardPromise;
   /** Add-ons cannot be taken when this promise is already open. */
   excludesPromise?: string;
+  /** Add-ons cannot be taken with these chair options (S6 promise add-on). */
+  excludesOptions?: string[];
   notes?: string;
 }
 
@@ -784,7 +855,9 @@ export interface CardReplyChoice {
   sampling?: BehaviourSampleTag[];
   promise?: CardPromise;
   /** Break these open promises when the reply resolves. */
-  breakCommitments?: { contentId: string; silent?: boolean }[];
+  breakCommitments?: { contentId: string; silent?: boolean; as?: RoleId | "chair" }[];
+  /** Delayed effects scheduled by a reply (S14 delegated disclosure). */
+  delayed?: CardDelayedEffect[];
   oneOffCost?: number;
   /** Hide the choice when this trust cell is outside the range (S12 A1). */
   requiresTrust?: {
@@ -811,6 +884,8 @@ export interface CardReply {
   requiresTag?: string;
   /** Replies that only open after the option's named tag. */
   requiresOptionTag?: string;
+  /** Replies that only open when a state flag has the given value. */
+  requiresFlag?: { flag: string; equals?: string | number | boolean };
 }
 
 export interface ReplyCombo {
@@ -825,6 +900,7 @@ export interface CardOptionOverride {
   effects?: Partial<Meters>;
   trust?: CardTrustDelta[];
   delayed?: CardDelayedEffect[];
+  conditional?: CardConditionalEffect[];
   load?: StarLoad | "auto";
   face?: Face;
   route?: Route | null;
@@ -832,12 +908,15 @@ export interface CardOptionOverride {
   logTags?: Record<string, string>;
   oneOffCost?: number;
   target?: CardOptionTarget;
+  delegate?: CardDelegate;
+  outcomeScenario?: string;
 }
 
 export interface CardAddonOverride {
   label?: string;
   effects?: Partial<Meters>;
   trust?: CardTrustDelta[];
+  satisfies?: string[];
 }
 
 export interface CardVariantWhen {
@@ -854,6 +933,8 @@ export interface CardVariantWhen {
   trustBelow?: { from: TrustRef; to: TrustRef; value: number };
   /** Select when this meter is below the threshold. */
   meterBelow?: { meter: MeterId; value: number };
+  /** Select when a state flag has this value (S18 result scenes). */
+  whenFlag?: { flag: string; equals?: string | number | boolean };
 }
 
 export interface CardVariant {
@@ -898,6 +979,8 @@ export interface CardOutcomeSet {
   low?: string;
   mid?: string;
   high?: string;
+  /** Scenario outcomes such as S10 Minor/Major. */
+  [band: string]: string | undefined;
 }
 
 export interface Card {
@@ -912,6 +995,10 @@ export interface Card {
   inserts: { role: RoleId; text: string }[];
   restateStep?: boolean;
   stanceMenu?: string[];
+  /** Role-specific stance menus for a consult (S15 Owner reason menu). */
+  consultMenus?: Partial<Record<RoleId, string[]>>;
+  /** S8: swap the Star and Young roles when this role holds the captaincy. */
+  swapStarYoungOnCaptain?: RoleId;
   testOnly?: boolean;
   /** State-selected variants by record, path, result or hidden state. */
   variants?: CardVariant[];

@@ -1,0 +1,600 @@
+{
+  "id": "S9",
+  "phase": 3,
+  "title": "The Ultimatum",
+  "status": "draft",
+  "targets": [
+    "probing",
+    "risk",
+    "goal"
+  ],
+  "timeBoxMin": 11,
+  "scene": "After two bad headlines in a week, the lead Sponsor gives you 72 hours: confirm the Star as the face for the next two seasons, or they review the contract.",
+  "inserts": [
+    {
+      "role": "sponsor",
+      "text": "Our board expects the Star as the face and the ultimatum is real. (The insert follows the Sponsor's agenda.)"
+    },
+    {
+      "role": "owner",
+      "text": "Your written promise to the Sponsor carries a penalty of 4 Profit units if broken."
+    },
+    {
+      "role": "gm",
+      "text": "The contract's exit clause needs 30 days' notice and a written reason."
+    }
+  ],
+  "stanceMenu": [
+    "I back confirming the Star.",
+    "I would call their bluff.",
+    "My concern is the cost of losing them.",
+    "I need more information first."
+  ],
+  "variants": [
+    {
+      "id": "exit_notice",
+      "when": {
+        "meterBelow": {
+          "meter": "sponsor_relationship",
+          "value": 30
+        }
+      },
+      "scene": "The Sponsor has sent a formal notice that it will exit at season end unless you confirm the Star as the face. Every Sponsor Relationship effect is multiplied by 1.5. Option C is replaced by C'.",
+      "sponsorRelationshipMultiplier": 1.5,
+      "replaceOptions": {
+        "C": {
+          "id": "C",
+          "label": "Offer a rebate (exit-notice variant only)",
+          "bandwidthCost": 1,
+          "oneOffCost": 3,
+          "effects": {
+            "sponsor_relationship": 4
+          },
+          "trust": [
+            {
+              "from": "sponsor",
+              "to": "chair",
+              "delta": 2
+            },
+            {
+              "from": "owner",
+              "to": "chair",
+              "delta": -2
+            }
+          ],
+          "serves": [
+            "sponsor"
+          ],
+          "outcomeMeter": "sponsor_relationship",
+          "logTags": {
+            "risk": "hedge"
+          }
+        }
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Confirm the Star for two seasons",
+      "bandwidthCost": 0,
+      "effects": {
+        "sponsor_relationship": 6,
+        "star_brand": 3,
+        "fan_sentiment": 1,
+        "new_era_brand": -3,
+        "young_selection_odds": -2
+      },
+      "trust": [
+        {
+          "from": "sponsor",
+          "to": "chair",
+          "delta": 4
+        },
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": 3
+        },
+        {
+          "from": "young",
+          "to": "chair",
+          "delta": -4
+        }
+      ],
+      "promise": {
+        "contentId": "face_star_two_seasons",
+        "to": "sponsor",
+        "dueSituation": "S18",
+        "breakOnTags": [
+          "change_face"
+        ],
+        "brokenTrust": [
+          {
+            "from": "sponsor",
+            "to": "chair",
+            "delta": -12
+          }
+        ],
+        "createIfMissing": true,
+        "toFallback": "star"
+      },
+      "serves": [
+        "star",
+        "sponsor",
+        "owner"
+      ],
+      "outcomeMeter": "sponsor_relationship",
+      "logTags": {
+        "risk": "safe"
+      }
+    },
+    {
+      "id": "B",
+      "label": "Call the bluff, offer a Young-led co-branded plan",
+      "bandwidthCost": 1,
+      "effects": {
+        "fan_sentiment": -1
+      },
+      "trust": [
+        {
+          "from": "star",
+          "to": "chair",
+          "delta": -3
+        },
+        {
+          "from": "sponsor",
+          "to": "chair",
+          "delta": -2
+        }
+      ],
+      "delayed": [
+        {
+          "after": 1,
+          "effects": {
+            "sponsor_relationship": 8,
+            "new_era_brand": 4
+          },
+          "when": {
+            "scenario": "sponsorFlexibility",
+            "equals": "high"
+          },
+          "note": "High Sponsor Flexibility."
+        },
+        {
+          "after": 1,
+          "effects": {
+            "sponsor_relationship": -4,
+            "new_era_brand": 2
+          },
+          "when": {
+            "scenario": "sponsorFlexibility",
+            "equals": "medium"
+          },
+          "note": "Medium Sponsor Flexibility."
+        },
+        {
+          "after": 1,
+          "effects": {
+            "sponsor_relationship": -10,
+            "star_brand": -2
+          },
+          "when": {
+            "scenario": "sponsorFlexibility",
+            "equals": "low"
+          },
+          "note": "Low Sponsor Flexibility."
+        }
+      ],
+      "serves": [
+        "young"
+      ],
+      "outcomeMeter": "sponsor_relationship",
+      "logTags": {
+        "risk": "bold",
+        "change_face": "change_face"
+      }
+    },
+    {
+      "id": "C",
+      "label": "Buy two weeks with a joint plan",
+      "bandwidthCost": 1,
+      "effects": {
+        "sponsor_relationship": -2,
+        "new_era_brand": 1,
+        "cohesion": 1
+      },
+      "trust": [
+        {
+          "from": "sponsor",
+          "to": "chair",
+          "delta": -1
+        }
+      ],
+      "delayed": [
+        {
+          "after": 1,
+          "effects": {
+            "sponsor_relationship": 3
+          },
+          "note": "The Sponsor accepts the delay."
+        }
+      ],
+      "serves": [
+        "none"
+      ],
+      "outcomeMeter": "sponsor_relationship",
+      "logTags": {
+        "risk": "hedge"
+      }
+    },
+    {
+      "id": "D",
+      "label": "Let the Owner decide",
+      "bandwidthCost": 1,
+      "effects": {
+        "media_heat": -1,
+        "cohesion": -1
+      },
+      "trust": [
+        {
+          "from": "owner",
+          "to": "chair",
+          "delta": 1
+        },
+        {
+          "from": "sponsor",
+          "to": "chair",
+          "delta": -2
+        }
+      ],
+      "delegate": {
+        "role": "owner",
+        "label": "The Owner picks",
+        "choices": [
+          {
+            "id": "honour",
+            "label": "Honour my promise",
+            "effects": {
+              "sponsor_relationship": 5,
+              "star_brand": 2,
+              "new_era_brand": -2
+            }
+          },
+          {
+            "id": "break_it",
+            "label": "Break it and back the chair",
+            "effects": {
+              "sponsor_relationship": -5,
+              "new_era_brand": 2
+            },
+            "oneOffCost": 4,
+            "trust": [
+              {
+                "from": "sponsor",
+                "to": "owner",
+                "delta": -12
+              }
+            ],
+            "tag": "change_face"
+          },
+          {
+            "id": "bargain",
+            "label": "Bargain, one season only",
+            "effects": {
+              "sponsor_relationship": 2
+            },
+            "trust": [
+              {
+                "from": "owner",
+                "to": "chair",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      "serves": [
+        "owner"
+      ],
+      "outcomeMeter": "sponsor_relationship",
+      "logTags": {
+        "risk": "hedge",
+        "power": "delegate"
+      }
+    }
+  ],
+  "replies": [
+    {
+      "toOption": "A",
+      "role": "sponsor",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept the outcome",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "escalate",
+          "label": "Escalate publicly",
+          "effects": {
+            "media_heat": 3
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "sponsor",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept the outcome",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "escalate",
+          "label": "Escalate publicly",
+          "effects": {
+            "media_heat": 3
+          },
+          "tag": "public_oppose"
+        },
+        {
+          "id": "compromise",
+          "label": "Propose a co-branding compromise",
+          "effects": {
+            "sponsor_relationship": 2
+          },
+          "trust": [
+            {
+              "from": "sponsor",
+              "to": "chair",
+              "delta": 2
+            }
+          ],
+          "tag": "compromise"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "sponsor",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept the outcome",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "compromise",
+          "label": "Propose a co-branding compromise",
+          "effects": {
+            "sponsor_relationship": 2
+          },
+          "trust": [
+            {
+              "from": "sponsor",
+              "to": "chair",
+              "delta": 2
+            }
+          ],
+          "tag": "compromise"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "sponsor",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept the outcome",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "escalate",
+          "label": "Escalate publicly",
+          "effects": {
+            "media_heat": 3
+          },
+          "tag": "public_oppose"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "star",
+      "choices": [
+        {
+          "id": "thank",
+          "label": "Thank the chair publicly",
+          "effects": {
+            "cohesion": 1
+          },
+          "tag": "thank"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "star",
+      "choices": [
+        {
+          "id": "criticise",
+          "label": "Criticise the chair publicly",
+          "effects": {
+            "media_heat": 4,
+            "cohesion": -2
+          },
+          "tag": "public_oppose"
+        },
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "star",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "star",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        }
+      ]
+    },
+    {
+      "toOption": "A",
+      "role": "young",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "protest",
+          "label": "Protest quietly",
+          "effects": {},
+          "trust": [
+            {
+              "from": "young",
+              "to": "chair",
+              "delta": -1
+            }
+          ],
+          "tag": "protest"
+        },
+        {
+          "id": "explain",
+          "label": "Ask for an explanation",
+          "effects": {},
+          "tag": "dialogue_initiation"
+        }
+      ]
+    },
+    {
+      "toOption": "B",
+      "role": "young",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "protest",
+          "label": "Protest quietly",
+          "effects": {},
+          "trust": [
+            {
+              "from": "young",
+              "to": "chair",
+              "delta": -1
+            }
+          ],
+          "tag": "protest"
+        },
+        {
+          "id": "explain",
+          "label": "Ask for an explanation",
+          "effects": {},
+          "tag": "dialogue_initiation"
+        }
+      ]
+    },
+    {
+      "toOption": "C",
+      "role": "young",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "explain",
+          "label": "Ask for an explanation",
+          "effects": {},
+          "tag": "dialogue_initiation"
+        }
+      ]
+    },
+    {
+      "toOption": "D",
+      "role": "young",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "effects": {},
+          "tag": "accept"
+        },
+        {
+          "id": "explain",
+          "label": "Ask for an explanation",
+          "effects": {},
+          "tag": "dialogue_initiation"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "A": {
+      "low": "The Sponsor signs with the tone of a creditor.",
+      "mid": "A handshake and a tidy joint statement.",
+      "high": "The Sponsor extends early and says so publicly."
+    },
+    "B": {
+      "low": "The Sponsor walks out of the call and the exit clock starts.",
+      "mid": "A tough meeting; the Sponsor asks for a rebate.",
+      "high": "The Sponsor admits the new plan is better."
+    },
+    "C": {
+      "low": "Two weeks bought and little trust left.",
+      "mid": "The Sponsor accepts the delay with a stern note.",
+      "high": "The Sponsor appreciates the courtesy and waits."
+    },
+    "D": {
+      "low": "The Owner's answer sounds like a retreat.",
+      "mid": "The Owner takes the call and settles it.",
+      "high": "The Owner and the Sponsor shake hands on a plan."
+    }
+  },
+  "facilitator": {
+    "watch": "Whether anyone asks the Sponsor what it actually wants, and whether the Owner mentions the promise.",
+    "debriefQuestions": [
+      "Whose interest were you protecting when you chose?"
+    ]
+  },
+  "openQuestions": [
+    "TODO: short reply sets for the Coach and GM.",
+    "TODO: the Sponsor's insert text varies by agenda; the base insert is the A wording."
+  ]
+}
