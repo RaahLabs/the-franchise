@@ -38,6 +38,13 @@ export interface MeterProjection {
   exact?: number;
 }
 
+export interface PublicLeverLock {
+  role: RoleId;
+  lever: string;
+  label: string;
+  lockedPhase: number;
+}
+
 export interface OwnLifeline {
   id: string;
   target: RoleId;
@@ -65,6 +72,8 @@ export interface ParticipantProjection {
     revenueIndex: number;
     fanSentimentBand: Band;
     headlines: string[];
+    /** Public notices and active locks, including next-phase locks. */
+    leverLocks: PublicLeverLock[];
   };
   publicRoles: PublicRoleCard[];
   meters: MeterProjection[];
@@ -78,6 +87,8 @@ export interface ParticipantProjection {
       fact: string;
       agenda: { id: AgendaId; text: string };
       levers: string[];
+      /** Locks on this viewer's named levers, upcoming or active. */
+      leverLocks: PublicLeverLock[];
     };
     whispers: Whisper[];
     pollAnswers: PollAnswer[];
@@ -180,6 +191,15 @@ function participantProjection(
     };
   });
 
+  const leverLocks: PublicLeverLock[] = state.leverLocks
+    .filter((lock) => lock.lockedPhase >= state.phase)
+    .map((lock) => ({
+      role: lock.role,
+      lever: lock.lever,
+      label: lock.label,
+      lockedPhase: lock.lockedPhase,
+    }));
+
   return {
     kind: "participant",
     viewer,
@@ -192,6 +212,7 @@ function participantProjection(
       revenueIndex: revenueIndex(state.meters, state.phase, context.system),
       fanSentimentBand: bandOf(state.meters.fan_sentiment, context.system.bands),
       headlines: [],
+      leverLocks,
     },
     publicRoles: context.roles.map(publicRoleCard),
     meters,
@@ -205,6 +226,7 @@ function participantProjection(
         fact: role.private.fact,
         agenda: { id: agenda.id, text: agenda.text },
         levers: [...role.private.levers],
+        leverLocks: leverLocks.filter((lock) => lock.role === viewer),
       },
       whispers: whispersFor(state, viewer),
       pollAnswers: state.pollAnswers.filter((answer) => answer.role === viewer),

@@ -36,6 +36,7 @@ Do not freeze a card while an answer in [`open-questions.md`](open-questions.md)
 - `satisfies` entries must be real trigger IDs from `content/roles/`.
 - `delayed` effects need an exact `after` count. Do not write "2 to 3" (pending Q7).
 - `requires` is for option gating (purse, flags, seat). The gating language is pending L3.
+- `leverLocks` on an option or delegate choice locks `{ role, lever, label }` for the phase after the card's phase; `leverAvailable` guards use. S13 Out's `coach_notice` choices lock the Coach's `override_xi` lever for phase 6.
 
 ## 3. Four-corner mapping used by the linter
 

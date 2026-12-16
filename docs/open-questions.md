@@ -40,7 +40,6 @@ The first wireframe draft is in [`wireframes.md`](wireframes.md), waiting for re
 - Facilitator guide: reconciled with v0.10 in [`facilitator-guide.md`](facilitator-guide.md); pilot wording and the console controls remain.
 - Agenda tilts follow D43 and were approved by D46; `src/engine/conflict.ts` scores all 729 combinations and tags the top 243 Hot.
 - The findings library and twist menu are data plus engine rules; the console buttons and deck/PDF renderers are still browser work.
-- The S13 Coach "override the XI" lever lock remains TODO: no lever action or locked-lever state exists in the engine, and no card calls a Coach override action, so there is nothing to block yet.
 
 ## 6. Implementation note: pool of active trust triggers
 

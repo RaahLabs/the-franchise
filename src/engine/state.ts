@@ -82,6 +82,7 @@ export function createInitialState(batch: BatchConfig, config: SystemConfig): Ga
     leagueWins: 0,
     twists: [],
     twistLuck: 0,
+    leverLocks: [],
     flags: {
       owner_agenda: batch.agendas.owner,
       captain: "star",

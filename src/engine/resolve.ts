@@ -4,6 +4,7 @@ import type { TrustChange } from "./delayed";
 import type { NewEngineEvent } from "./events";
 import { applyMeterBundle, applySetupDelta, applyTrustBundle } from "./effects";
 import { recordTriggerSatisfactions } from "./lifelines";
+import { buildLeverLocks } from "./levers";
 import { meetsRequirement, topUpProfitCost, walkAwayStrength } from "./auction";
 import { recordSamples } from "./sampling";
 import { scenarioValue } from "./scenario";
@@ -725,6 +726,21 @@ export function resolveCardOption(
     ...(pickedDelegate?.setFlags ?? {}),
   };
   for (const flag of option.clearFlags ?? []) delete flags[flag];
+  const newLeverLocks = [
+    ...buildLeverLocks(option.leverLocks, {
+      cardId: card.id,
+      optionId: option.id,
+      cardPhase: card.phase,
+    }),
+    ...(pickedDelegate
+      ? buildLeverLocks(pickedDelegate.leverLocks, {
+          cardId: card.id,
+          optionId: option.id,
+          cardPhase: card.phase,
+          delegateChoiceId: pickedDelegate.id,
+        })
+      : []),
+  ];
   let scheduled = true;
 
   if (option.auction?.kind === "cap") {
@@ -935,6 +951,7 @@ export function resolveCardOption(
     purse,
     oneOffCosts,
     flags,
+    leverLocks: [...nextState.leverLocks, ...newLeverLocks],
     meters: working.meters,
     trust: working.trust,
     pendingEffects,
@@ -963,7 +980,22 @@ export function resolveCardOption(
   };
 
   let effectsState = afterEffects;
-  const effectEvents: NewEngineEvent[] = [];
+  const effectEvents: NewEngineEvent[] = newLeverLocks.map((lock) => ({
+    type: "lever_locked",
+    actor: cardActor(state),
+    payload: {
+      lockId: lock.id,
+      role: lock.role,
+      lever: lock.lever,
+      label: lock.label,
+      lockedPhase: lock.lockedPhase,
+      cardId: card.id,
+      optionId: option.id,
+      ...(lock.sourceChoiceId
+        ? { delegateChoiceId: lock.sourceChoiceId }
+        : {}),
+    },
+  }));
 
   for (const resolution of breakCommitmentsByContent(
     effectsState,

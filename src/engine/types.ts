@@ -595,6 +595,20 @@ export interface KpiSnapshot {
   value: number;
 }
 
+/** A role lever locked by a card choice for one named phase. */
+export interface LeverLock {
+  id: string;
+  role: RoleId;
+  lever: string;
+  label: string;
+  /** The phase in which the lever is unavailable. */
+  lockedPhase: number;
+  sourceCard: string;
+  sourceOption: string;
+  /** Set when a delegate chose the locking sub-option. */
+  sourceChoiceId?: string;
+}
+
 /**
  * Phase-end Revenue and Profit samples. Section 5.6 calls the Revenue corner
  * an "average Profit Index"; the averaging window is pending L10, so the
@@ -694,6 +708,8 @@ export interface GameState {
   twists: TwistUse[];
   /** Pending luck from T5/T6, clamped when the next result resolves. */
   twistLuck: number;
+  /** Lever locks applied by card choices, active only on `lockedPhase`. */
+  leverLocks: LeverLock[];
   flags: Record<string, string | number | boolean>;
 }
 
@@ -850,6 +866,15 @@ export interface CardConditionalEffect {
   trust?: CardTrustDelta[];
 }
 
+export interface CardLeverLock {
+  /** The role whose lever is locked. */
+  role: RoleId;
+  /** Stable key for the lever, such as `override_xi`. */
+  lever: string;
+  /** Authored display label for the lever. */
+  label: string;
+}
+
 export interface CardDelegateChoice {
   id: string;
   label: string;
@@ -872,6 +897,8 @@ export interface CardDelegateChoice {
   tag?: string;
   logTags?: Record<string, string>;
   setFlags?: Record<string, string | number | boolean>;
+  /** Lock a named role lever for the phase after this card's phase. */
+  leverLocks?: CardLeverLock[];
   notes?: string;
 }
 
@@ -935,6 +962,8 @@ export interface CardOption {
   setFlags?: Record<string, string | number | boolean>;
   /** Flags removed when the option resolves. */
   clearFlags?: string[];
+  /** Lock a named role lever for the phase after this card's phase. */
+  leverLocks?: CardLeverLock[];
   notes?: string;
 }
 

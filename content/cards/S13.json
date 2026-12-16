@@ -164,9 +164,13 @@
               "delta": -8
             }
           ],
-          "setFlags": {
-            "coach_on_notice": true
-          },
+          "leverLocks": [
+            {
+              "role": "coach",
+              "lever": "override_xi",
+              "label": "Override the XI"
+            }
+          ],
           "serves": [
             "owner"
           ],
@@ -223,9 +227,13 @@
                     "delta": -6
                   }
                 ],
-                "setFlags": {
-                  "coach_on_notice": true
-                },
+                "leverLocks": [
+                  {
+                    "role": "coach",
+                    "lever": "override_xi",
+                    "label": "Override the XI"
+                  }
+                ],
                 "tag": "coach_notice"
               },
               {
@@ -813,7 +821,6 @@
   },
   "openQuestions": [
     "TODO: the Out version's reply sets are not authored; the card currently shows no replies on that path.",
-    "TODO: reply sets for the Owner, GM and Sponsor.",
-    "TODO: encode the Coach's 'override the XI' lever lock as an engine rule."
+    "TODO: reply sets for the Owner, GM and Sponsor."
   ]
 }

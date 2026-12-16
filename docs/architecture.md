@@ -51,6 +51,7 @@ The engine is UI-agnostic. It takes a batch config and typed content, and return
 - `card-projection.ts` — participant and facilitator card views with effects and private inserts stripped, and the participant option, reply and delegate gates applied.
 - `lifelines.ts` — trust-trigger progress, lifeline openings and reveal choices.
 - `bandwidth.ts` — per-phase spend and reset.
+- `levers.ts` — role lever locks applied for the next phase, with `leverAvailable`/`leverLockFor` guards.
 - `whispers.ts` — private free-text messages, cost and per-phase cap; the log records metadata only.
 - `intel.ts` — truthful meter and trust bands; Young Potential scenario intel.
 - `polls.ts` — private perspective-poll questions, answers and raw accuracy.
@@ -100,7 +101,7 @@ Still to add: the browser PPTX/PDF renderers and facilitator review, the remaini
 - trust: 30 directed cells with value and phase delta;
 - resources: bandwidth per role;
 - private channels: whispers with content and phase, poll answers;
-- ledgers: commitments, pending delayed effects;
+- ledgers: commitments, pending delayed effects, lever locks;
 - calls: `resolvedCards`, `cardChoices`, `replyChoices`;
 - results: `trophyToDate`, `leagueWins`, `path`, `closedPhases`, `kpiHistory`, `revenueHistory`;
 - extensible `flags` map.
