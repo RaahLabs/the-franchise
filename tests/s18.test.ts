@@ -105,3 +105,36 @@ test("stay resolves option A as written", () => {
     54,
   );
 });
+
+test("leave still nets to zero when the phase cap clipped A's trust gain", () => {
+  const base = atS18(true);
+  const state: GameState = {
+    ...base,
+    trust: base.trust.map((cell) =>
+      cell.from === "star" && cell.to === "owner"
+        ? { ...cell, value: 68, phaseDelta: 18 }
+        : cell,
+    ),
+  };
+  const resolved = resolveCardOption(state, s18, "A", [], context);
+  assert.equal(
+    resolved.state.cardChoices.find((choice) => choice.cardId === "S18")
+      ?.trustApplied?.[0]?.applied,
+    2,
+  );
+
+  const replied = resolveCardReply(
+    resolved.state,
+    s18,
+    "A",
+    "star",
+    leave.id,
+    system,
+  );
+  assert.equal(
+    replied.state.trust.find(
+      (cell) => cell.from === "star" && cell.to === "owner",
+    )?.value,
+    68,
+  );
+});

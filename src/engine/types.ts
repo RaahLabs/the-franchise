@@ -585,6 +585,8 @@ export interface CardChoice {
   delegateChoiceId?: string;
   /** Tags written by the option, kept for the S18 promise ledger. */
   logTags?: Record<string, string>;
+  /** Net trust the option actually applied, so a reply can zero it (S18). */
+  trustApplied?: { from: RoleId; to: RoleId; applied: number }[];
 }
 
 export interface KpiSnapshot {
@@ -981,6 +983,8 @@ export interface CardReplyChoice {
   requiresFlag?: { flag: string; equals?: string | number | boolean };
   /** Halve the chosen option's gains on these meters (S18 Star exit). */
   halveChosenOptionGains?: MeterId[];
+  /** Zero the trust the chosen option actually applied to these cells (S18 leave). */
+  zeroChosenOptionTrust?: { from: TrustRef; to: TrustRef }[];
   /** Flags written when the reply resolves. */
   setFlags?: Record<string, string | number | boolean>;
   /** Flags removed when the reply resolves. */

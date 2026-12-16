@@ -15,7 +15,7 @@ Last verified: 16 Dec 2026.
 ## Verified
 
 ```
-npm run check                    268 tests pass
+npm run check                    269 tests pass
 npm run validate                 18 cards, 6 roles, 8 twists, 10 findings
 npm run lint:content             warnings only (possible dominance)
 npm run sim                      18/18 situations, replay OK

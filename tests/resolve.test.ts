@@ -59,7 +59,12 @@ test("resolving an option applies meters, trust, bandwidth and a log", () => {
   );
   assert.deepEqual(result.state.resolvedCards, ["S1"]);
   assert.deepEqual(result.state.cardChoices, [
-    { cardId: "S1", optionId: "A", addonIds: [] },
+    {
+      cardId: "S1",
+      optionId: "A",
+      addonIds: [],
+      trustApplied: [{ from: "star", to: "coach", applied: 3 }],
+    },
   ]);
   assert.deepEqual(
     result.events.map((event) => event.type),

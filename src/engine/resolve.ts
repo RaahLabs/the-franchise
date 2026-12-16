@@ -8,7 +8,7 @@ import { meetsRequirement, topUpProfitCost, walkAwayStrength } from "./auction";
 import { recordSamples } from "./sampling";
 import { scenarioValue } from "./scenario";
 import { dueSituation } from "./situations";
-import { getTrust, setTrust } from "./trust";
+import { adjustTrust, getTrust, setTrust } from "./trust";
 import {
   breakCommitmentsByContent,
   checkPromiseTagBreaks,
@@ -848,6 +848,7 @@ export function resolveCardOption(
     });
   }
 
+  const trustBefore = working.trust;
   const trustBundle = applyTrustBundle(
     working.trust,
     trustDeltas,
@@ -926,6 +927,17 @@ export function resolveCardOption(
         addonIds: [...addonIds],
         ...(pickedDelegate ? { delegateChoiceId: pickedDelegate.id } : {}),
         ...(Object.keys(logTags).length > 0 ? { logTags } : {}),
+        ...(trustBundle.changes.length > 0
+          ? {
+              trustApplied: trustBundle.changes.map((change) => ({
+                from: change.from,
+                to: change.to,
+                applied:
+                  getTrust(trustBundle.trust, change.from, change.to) -
+                  getTrust(trustBefore, change.from, change.to),
+              })),
+            }
+          : {}),
       },
     ],
   };
@@ -1309,6 +1321,39 @@ export function resolveCardReply(
   }
 
   let replyTrust = trustBundle.trust;
+  const zeroTrustEvents: NewEngineEvent[] = [];
+  const chosenForZero = [...state.cardChoices]
+    .reverse()
+    .find((choice) => choice.cardId === card.id);
+  for (const zero of choice.zeroChosenOptionTrust ?? []) {
+    const resolveRef = (ref: CardTrustDelta["from"]): RoleId => {
+      if (ref === "chair") return cardActor(state);
+      if (ref === "target") {
+        throw new Error("A reply zero-trust ref cannot use target");
+      }
+      return ref;
+    };
+    const from = resolveRef(zero.from);
+    const to = resolveRef(zero.to);
+    const applied = (chosenForZero?.trustApplied ?? [])
+      .filter((entry) => entry.from === from && entry.to === to)
+      .reduce((sum, entry) => sum + entry.applied, 0);
+    if (applied === 0) continue;
+    const zeroed = adjustTrust(replyTrust, from, to, -applied, config);
+    replyTrust = zeroed.matrix;
+    zeroTrustEvents.push({
+      type: "trust_changed",
+      actor: role,
+      payload: {
+        from,
+        to,
+        requested: -applied,
+        applied: zeroed.appliedDelta,
+        value: zeroed.cell.value,
+        source: `${card.id}/reply:${role}/${choiceId}/zero`,
+      },
+    });
+  }
   const trustSetEvents: NewEngineEvent[] = [];
   for (const set of choice.trustSet ?? []) {
     const resolveRef = (ref: CardTrustSet["from"]): RoleId => {
@@ -1390,6 +1435,7 @@ export function resolveCardReply(
       },
     ],
   };
+  events.push(...zeroTrustEvents);
   events.push(...trustSetEvents);
 
   for (const resolution of breakCommitmentsByContent(

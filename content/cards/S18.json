@@ -362,12 +362,8 @@
           "id": "leave",
           "label": "Leave as announced",
           "effects": {},
-          "trust": [
-            {
-              "from": "star",
-              "to": "chair",
-              "delta": -4
-            }
+          "zeroChosenOptionTrust": [
+            { "from": "star", "to": "chair" }
           ],
           "requiresFlag": {
             "flag": "star_exit",
@@ -378,7 +374,7 @@
             "fan_sentiment"
           ],
           "tag": "accept",
-          "notes": "Halves A's Star Brand and Fan gains; the -4 cancels A's +4 so the net Star to chair change is 0."
+          "notes": "Halves A's Star Brand and Fan gains and zeroes the trust A paid to the Star; the Star stays in the game."
         },
         {
           "id": "oppose",

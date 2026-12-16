@@ -685,7 +685,8 @@ Source: product-owner review, 16 Dec 2026. All five are approved.
 - It is story only. Nobody leaves the game, and the Star keeps playing to the end.
 - If the Star announced his exit at S16 and the chair picks "Retain the Star" (A), the Star chooses Stay or Leave as announced.
 - Stay is option A as written.
-- Leave halves A's gains with the remaining half rounded up: Star Brand +3 becomes +2, Fan Sentiment +2 becomes +1, and the Star-to-chair +4 becomes 0. The reply applies a −4 against A's +4, so the net Star-to-chair change is 0.
+- Leave halves A's gains with the remaining half rounded up: Star Brand +3 becomes +2, Fan Sentiment +2 becomes +1, and the Star-to-chair +4 becomes 0.
+- The reply zeroes the trust A actually applied to Star→chair rather than adding a matching −4, so the net change is 0 even when the phase cap clipped A's gain.
 - The option stays tagged `keep_star`.
 
 ### D46.5 Placeholder numbers and tuning

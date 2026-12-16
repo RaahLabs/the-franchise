@@ -30,7 +30,7 @@ What works:
 - the twist menu is data: T1–T8 carry captions and effects, with two per phase, no S3/chair-decision use, pipeline meter effects, pending luck and a private Owner note;
 - S1–S3 carry their authored stance menus;
 - the bot simulator plays a complete deck and replays to identical state and event hashes; the balance sweep verifies every run and checks that no strategy tops all four corners;
-- 268 tests pass with `npm run check`.
+- 269 tests pass with `npm run check`.
 
 The report renderers, facilitator console and participant app are not built yet. The twist and findings data and engine rules are in place. See [`docs/status.md`](docs/status.md) for the verified commands, pending approvals and remaining gaps.
 
