@@ -33,7 +33,8 @@ Also pending:
 - confirmation of the S18 "leave as announced" gain-halving interpretation;
 - the S14 breach rule and the S15 order variant;
 - the exact findings-library text and priority conditions;
-- individual-report reflection prompts and startup-skin content.
+- individual-report reflection prompts and startup-skin content;
+- the S1/S2 consult stance menus before consult is enabled there.
 
 ## Not built yet
 
@@ -42,6 +43,7 @@ Also pending:
 - PPTX/PDF renderers and the browser debrief deck.
 - Production whisper tombstone service and D1 persistence.
 - Participant pre-read handout and startup-skin versions.
+- Pilot Plan v0.12 is reviewed; the post-session survey, research export and per-spectrum quality report are not built.
 
 ## Source precedence
 
